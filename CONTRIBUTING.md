@@ -31,10 +31,10 @@ What you should see:
   prints lines like
   `Compilation error:  dyad/bad.dyad:5:9 - unknown-element: Unable to find field nope in instance of connector WaterPort`
   and exits with 1. So check `$?`, or chain the commands with `&&`.
-- **Test:** ends with `Test Summary: | Pass Total` and `DyadCity tests passed`.
-  The first `Pkg.test()` on a fresh machine precompiles about 300 packages,
-  which takes around 4 minutes. After that a run takes about 1 min 45 s,
-  most of it the two city analyses.
+- **Test:** ends with `Test Summary: | Pass Total` and `DyadCity tests passed`
+  (145 tests). The first `Pkg.test()` on a fresh machine precompiles about
+  300 packages, which takes around 4 minutes. After that a run takes about
+  2 min, most of it the three city analyses.
 - To run an analysis by hand:
   `julia +1.13.2 --project=. -e 'using DyadCity, DyadInterface; r = SmokeWaterTransient(); m = symbolic_container(r); println(r.sol[m.tank1.level][end])'`
 
@@ -56,6 +56,20 @@ The generator prints a water pre-solve (minimum pressure head at mean and
 peak demand, reservoir outflows) and the component counts. It fails if
 a reservoir would be a net sink at its initial level.
 
+`dyad/lisbon_coupled.dyad` (`LisbonCoupled`, the city driven by an
+agent-based simulation, see [docs/coupling.md](docs/coupling.md)) is
+generated too. Regenerate it with the same data whenever you regenerate
+`dyad/lisbon.dyad`:
+
+```sh
+julia +1.13.2 --project=. scripts/generate_lisbon.jl --coupled   # writes dyad/lisbon_coupled.dyad
+dyad compile .
+```
+
+Without `--coupled` the generator does not touch
+`dyad/lisbon_coupled.dyad`, and with it, it does not touch
+`dyad/lisbon.dyad`.
+
 To rebuild `data/lisbon.json` from the raw data files (for example when a
 new elevation or jobs file arrives), run the `assemble` mode; values for
 files you leave out are kept from the existing `data/lisbon.json`:
@@ -74,6 +88,14 @@ julia +1.13.2 --project=. scripts/run_lisbon.jl          # analyses -> results/*
 julia +1.13.2 --project=scripts -e 'using Pkg; Pkg.instantiate()'
 julia +1.13.2 --project=scripts scripts/make_figures.jl  # -> assets/results/*.png
 python3 -I scripts/maps/map_results.py                   # -> choropleths + GIF
+```
+
+To check the co-simulation interface, run the smoke test. It drives
+`LisbonCoupled` every 300 s for a day and compares it with
+`LisbonWinterWeek` (about 70 s, ends with `cosim smoke: PASS`):
+
+```sh
+julia +1.13.2 --project=. scripts/cosim_smoke.jl
 ```
 
 `scripts/` has its own environment (CairoMakie, CSV, DataFrames) so the
@@ -97,6 +119,10 @@ One subsystem per file in `dyad/`:
 | `dyad/parish.dyad` | Parish-level assembly |
 | `dyad/lisbon.dyad` | City-level assembly, **generated** by `scripts/generate_lisbon.jl` from `data/lisbon.json` |
 | `dyad/lisbon_analyses.dyad` | Hand-written city tests and analyses (`LisbonWinterWeek`, `LisbonSummerDay`) |
+| `dyad/coupling.dyad` | Input-driven components for co-simulation (`CoupledDistrict`, `CoupledWasteInflow`, `CoupledEVLoad`, `CoupledParish`) |
+| `dyad/lisbon_coupled.dyad` | `LisbonCoupled`, **generated** by `scripts/generate_lisbon.jl --coupled` |
+| `dyad/lisbon_coupled_analyses.dyad` | Hand-written test and analysis of the coupled city (`LisbonCoupledDay`) |
+| `scripts/cosim_smoke.jl` | Co-simulation driver loop; checks `LisbonCoupled` against `LisbonWinterWeek` |
 | `data/lisbon.json` | Per-parish parameters and network topology, with provenance |
 
 Every definition shares one namespace, whichever file it's in. You refer
@@ -206,3 +232,10 @@ These are where the real setup differed from the cheatsheet or the template:
     process builds the model, runs `mtkcompile` and generates code (about
     40 s for `LisbonWinterWeek`). Later calls in the same process take a
     few seconds.
+14. **Co-simulation inputs must be unbound parameters.** A parameter
+    whose value is an expression of other parameters (a binding) can't be
+    changed with `setp` at run time. A literal passed through a nested
+    modification stays settable:
+    `ajuda = CoupledParish(district(N_ext = 14306.0))`. Passing an outer
+    parameter instead (`district = CoupledDistrict(N_ext = N_ext)`)
+    makes it a binding.

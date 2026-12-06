@@ -144,7 +144,8 @@ about 560 MW.
 
 Mutation check: raising Lumiar's `E_annual` from 240,457 to 250,457
 MWh in `data/lisbon.json` and regenerating makes both `E_base` tests
-fail (120/122). After reverting, all 122 tests pass.
+fail (120/122, before the coupling tests were added). After reverting,
+all tests pass.
 
 ## Performance
 
@@ -156,7 +157,32 @@ Measured in a fresh Julia process on this machine:
 | `LisbonSummerDay` (2 days) | 4 s (compiled code reused) | 1.7 s | 3,116 |
 
 Compiling the Dyad sources to `generated/` takes about 2 s. A full
-`Pkg.test()` takes about 1 min 45 s.
+`Pkg.test()` takes about 2 min.
+
+## Coupling (`CoupledParish` and `LisbonCoupled`)
+
+`scripts/generate_lisbon.jl --coupled` writes `dyad/lisbon_coupled.dyad`
+with `LisbonCoupled`, a version of the city an external agent-based
+simulation can drive while it runs. Its 24 `CoupledParish`es
+(`dyad/coupling.dyad`) keep `Parish`'s power, water, buildings, solar
+and battery equations unchanged, and take three inputs as plain
+parameters that `setp` can change between steps:
+
+| Input | Replaces |
+|---|---|
+| `<parish>.district.N_ext`, people present | `MobilityDistrict` and the roads, metro links and gateways |
+| `<parish>.ev.P_ext`, vehicle charging (W) | nothing: it adds to `P_net` |
+| `trucks.m_ext`, waste unloaded at Valorsul (kg/s) | `WasteGeneration` bins and the 24 collection routes |
+
+The power and water networks are the same as in `Lisbon`. The agents
+read back each parish's `v_bus` and `P_net`, `climate.T_amb` and
+`valorsul.S`.
+`LisbonCoupledDayTest` (`dyad/lisbon_coupled_analyses.dyad`) checks a
+Tuesday with the inputs at their defaults. `scripts/cosim_smoke.jl` drives
+the model every 300 s with dyad-city's own profiles as inputs and
+reproduces `LisbonWinterWeek`'s first day to 3.5e-5 in power and 9 mV in
+voltage. The interface, the design of `CoupledDistrict` and the driver
+code are in [docs/coupling.md](../coupling.md).
 
 ## Simplifications
 

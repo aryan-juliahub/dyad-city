@@ -154,7 +154,7 @@ export JULIA_EXECUTABLE="$(julia +1.13.2 -e 'print(joinpath(Sys.BINDIR, "julia")
 # Compile dyad/*.dyad into generated/
 dyad compile .
 
-# Run the 122 tests (about 4 min the first time, then about 1 min 45 s)
+# Run the 145 tests (about 4 min the first time, then about 2 min)
 julia +1.13.2 --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 ```
 
