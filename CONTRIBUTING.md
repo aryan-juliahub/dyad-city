@@ -25,13 +25,39 @@ What you should see:
   and exits with 1. So check `$?`, or chain the commands with `&&`.
 - **Test:** ends with `Test Summary: | Pass Total` and `DyadCity tests passed`.
   The first `Pkg.test()` on a fresh machine precompiles about 300 packages,
-  which takes around 4 minutes. After that a run takes about 40 s.
+  which takes around 4 minutes. After that a run takes about 1 min 45 s,
+  most of it the two city analyses.
 - To run an analysis by hand:
   `julia +1.13.2 --project=. -e 'using DyadCity, DyadInterface; r = SmokeWaterTransient(); m = symbolic_container(r); println(r.sol[m.tank1.level][end])'`
 
 Always recompile before testing. The tests run whatever is in `generated/`,
 so a stale `generated/` will test old models. Commit `generated/` along with
 the `.dyad` change that produced it.
+
+## Regenerating the Lisbon model
+
+`dyad/lisbon.dyad` is generated; never edit it by hand. After changing
+`data/lisbon.json` (or the generator):
+
+```sh
+julia +1.13.2 --project=. scripts/generate_lisbon.jl   # writes dyad/lisbon.dyad
+node /Users/abhimanyuaryan/Dyad/dyad-lang/apps/cli/dist/scripts/entry.js compile .
+```
+
+The generator prints a water pre-solve (minimum pressure head at mean and
+peak demand, reservoir outflows) and the component counts. It fails if
+a reservoir would be a net sink at its initial level.
+
+To rebuild `data/lisbon.json` from the raw data files (for example when a
+new elevation or jobs file arrives), run the `assemble` mode; values for
+files you leave out are kept from the existing `data/lisbon.json`:
+
+```sh
+julia +1.13.2 --project=. scripts/generate_lisbon.jl assemble \
+  --data lisbon-data.json --adjacency parish_adjacency.json \
+  --centroids parish_centroids.json \
+  --elevation parish_elevation.json --jobs lisbon-jobs.json
+```
 
 ## Files
 
@@ -48,7 +74,9 @@ One subsystem per file in `dyad/`:
 | `dyad/mobility.dyad` | Mobility / transport |
 | `dyad/waste.dyad` | Waste |
 | `dyad/parish.dyad` | Parish-level assembly |
-| `dyad/lisbon.dyad` | City-level assembly |
+| `dyad/lisbon.dyad` | City-level assembly, **generated** by `scripts/generate_lisbon.jl` from `data/lisbon.json` |
+| `dyad/lisbon_analyses.dyad` | Hand-written city tests and analyses (`LisbonWinterWeek`, `LisbonSummerDay`) |
+| `data/lisbon.json` | Per-parish parameters and network topology, with provenance |
 
 Every definition shares one namespace, whichever file it's in. You refer
 to your own library's definitions by bare name (`WaterPort()`, not
@@ -135,3 +163,24 @@ These are where the real setup differed from the cheatsheet or the template:
    name X is associated with multiple definitions in this module`, along
    with a JS stack trace. Ignore the stack trace and read the
    `Compilation error:` lines.
+10. **Big meshed networks fail to initialize (`InitialFailure`).** With
+    algebraic node potentials, MTK tears the 24-bus power mesh and the
+    water mesh into nonlinear systems with residuals scaled up to about
+    1e13. The solver stops at `MaxIters` even from good guesses. Fix:
+    give every network node a little storage so its potential is a state
+    (`Parish.bus` capacitor, `Parish.storage` water tank). That removes
+    every algebraic loop, and `Lisbon` compiles in about 40 s instead of
+    about 230 s. To see what the initializer is solving, look at
+    `r.sol.prob.f.initialization_data.initializeprob.probs` (one
+    subproblem per strongly connected component) and their `u0`.
+11. **Unguessed algebraic unknowns start near 0 to 1**, which sits on
+    the flat part of the water pressure taper. `guess` relations work
+    through ports and accept expressions: `guess p.v = 10e3`,
+    `guess port.h = z + h_min + 20`.
+12. **An equation can drive a subcomponent's `RealInput`** directly
+    (`battery.P_surplus = P_pv - P_prosumer`). No `connect` or
+    BlockComponents arithmetic is needed.
+13. **Run an analysis twice when timing it.** The first call in a
+    process builds the model, runs `mtkcompile` and generates code (about
+    40 s for `LisbonWinterWeek`). Later calls in the same process take a
+    few seconds.
