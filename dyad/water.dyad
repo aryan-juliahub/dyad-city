@@ -1,0 +1,181 @@
+"""
+Bulk water supply at a fixed hydraulic head, such as the EPAL aqueduct
+(Castelo do Bode / Alviela) arriving at the city boundary.
+"""
+component WaterSource
+  port = WaterPort()
+  "Hydraulic head delivered at the port (m above datum)"
+  parameter h_source::Length = 150.0
+  "Flow delivered into the network (m^3/s)"
+  variable q_supply::VolumeFlowRate
+  "Cumulative volume delivered since the start (m^3)"
+  variable V_supplied::Real(units = "m3")
+relations
+  initial V_supplied = 0
+  port.h = h_source
+  q_supply = -port.q
+  der(V_supplied) = q_supply
+end
+
+"""
+Open service reservoir: the free-surface level above the floor sets the
+head at its port, and net inflow fills it.
+"""
+component WaterReservoir
+  port = WaterPort()
+  "Reservoir plan area (m^2)"
+  parameter area::Area = 20000.0
+  "Initial water level above the reservoir floor (m)"
+  parameter h0::Length = 6.0
+  "Elevation of the reservoir floor (m above datum)"
+  parameter z_base::Length = 115.0
+  "Water level above the reservoir floor (m)"
+  variable level::Length
+  "Stored volume (m^3)"
+  variable V::Real(units = "m3")
+relations
+  initial level = h0
+  port.h = z_base + level
+  V = area * level
+  area * der(level) = port.q
+end
+
+"""
+Distribution main between two nodes. Flow is linear in the head
+difference, so large networks stay non-stiff and fast.
+"""
+component WaterMain
+  a = WaterPort()
+  b = WaterPort()
+  "Linearised hydraulic resistance (m per m^3/s)"
+  parameter R::Real(units = "s/m2") = 20.0
+  "Flow from a to b (m^3/s)"
+  variable q::VolumeFlowRate
+relations
+  a.h - b.h = R * q
+  a.q = q
+  a.q + b.q = 0
+end
+
+"""
+Parish water demand with a diurnal profile and pressure-dependent
+delivery. The profile has unit daily mean, so a full day draws exactly
+`Q_daily` when pressure is adequate. Delivery tapers smoothly to zero as
+the pressure head falls below `h_min`; it is half at `h_min - 2*w`.
+"""
+component WaterParishDemand
+  port = WaterPort()
+  "Mean daily demand (m^3/day)"
+  parameter Q_daily::Real(units = "m3/d") = 6400.0
+  "Ground elevation of the parish service area (m above datum)"
+  parameter z::Length = 50.0
+  "Pressure head below which delivery starts to drop (m)"
+  parameter h_min::Length = 20.0
+  "Width of the pressure taper (m)"
+  parameter w::Length = 2.0
+  "Amplitude of the daily harmonic (1)"
+  parameter a1::Real(units = "1") = 0.15
+  "Time of day of the daily harmonic peak (s)"
+  parameter t1::Real(units = "s") = 43200.0
+  "Amplitude of the half-day harmonic (1)"
+  parameter a2::Real(units = "1") = 0.49
+  "Time of day of the half-day harmonic peak (s)"
+  parameter t2::Real(units = "s") = 32400.0
+  "Diurnal demand factor, daily mean 1 (1)"
+  variable f::Real(units = "1")
+  "Pressure head at the parish (m)"
+  variable p::Length
+  "Fraction of demand delivered at the current pressure (1)"
+  variable s::Real(units = "1")
+  "Delivered flow (m^3/s)"
+  variable q::VolumeFlowRate
+  "Cumulative volume delivered since the start (m^3)"
+  variable V_served::Real(units = "m3")
+relations
+  initial V_served = 0
+  f = 1 + a1 * cos(2 * pi * (time - t1) / 86400) + a2 * cos(4 * pi * (time - t2) / 86400)
+  p = port.h - z
+  s = 0.5 * (1 + tanh((p - h_min) / w + 2))
+  q = Q_daily / 86400 * f * s
+  port.q = q
+  der(V_served) = q
+end
+
+"""
+EPAL aqueduct feeding one city reservoir that serves Lumiar, Olivais and
+Santa Maria Maior through three mains. The reservoir starts at the level
+where aqueduct inflow equals the mean demand, so over two whole days it
+returns close to its start and stays positive.
+"""
+test component WaterDemoNetwork
+  source = WaterSource(h_source = 150.0)
+  aqueduct = WaterMain(R = 100.0)
+  reservoir = WaterReservoir(area = 20000.0, z_base = 115.0, h0 = 6.196759259)
+  main_lumiar = WaterMain(R = 20.0)
+  main_olivais = WaterMain(R = 20.0)
+  main_smm = WaterMain(R = 20.0)
+  lumiar = WaterParishDemand(Q_daily = 13020.0, z = 85.0)
+  olivais = WaterParishDemand(Q_daily = 9042.0, z = 40.0)
+  smm = WaterParishDemand(Q_daily = 2824.0, z = 30.0)
+  "Source volume minus delivered volume minus storage change (m^3)"
+  variable imbalance::Real(units = "m3")
+  "Total delivered volume (m^3)"
+  variable V_demand::Real(units = "m3")
+relations
+  connect(source.port, aqueduct.a)
+  connect(aqueduct.b, reservoir.port, main_lumiar.a, main_olivais.a, main_smm.a)
+  connect(main_lumiar.b, lumiar.port)
+  connect(main_olivais.b, olivais.port)
+  connect(main_smm.b, smm.port)
+  V_demand = lumiar.V_served + olivais.V_served + smm.V_served
+  imbalance = source.V_supplied - V_demand - (reservoir.V - reservoir.area * reservoir.h0)
+metadata {
+  "Dyad": {
+    "tests": {
+      "case1": {
+        "stop": 172800,
+        "atol": {"imbalance": 0.5, "V_demand": 1.0, "reservoir.level": 0.02},
+        "expect": {
+          "initial": {"lumiar.q": 0.1280903, "aqueduct.q": 0.2880324},
+          "final": {"imbalance": 0.0, "V_demand": 49772.0, "lumiar.s": 1.0, "reservoir.level": 6.1968}
+        }
+      }
+    }
+  }
+}
+end
+
+analysis WaterDemoNetworkTransient
+  extends TransientAnalysis(stop = 172800)
+  model = WaterDemoNetwork()
+end
+
+"""
+A parish fed straight from a source whose head sits at the half-delivery
+point of the pressure taper: it receives exactly half its demand.
+"""
+test component WaterDemoLowPressure
+  source = WaterSource(h_source = 46.0)
+  parish = WaterParishDemand(Q_daily = 6400.0, z = 30.0, h_min = 20.0, w = 2.0)
+relations
+  connect(source.port, parish.port)
+metadata {
+  "Dyad": {
+    "tests": {
+      "case1": {
+        "stop": 86400,
+        "atol": {"parish.V_served": 0.01},
+        "expect": {
+          "initial": {"parish.s": 0.5, "parish.q": 0.03148148},
+          "final": {"parish.V_served": 3200.0, "source.V_supplied": 3200.0}
+        }
+      }
+    }
+  }
+}
+end
+
+analysis WaterDemoLowPressureTransient
+  extends TransientAnalysis(stop = 86400)
+  model = WaterDemoLowPressure()
+end
