@@ -18,7 +18,9 @@ component).
 
 Diurnal factor (unit daily mean, so a day draws exactly `Q_daily`):
 
-$$f(t) = 1 + a_1\cos\frac{2\pi(t-t_1)}{86400} + a_2\cos\frac{4\pi(t-t_2)}{86400}$$
+```math
+f(t) = 1 + a_1\cos\frac{2\pi(t-t_1)}{86400} + a_2\cos\frac{4\pi(t-t_2)}{86400}
+```
 
 Defaults $a_1 = 0.15$, $t_1 = 12$ h, $a_2 = 0.49$, $t_2 = 9$ h give a
 night minimum of 0.40 near 03:00, a morning peak of 1.60 near 09:00 and
@@ -26,8 +28,10 @@ an evening shoulder of about 1.4.
 
 Pressure-dependent delivery, with pressure head $p = h - z$:
 
-$$s = \tfrac12\left(1 + \tanh\left(\frac{p - h_{min}}{w} + 2\right)\right),
-\qquad q = \frac{Q_{daily}}{86400}\, f(t)\, s$$
+```math
+s = \tfrac12\left(1 + \tanh\left(\frac{p - h_{min}}{w} + 2\right)\right),
+\qquad q = \frac{Q_{daily}}{86400}\, f(t)\, s
+```
 
 $s = 0.98$ at $h_{min}$, $0.5$ at $h_{min} - 2w$, and about $0$ at
 $h_{min} - 4w$. It is smooth everywhere, so there are no events.

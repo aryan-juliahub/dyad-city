@@ -16,8 +16,10 @@ Municipal solid waste from street bins to waste-to-energy. Source file:
 
 Generation, with a diurnal peak at `t_peak` (20:00 by default):
 
-$$\dot m_{gen} = \frac{N\,g}{86400}\left(1 + a\cos\frac{2\pi(t - t_{peak})}{86400}\right),\qquad
-\dot M = \dot m_{gen} + m_{port},\qquad fill = \frac{M}{M_{cap}}$$
+```math
+\dot m_{gen} = \frac{N\,g}{86400}\left(1 + a\cos\frac{2\pi(t - t_{peak})}{86400}\right),\qquad
+\dot M = \dot m_{gen} + m_{port},\qquad fill = \frac{M}{M_{cap}}
+```
 
 The cosine averages to zero over a day, so each whole day produces exactly
 $N g$ kg.
@@ -25,13 +27,17 @@ $N g$ kg.
 Collection runs only inside a smooth, periodic night-shift window centred on
 $t_{mid}$ (01:00) with length $D$ (8 h, so 21:00 to 05:00):
 
-$$w(t) = \tfrac12\left(1 + \tanh\frac{\cos\frac{2\pi(t - t_{mid})}{86400} - \cos\frac{\pi D}{86400}}{\varepsilon}\right),\qquad
-m_a = k\,w\,(fill_a - fill_b),\qquad m_a + m_b = 0$$
+```math
+w(t) = \tfrac12\left(1 + \tanh\frac{\cos\frac{2\pi(t - t_{mid})}{86400} - \cos\frac{\pi D}{86400}}{\varepsilon}\right),\qquad
+m_a = k\,w\,(fill_a - fill_b),\qquad m_a + m_b = 0
+```
 
 The plant burns waste at a rate that saturates smoothly at its capacity:
 
-$$\dot m_{proc} = C\frac{S}{S + S_{1/2}},\qquad \dot S = m_{port} - \dot m_{proc},\qquad
-P_{elec} = e\,\dot m_{proc},\qquad fill = S/S_{cap}$$
+```math
+\dot m_{proc} = C\frac{S}{S + S_{1/2}},\qquad \dot S = m_{port} - \dot m_{proc},\qquad
+P_{elec} = e\,\dot m_{proc},\qquad fill = S/S_{cap}
+```
 
 ## Parameters and Lisbon sources
 

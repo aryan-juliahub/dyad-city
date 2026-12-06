@@ -23,16 +23,16 @@ carry people from parishes above their target to parishes below it.
 Working-hours profile: smooth, periodic, 0 at night and 1 at mid-day.
 It is 0.5 at `t_start` (08:00) and `t_end` (18:00):
 
-$$
+```math
 w(t) = \tfrac12\Big[1 + \tanh\Big(\beta\big(\cos\tfrac{2\pi(t - t_m)}{T} - \cos\tfrac{\pi(t_e - t_s)}{T}\big)\Big)\Big],
 \quad t_m = \tfrac{t_s + t_e}{2}
-$$
+```
 
 District:
 
-$$
+```math
 \dot N = n, \qquad N^\ast(t) = R\,(1 - f_{out}\,w) + J\,w, \qquad \rho = N / N^\ast, \qquad \text{crowding} = N / \text{capacity}
-$$
+```
 
 Road and metro: $n_a = k(\rho_a - \rho_b)$, $n_a + n_b = 0$. Metro
 ridership is $\sqrt{n_a^2 + \varepsilon^2} - \varepsilon$.

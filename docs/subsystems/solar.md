@@ -20,18 +20,24 @@ battery; one day) and `SolarDemoBatteryCharge` (constant 100 kW surplus;
 
 PV:
 
-$$T_\text{cell} = T_\text{amb} + \frac{\text{NOCT} - 20\,^\circ\text{C}}{800}\,G,\qquad
+```math
+T_\text{cell} = T_\text{amb} + \frac{\text{NOCT} - 20\,^\circ\text{C}}{800}\,G,\qquad
 P = \eta_\text{inv}\,P_\text{peak}\,\frac{G}{1000}\,\bigl(1 + \gamma\,(T_\text{cell} - 298.15)\bigr),\qquad
-\dot E = P/3600$$
+\dot E = P/3600
+```
 
 Battery ($x$ = `P_surplus`, $w = \tfrac12(1 + \tanh(x/P_\varepsilon))$,
 $\sigma(x, L) = x / (1 + (x/L)^4)^{1/4}$, $\delta$ = `SoC_width`):
 
-$$P_\text{ch} = w\,\sigma(x, P_\text{ch,max})\,\tfrac12\bigl(1 + \tanh\tfrac{\text{SoC}_\max - \text{SoC}}{\delta}\bigr),\qquad
-P_\text{dis} = (1-w)\,\sigma(x, P_\text{dis,max})\,\tfrac12\bigl(1 + \tanh\tfrac{\text{SoC} - \text{SoC}_\min}{\delta}\bigr)$$
+```math
+P_\text{ch} = w\,\sigma(x, P_\text{ch,max})\,\tfrac12\bigl(1 + \tanh\tfrac{\text{SoC}_\max - \text{SoC}}{\delta}\bigr),\qquad
+P_\text{dis} = (1-w)\,\sigma(x, P_\text{dis,max})\,\tfrac12\bigl(1 + \tanh\tfrac{\text{SoC} - \text{SoC}_\min}{\delta}\bigr)
+```
 
-$$3600\,\dot E = \sqrt{\eta_\text{rt}}\,P_\text{ch} + P_\text{dis}/\sqrt{\eta_\text{rt}},\qquad
-\text{SoC} = E/E_\max,\qquad P_\text{grid} = x - P_\text{ch} - P_\text{dis}$$
+```math
+3600\,\dot E = \sqrt{\eta_\text{rt}}\,P_\text{ch} + P_\text{dis}/\sqrt{\eta_\text{rt}},\qquad
+\text{SoC} = E/E_\max,\qquad P_\text{grid} = x - P_\text{ch} - P_\text{dis}
+```
 
 No `ifelse`, no events: the tanh taper makes charging decay exponentially
 past `SoC_max`, so SoC creeps up only logarithmically and stays below 1

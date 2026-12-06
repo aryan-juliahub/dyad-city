@@ -10,21 +10,21 @@ File: `dyad/buildings.dyad`. Public components: `LisbonClimate`,
 horizontal irradiance `G` (W/m²). `time = 0` is local solar midnight of
 `day_of_year`; the day advances continuously, $d = d_0 + t/86400$.
 
-$$
+```math
 T_{amb} = \bar T + A_T\cos\tfrac{2\pi(d-d_T)}{365}
  + \big(a_0 + a_1\cos\tfrac{2\pi(d-d_a)}{365}\big)\cos 2\pi\big(\tfrac{t}{86400}-\tfrac{15}{24}\big)
-$$
+```
 
-$$
+```math
 \delta = 23.45^\circ \sin\tfrac{2\pi(284+d)}{365},\quad
 \cos\theta_z = \sin\varphi\sin\delta + \cos\varphi\cos\delta\cos\omega,\quad
 \omega = 2\pi\big(\tfrac{t}{86400}-\tfrac12\big)
-$$
+```
 
-$$
+```math
 G = G_{sc}\,K_t(d)\,\tfrac12\Big(\cos\theta_z + \sqrt{\cos^2\theta_z + \varepsilon^2}\Big),\quad
 K_t = k_0 + k_1\cos\tfrac{2\pi(d-d_K)}{365}
-$$
+```
 
 Day length follows from $\delta$ and $\varphi = 38.72^\circ$; the smooth
 clamp keeps $G \ge 0$ (about 0.02–0.05 W/m² at night) without events.
@@ -34,16 +34,16 @@ capacity $NC$ with conductance $N\,UA$ to `T_amb`, gains from occupants and
 sun (irradiance input `G`, normally wired from the same `LisbonClimate` as
 `T_amb`), and proportional heating/cooling with smooth saturation:
 
-$$
+```math
 NC\,\dot T_{in} = N\,UA\,(T_{amb}-T_{in}) + N(Q_{int} + A_{sol}G) + Q_h - Q_c
-$$
+```
 
-$$
+```math
 u_h = \tfrac{K(T_{h,set}-T_{in})}{Q_{h,max}},\quad
 Q_h = N Q_{h,max}\,\mathrm{sat}(u_h),\quad
 \mathrm{sat}(u) = \mathrm{pos}(u) - \mathrm{pos}(u-1),\quad
 \mathrm{pos}(x) = \tfrac12\big(x + \sqrt{x^2+\varepsilon^2}\big)
-$$
+```
 
 (cooling symmetric with $u_c = K(T_{in}-T_{c,set})/Q_{c,max}$), and
 $P_{elec} = (Q_h + Q_c)/\mathrm{COP}$. Built from ThermalComponents

@@ -21,7 +21,9 @@ multi-day run reports delivered energy and losses directly.
 
 Substation, with current $i$ leaving through `p`:
 
-$$v = V_\mathrm{nom} - R_\mathrm{int}\, i, \qquad P = v\,i$$
+```math
+v = V_\mathrm{nom} - R_\mathrm{int}\, i, \qquad P = v\,i
+```
 
 Feeder: $v_\mathrm{drop} = R\,i$, $P_\mathrm{loss} = R\,i^2$, with
 $R = r\,\ell / n_\mathrm{parallel}$.
@@ -29,13 +31,19 @@ $R = r\,\ell / n_\mathrm{parallel}$.
 Parish load. Constant power above $V_\mathrm{min}$, constant impedance below
 it, joined by a smooth maximum so the current stays finite as $v \to 0$:
 
-$$v_\mathrm{lim} = \tfrac12\left(v + V_\mathrm{min} + \sqrt{(v - V_\mathrm{min})^2 + V_\varepsilon^2}\right), \qquad i = \frac{P\,v}{v_\mathrm{lim}^2}$$
+```math
+v_\mathrm{lim} = \tfrac12\left(v + V_\mathrm{min} + \sqrt{(v - V_\mathrm{min})^2 + V_\varepsilon^2}\right), \qquad i = \frac{P\,v}{v_\mathrm{lim}^2}
+```
 
 Demand profile, with $\theta = 2\pi (t + t_\mathrm{start}) / 86400$ and $t = 0$ at Monday 00:00:
 
-$$P = \bar P\,\bigl(1 + k\,g(\theta)\bigr)\,\frac{1 - d\,w(t)}{1 - d\,\bar w}, \qquad \bar P = \frac{E_\mathrm{annual}}{8760\ \mathrm{h}}$$
+```math
+P = \bar P\,\bigl(1 + k\,g(\theta)\bigr)\,\frac{1 - d\,w(t)}{1 - d\,\bar w}, \qquad \bar P = \frac{E_\mathrm{annual}}{8760\ \mathrm{h}}
+```
 
-$$g(\theta) = \sum_{n=1}^{4} a_n \cos n\theta + b_n \sin n\theta, \qquad k = \mathrm{peak\_ratio}\,(1 - d\,\bar w) - 1$$
+```math
+g(\theta) = \sum_{n=1}^{4} a_n \cos n\theta + b_n \sin n\theta, \qquad k = \mathrm{peak{\_}ratio}\,(1 - d\,\bar w) - 1
+```
 
 $g$ has zero mean and a maximum of 1 at 20:05. It was fitted to an hourly
 Portuguese urban weekday shape: a trough near 04:20, a morning shoulder from

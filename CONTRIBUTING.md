@@ -5,13 +5,21 @@
 Run these from the repo root (`dyad-city/`). Both have been run on this
 repo and pass.
 
+You need Julia 1.13 (via [juliaup](https://github.com/JuliaLang/juliaup))
+and the Dyad compiler, which comes with
+[Dyad Studio](https://help.juliahub.com/dyad/stable/). Installing Dyad
+Studio also adds the Dyad package registry that `DyadInterface` and the
+standard libraries are installed from. `dyad` below is the Dyad CLI; from
+a source checkout of the compiler, run
+`node <dyad-lang>/apps/cli/dist/scripts/entry.js` instead.
+
 ```sh
 # 1. Point the compiler at Julia 1.13.2. The CLI otherwise asks juliaup for a
-#    `dyad-3.5.0` channel, which isn't installed on this machine.
+#    `dyad-3.5.0` channel, which may not be installed.
 export JULIA_EXECUTABLE="$(julia +1.13.2 -e 'print(joinpath(Sys.BINDIR, "julia"))')"
 
 # 2. Compile dyad/*.dyad into generated/
-node /Users/abhimanyuaryan/Dyad/dyad-lang/apps/cli/dist/scripts/entry.js compile .
+dyad compile .
 
 # 3. Test (instantiate is a no-op once Manifest.toml exists)
 julia +1.13.2 --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
@@ -41,7 +49,7 @@ the `.dyad` change that produced it.
 
 ```sh
 julia +1.13.2 --project=. scripts/generate_lisbon.jl   # writes dyad/lisbon.dyad
-node /Users/abhimanyuaryan/Dyad/dyad-lang/apps/cli/dist/scripts/entry.js compile .
+dyad compile .
 ```
 
 The generator prints a water pre-solve (minimum pressure head at mean and
@@ -58,6 +66,19 @@ julia +1.13.2 --project=. scripts/generate_lisbon.jl assemble \
   --centroids parish_centroids.json \
   --elevation parish_elevation.json --jobs lisbon-jobs.json
 ```
+
+## Results and figures
+
+```sh
+julia +1.13.2 --project=. scripts/run_lisbon.jl          # analyses -> results/*.csv (about 1 min)
+julia +1.13.2 --project=scripts -e 'using Pkg; Pkg.instantiate()'
+julia +1.13.2 --project=scripts scripts/make_figures.jl  # -> assets/results/*.png
+python3 -I scripts/maps/map_results.py                   # -> choropleths + GIF
+```
+
+`scripts/` has its own environment (CairoMakie, CSV, DataFrames) so the
+library's `Project.toml` stays free of plotting packages. The Python map
+pipeline is described in [scripts/maps/README.md](scripts/maps/README.md).
 
 ## Files
 
@@ -94,6 +115,7 @@ referenced. This hasn't been tried in this repo.
 |---|---|---|---|
 | Water | `WaterPort` (ours) | `h::Length`, hydraulic head (m) | `q::VolumeFlowRate` (m³/s) |
 | Mobility | `MobilityPort` (ours) | `rho::CongestionIndex` (dimensionless) | `n::PeopleFlowRate` (people/s) |
+| Waste | `WastePort` (ours, in `waste.dyad`) | `fill`, store fill fraction (1) | `m::MassFlowRate` (kg/s) |
 | Electrical | `Pin` (built in) | `v::Voltage` | `i::Current` |
 | Thermal | `HeatPort` (built in) | `T::Temperature` | `Q_flow::HeatFlowRate` |
 | Signals | `RealInput` / `RealOutput` (built in) | — | — |
@@ -105,7 +127,7 @@ referenced by their full name, for example
 `BlockComponents.Sources.Constant(k = 1.0)`. The library's dependencies are
 BlockComponents 5.1, ElectricalComponents 3.0.1 and ThermalComponents 3.0.0.
 To look up a component's parameter and port names, read the Dyad source under
-`/Users/abhimanyuaryan/Dyad/LivelyBeacon/agent_resources/stdlib_reference/<Lib>/`.
+`~/.julia/packages/<Lib>/*/dyad/`.
 
 ## Naming and style
 
@@ -133,7 +155,7 @@ These are where the real setup differed from the cheatsheet or the template:
    isn't installed, so you get `Invalid Juliaup channel`. The fix is to
    set `JULIA_EXECUTABLE` to the full path of a real `julia` binary, as in
    step 1 above. It has to be a path, not `julia +1.13.2`.
-2. **The CLI is version 3.5.0, but the LivelyBeacon template says
+2. **The CLI is version 3.5.0, but some project templates say
    `kernel = "3.6.0-rc1"`.** This library was created with the CLI, so
    its `Project.toml` says `kernel = "3.5.0"`. Leave it that way.
 3. **`generated/` goes at the repo root, not `src/generated/`.**

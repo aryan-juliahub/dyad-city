@@ -24,13 +24,13 @@ Inside: `PowerDemandProfile` (`demand`), `BuildingStock` (`stock`),
 
 Net load on the bus:
 
-$$
+```math
 P_{net} = P_{base} + P_{hvac} - P_{pros} - P_{grid},\qquad
 P_{surplus} = P_{pv} - P_{pros},\qquad
 P_{pros} = f_{pros} P_{base}
-$$
+```
 
-- $P_{base}$ is `PowerDemandProfile` with $E_{annual}(1-\text{hvac\_share})$,
+- $P_{base}$ is `PowerDemandProfile` with $E_{annual}(1-s_{hvac})$,
   so the HVAC energy (`hvac_share` = 0.15) is not counted twice.
 - $P_{hvac}$ is `BuildingStock.P_elec`.
 - The community battery sits behind the prosumers' meters. It sees PV
@@ -97,10 +97,10 @@ is $N_{tgt} = R(1 - f_{out} w) + J w$. For the city to be consistent at
 the peak, $\sum R(1-f_{out}) + \sum J$ must equal $\sum R$ plus the
 gateway commuters, so
 
-$$
+```math
 \textstyle\sum f_{out} R = \sum J - C_{in} = 560{,}000 - 322{,}407 \approx 237{,}400
 \quad (f_{out} \approx 0.435 \text{ city-wide}).
-$$
+```
 
 Each parish's `f_out` is its INE 2021 resident employed count divided by
 its population, scaled so that the city sum matches. As a cross-check,
