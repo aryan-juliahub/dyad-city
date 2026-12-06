@@ -1,0 +1,781 @@
+# GENERATED FILE - do not edit by hand.
+# Written by scripts/generate_lisbon.jl from data/lisbon.json;
+# rerun `julia +1.13.2 --project=. scripts/generate_lisbon.jl` after editing the data.
+
+"""
+The city of Lisbon: all 24 freguesias wired into four city networks.
+
+One `LisbonClimate` drives every parish. Power: 6 primary substations feed
+their host parishes, and a `PowerFeeder` along each of the 54 adjacency edges
+meshes the 10 kV distribution. Water: EPAL sources fill 5 zone
+reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
+on every adjacency edge distribute it. Mobility: a road on every edge, 20
+metro links along the four Metro lines and 6 commuter gateways.
+Waste: one overnight collection route per parish to the Valorsul plant.
+City-level balance variables (people, water, waste, energy) and integrated voltage
+and pressure violations are computed for the tests.
+"""
+component Lisbon
+  "Day of year at time = 0 (1 = 1 January)"
+  parameter day_of_year::Real = 15.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Initial indoor temperature of every housing stock (K)"
+  parameter T_in0::Temperature = 291.65
+  "Share of parish electricity used for heating and cooling (1)"
+  parameter hvac_share::Real(units = "1") = 0.15
+  "Nominal bus voltage for the voltage-band check (V)"
+  parameter V_nom::Voltage = 10000.0
+  "Allowed relative deviation of bus voltages (1)"
+  parameter V_band::Real(units = "1") = 0.1
+  "City-wide outdoor climate"
+  climate = LisbonClimate(day_of_year = day_of_year)
+  "Common electrical reference"
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  "Ajuda (Ocidental)"
+  ajuda = Parish(population = 14306, households = 6560, E_annual = 7.6371e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 460554.0, E_batt = 921109.0, P_batt = 230277.0, Q_daily = 4020, z = 109.3, h0_water = 157.36, jobs = 6400.0, f_out = 0.3927, kg_per_capita_day = 1.42766)
+  "Alcântara (Ocidental)"
+  alcantara = Parish(population = 13850, households = 6673, E_annual = 7.5927e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 468488.0, E_batt = 936975.0, P_batt = 234244.0, Q_daily = 3892, z = 78.3, h0_water = 121.23, jobs = 16800.0, f_out = 0.4381, kg_per_capita_day = 1.42766)
+  "Alvalade (Avenidas Novas/Centro)"
+  alvalade = Parish(population = 33309, households = 14767, E_annual = 1.75426e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.036739e6, E_batt = 2.073477e6, P_batt = 518369.0, Q_daily = 9360, z = 87.4, h0_water = 127.14, jobs = 33000.0, f_out = 0.444, kg_per_capita_day = 1.42766)
+  "Areeiro (Avenidas Novas/Centro)"
+  areeiro = Parish(population = 21160, households = 9453, E_annual = 1.1065e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 663662.0, E_batt = 1.327323e6, P_batt = 331831.0, Q_daily = 5946, z = 77.9, h0_water = 125.15, jobs = 19300.0, f_out = 0.4505, kg_per_capita_day = 1.42766)
+  "Arroios (Avenidas Novas/Centro)"
+  arroios = Parish(population = 33302, households = 15035, E_annual = 1.74281e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.055554e6, E_batt = 2.111108e6, P_batt = 527777.0, Q_daily = 9358, z = 68.3, h0_water = 117.69, jobs = 34000.0, f_out = 0.4898, kg_per_capita_day = 1.42766)
+  "Avenidas Novas (Avenidas Novas/Centro)"
+  avenidas_novas = Parish(population = 23261, households = 10434, E_annual = 1.22438e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 732534.0, E_batt = 1.465068e6, P_batt = 366267.0, Q_daily = 6536, z = 86.4, h0_water = 119.81, jobs = 69500.0, f_out = 0.4574, kg_per_capita_day = 1.42766)
+  "Beato (Oriental)"
+  beato = Parish(population = 12183, households = 5714, E_annual = 6.4977e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 401160.0, E_batt = 802319.0, P_batt = 200580.0, Q_daily = 3423, z = 35.3, h0_water = 93.43, jobs = 6800.0, f_out = 0.403, kg_per_capita_day = 1.42766)
+  "Belém (Ocidental)"
+  belem = Parish(population = 16546, households = 7155, E_annual = 8.8446e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 502327.0, E_batt = 1.004654e6, P_batt = 251164.0, Q_daily = 4649, z = 46.3, h0_water = 93.81, jobs = 20300.0, f_out = 0.4206, kg_per_capita_day = 1.42766)
+  "Benfica (Norte)"
+  benfica = Parish(population = 35362, households = 16490, E_annual = 1.90178e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.157704e6, E_batt = 2.315409e6, P_batt = 578852.0, Q_daily = 9937, z = 126.7, h0_water = 157.6, jobs = 17000.0, f_out = 0.4079, kg_per_capita_day = 1.42766)
+  "Campo de Ourique (Centro Histórico)"
+  campo_de_ourique = Parish(population = 22140, households = 10370, E_annual = 1.17165e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 728041.0, E_batt = 1.456082e6, P_batt = 364020.0, Q_daily = 6221, z = 77.7, h0_water = 121.79, jobs = 13600.0, f_out = 0.4304, kg_per_capita_day = 1.42766)
+  "Campolide (Avenidas Novas/Centro)"
+  campolide = Parish(population = 14787, households = 6636, E_annual = 7.837e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 465890.0, E_batt = 931780.0, P_batt = 232945.0, Q_daily = 4155, z = 79.3, h0_water = 121.3, jobs = 20900.0, f_out = 0.4348, kg_per_capita_day = 1.42766)
+  "Carnide (Norte)"
+  carnide = Parish(population = 18028, households = 7430, E_annual = 9.3667e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 521634.0, E_batt = 1.043268e6, P_batt = 260817.0, Q_daily = 5066, z = 100.0, h0_water = 156.31, jobs = 14800.0, f_out = 0.417, kg_per_capita_day = 1.42766)
+  "Estrela (Centro Histórico)"
+  estrela = Parish(population = 20267, households = 8929, E_annual = 1.06312e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 626873.0, E_batt = 1.253747e6, P_batt = 313437.0, Q_daily = 5695, z = 44.1, h0_water = 93.16, jobs = 24900.0, f_out = 0.4515, kg_per_capita_day = 1.42766)
+  "Lumiar (Norte)"
+  lumiar = Parish(population = 46334, households = 19550, E_annual = 2.40457e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.372536e6, E_batt = 2.745072e6, P_batt = 686268.0, Q_daily = 13020, z = 98.9, h0_water = 149.13, jobs = 25900.0, f_out = 0.462, kg_per_capita_day = 1.42766)
+  "Marvila (Oriental)"
+  marvila = Parish(population = 35479, households = 14127, E_annual = 1.82269e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 991806.0, E_batt = 1.983613e6, P_batt = 495903.0, Q_daily = 9970, z = 54.0, h0_water = 88.72, jobs = 13300.0, f_out = 0.3713, kg_per_capita_day = 1.42766)
+  "Misericórdia (Centro Histórico)"
+  misericordia = Parish(population = 9658, households = 4864, E_annual = 5.2399e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 341484.0, E_batt = 682968.0, P_batt = 170742.0, Q_daily = 2714, z = 40.8, h0_water = 93.95, jobs = 24000.0, f_out = 0.4524, kg_per_capita_day = 1.42766)
+  "Olivais (Oriental)"
+  olivais = Parish(population = 32179, households = 13986, E_annual = 1.70394e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 981907.0, E_batt = 1.963815e6, P_batt = 490954.0, Q_daily = 9042, z = 82.8, h0_water = 123.9, jobs = 22000.0, f_out = 0.4024, kg_per_capita_day = 1.42766)
+  "Parque das Nações (Oriental)"
+  parque_das_nacoes = Parish(population = 22382, households = 9023, E_annual = 1.15898e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 633473.0, E_batt = 1.266946e6, P_batt = 316736.0, Q_daily = 6289, z = 11.7, h0_water = 55.45, jobs = 40200.0, f_out = 0.4506, kg_per_capita_day = 1.42766)
+  "Penha de França (Centro Histórico)"
+  penha_de_franca = Parish(population = 28475, households = 13245, E_annual = 1.50453e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 929884.0, E_batt = 1.859769e6, P_batt = 464942.0, Q_daily = 8001, z = 61.4, h0_water = 115.92, jobs = 9900.0, f_out = 0.4488, kg_per_capita_day = 1.42766)
+  "Santa Clara (Norte)"
+  santa_clara = Parish(population = 23645, households = 9214, E_annual = 1.20355e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 646882.0, E_batt = 1.293764e6, P_batt = 323441.0, Q_daily = 6644, z = 113.6, h0_water = 152.19, jobs = 5400.0, f_out = 0.3839, kg_per_capita_day = 1.42766)
+  "Santa Maria Maior (Centro Histórico)"
+  santa_maria_maior = Parish(population = 10051, households = 4545, E_annual = 5.3139e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 319088.0, E_batt = 638177.0, P_batt = 159544.0, Q_daily = 2824, z = 33.4, h0_water = 93.74, jobs = 40500.0, f_out = 0.4492, kg_per_capita_day = 1.42766)
+  "Santo António (Avenidas Novas/Centro)"
+  santo_antonio = Parish(population = 11060, households = 5163, E_annual = 5.8881e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 362476.0, E_batt = 724952.0, P_batt = 181238.0, Q_daily = 3108, z = 64.2, h0_water = 120.68, jobs = 47600.0, f_out = 0.4759, kg_per_capita_day = 1.42766)
+  "São Domingos de Benfica (Norte)"
+  sao_domingos_de_benfica = Parish(population = 34076, households = 15852, E_annual = 1.81056e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.112913e6, E_batt = 2.225825e6, P_batt = 556456.0, Q_daily = 9575, z = 88.7, h0_water = 128.0, jobs = 26400.0, f_out = 0.454, kg_per_capita_day = 1.42766)
+  "São Vicente (Centro Histórico)"
+  sao_vicente = Parish(population = 13956, households = 6928, E_annual = 7.519e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 486390.0, E_batt = 972781.0, P_batt = 243195.0, Q_daily = 3922, z = 58.3, h0_water = 93.41, jobs = 7300.0, f_out = 0.4602, kg_per_capita_day = 1.42766)
+  "Primary substation Alto de Sao Joao (Oriental)"
+  se_alto_sao_joao = PowerSubstation()
+  "Substation Alto de Sao Joao (Oriental) to Penha de França"
+  pf_se_alto_sao_joao = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Sete Rios (Benfica)"
+  se_sete_rios = PowerSubstation()
+  "Substation Sete Rios (Benfica) to São Domingos de Benfica"
+  pf_se_sete_rios = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Alcantara (Zona Ocidental)"
+  se_alcantara = PowerSubstation()
+  "Substation Alcantara (Zona Ocidental) to Alcântara"
+  pf_se_alcantara = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Lumiar (Norte)"
+  se_lumiar = PowerSubstation()
+  "Substation Lumiar (Norte) to Lumiar"
+  pf_se_lumiar = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Avenida (Centro)"
+  se_avenida = PowerSubstation()
+  "Substation Avenida (Centro) to Santo António"
+  pf_se_avenida = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Cabo Ruivo (Olivais / Parque das Nacoes)"
+  se_cabo_ruivo = PowerSubstation()
+  "Substation Cabo Ruivo (Olivais / Parque das Nacoes) to Olivais"
+  pf_se_cabo_ruivo = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "10 kV feeder Ajuda - Alcântara"
+  pf_ajuda_alcantara = PowerFeeder(length = 1680.0, n_parallel = 6.0)
+  "10 kV feeder Ajuda - Belém"
+  pf_ajuda_belem = PowerFeeder(length = 2037.0, n_parallel = 6.0)
+  "10 kV feeder Ajuda - Benfica"
+  pf_ajuda_benfica = PowerFeeder(length = 3705.0, n_parallel = 6.0)
+  "10 kV feeder Alcântara - Belém"
+  pf_alcantara_belem = PowerFeeder(length = 3464.0, n_parallel = 6.0)
+  "10 kV feeder Alcântara - Benfica"
+  pf_alcantara_benfica = PowerFeeder(length = 4021.0, n_parallel = 6.0)
+  "10 kV feeder Alcântara - Campo de Ourique"
+  pf_alcantara_campo_de_ourique = PowerFeeder(length = 2259.0, n_parallel = 6.0)
+  "10 kV feeder Alcântara - Campolide"
+  pf_alcantara_campolide = PowerFeeder(length = 3370.0, n_parallel = 6.0)
+  "10 kV feeder Alcântara - Estrela"
+  pf_alcantara_estrela = PowerFeeder(length = 2249.0, n_parallel = 6.0)
+  "10 kV feeder Alvalade - Areeiro"
+  pf_alvalade_areeiro = PowerFeeder(length = 2325.0, n_parallel = 6.0)
+  "10 kV feeder Alvalade - Avenidas Novas"
+  pf_alvalade_avenidas_novas = PowerFeeder(length = 2462.0, n_parallel = 6.0)
+  "10 kV feeder Alvalade - Lumiar"
+  pf_alvalade_lumiar = PowerFeeder(length = 2992.0, n_parallel = 6.0)
+  "10 kV feeder Alvalade - Marvila"
+  pf_alvalade_marvila = PowerFeeder(length = 3853.0, n_parallel = 6.0)
+  "10 kV feeder Alvalade - Olivais"
+  pf_alvalade_olivais = PowerFeeder(length = 3494.0, n_parallel = 6.0)
+  "10 kV feeder Alvalade - São Domingos de Benfica"
+  pf_alvalade_sao_domingos_de_benfica = PowerFeeder(length = 3535.0, n_parallel = 6.0)
+  "10 kV feeder Areeiro - Arroios"
+  pf_areeiro_arroios = PowerFeeder(length = 2045.0, n_parallel = 6.0)
+  "10 kV feeder Areeiro - Avenidas Novas"
+  pf_areeiro_avenidas_novas = PowerFeeder(length = 2195.0, n_parallel = 6.0)
+  "10 kV feeder Areeiro - Beato"
+  pf_areeiro_beato = PowerFeeder(length = 2573.0, n_parallel = 6.0)
+  "10 kV feeder Areeiro - Marvila"
+  pf_areeiro_marvila = PowerFeeder(length = 2550.0, n_parallel = 6.0)
+  "10 kV feeder Areeiro - Penha de França"
+  pf_areeiro_penha_de_franca = PowerFeeder(length = 2266.0, n_parallel = 6.0)
+  "10 kV feeder Arroios - Avenidas Novas"
+  pf_arroios_avenidas_novas = PowerFeeder(length = 2154.0, n_parallel = 6.0)
+  "10 kV feeder Arroios - Penha de França"
+  pf_arroios_penha_de_franca = PowerFeeder(length = 1689.0, n_parallel = 6.0)
+  "10 kV feeder Arroios - Santa Maria Maior"
+  pf_arroios_santa_maria_maior = PowerFeeder(length = 2323.0, n_parallel = 6.0)
+  "10 kV feeder Arroios - Santo António"
+  pf_arroios_santo_antonio = PowerFeeder(length = 1529.0, n_parallel = 6.0)
+  "10 kV feeder Arroios - São Vicente"
+  pf_arroios_sao_vicente = PowerFeeder(length = 1975.0, n_parallel = 6.0)
+  "10 kV feeder Avenidas Novas - Campolide"
+  pf_avenidas_novas_campolide = PowerFeeder(length = 1916.0, n_parallel = 6.0)
+  "10 kV feeder Avenidas Novas - Santo António"
+  pf_avenidas_novas_santo_antonio = PowerFeeder(length = 2363.0, n_parallel = 6.0)
+  "10 kV feeder Avenidas Novas - São Domingos de Benfica"
+  pf_avenidas_novas_sao_domingos_de_benfica = PowerFeeder(length = 3006.0, n_parallel = 6.0)
+  "10 kV feeder Beato - Marvila"
+  pf_beato_marvila = PowerFeeder(length = 2305.0, n_parallel = 6.0)
+  "10 kV feeder Beato - Penha de França"
+  pf_beato_penha_de_franca = PowerFeeder(length = 1267.0, n_parallel = 6.0)
+  "10 kV feeder Belém - Benfica"
+  pf_belem_benfica = PowerFeeder(length = 5333.0, n_parallel = 6.0)
+  "10 kV feeder Benfica - Campolide"
+  pf_benfica_campolide = PowerFeeder(length = 3416.0, n_parallel = 6.0)
+  "10 kV feeder Benfica - Carnide"
+  pf_benfica_carnide = PowerFeeder(length = 4101.0, n_parallel = 6.0)
+  "10 kV feeder Benfica - São Domingos de Benfica"
+  pf_benfica_sao_domingos_de_benfica = PowerFeeder(length = 2581.0, n_parallel = 6.0)
+  "10 kV feeder Campo de Ourique - Campolide"
+  pf_campo_de_ourique_campolide = PowerFeeder(length = 1831.0, n_parallel = 6.0)
+  "10 kV feeder Campo de Ourique - Estrela"
+  pf_campo_de_ourique_estrela = PowerFeeder(length = 1598.0, n_parallel = 6.0)
+  "10 kV feeder Campo de Ourique - Misericórdia"
+  pf_campo_de_ourique_misericordia = PowerFeeder(length = 2328.0, n_parallel = 6.0)
+  "10 kV feeder Campo de Ourique - Santo António"
+  pf_campo_de_ourique_santo_antonio = PowerFeeder(length = 1953.0, n_parallel = 6.0)
+  "10 kV feeder Campolide - Santo António"
+  pf_campolide_santo_antonio = PowerFeeder(length = 2519.0, n_parallel = 6.0)
+  "10 kV feeder Campolide - São Domingos de Benfica"
+  pf_campolide_sao_domingos_de_benfica = PowerFeeder(length = 2436.0, n_parallel = 6.0)
+  "10 kV feeder Carnide - Lumiar"
+  pf_carnide_lumiar = PowerFeeder(length = 2699.0, n_parallel = 6.0)
+  "10 kV feeder Carnide - São Domingos de Benfica"
+  pf_carnide_sao_domingos_de_benfica = PowerFeeder(length = 2934.0, n_parallel = 6.0)
+  "10 kV feeder Estrela - Misericórdia"
+  pf_estrela_misericordia = PowerFeeder(length = 1945.0, n_parallel = 6.0)
+  "10 kV feeder Lumiar - Olivais"
+  pf_lumiar_olivais = PowerFeeder(length = 4380.0, n_parallel = 6.0)
+  "10 kV feeder Lumiar - Santa Clara"
+  pf_lumiar_santa_clara = PowerFeeder(length = 2562.0, n_parallel = 6.0)
+  "10 kV feeder Lumiar - São Domingos de Benfica"
+  pf_lumiar_sao_domingos_de_benfica = PowerFeeder(length = 3673.0, n_parallel = 6.0)
+  "10 kV feeder Marvila - Olivais"
+  pf_marvila_olivais = PowerFeeder(length = 3483.0, n_parallel = 6.0)
+  "10 kV feeder Marvila - Parque das Nações"
+  pf_marvila_parque_das_nacoes = PowerFeeder(length = 4308.0, n_parallel = 6.0)
+  "10 kV feeder Misericórdia - Santa Maria Maior"
+  pf_misericordia_santa_maria_maior = PowerFeeder(length = 1471.0, n_parallel = 6.0)
+  "10 kV feeder Misericórdia - Santo António"
+  pf_misericordia_santo_antonio = PowerFeeder(length = 1555.0, n_parallel = 6.0)
+  "10 kV feeder Olivais - Parque das Nações"
+  pf_olivais_parque_das_nacoes = PowerFeeder(length = 3288.0, n_parallel = 6.0)
+  "10 kV feeder Olivais - Santa Clara"
+  pf_olivais_santa_clara = PowerFeeder(length = 3713.0, n_parallel = 6.0)
+  "10 kV feeder Penha de França - São Vicente"
+  pf_penha_de_franca_sao_vicente = PowerFeeder(length = 1449.0, n_parallel = 6.0)
+  "10 kV feeder Santa Maria Maior - Santo António"
+  pf_santa_maria_maior_santo_antonio = PowerFeeder(length = 2098.0, n_parallel = 6.0)
+  "10 kV feeder Santa Maria Maior - São Vicente"
+  pf_santa_maria_maior_sao_vicente = PowerFeeder(length = 1417.0, n_parallel = 6.0)
+  "Castelo do Bode via Asseiceira WTP (VFX-Telheiras main)"
+  src_castelo_do_bode = WaterSource(h_source = 200.0)
+  "Alviela aqueduct (Olhos de Agua)"
+  src_alviela = WaterSource(h_source = 90.0)
+  "Reservoir Monsanto (Zona Superior)"
+  res_monsanto = WaterReservoir(area = 18241.0, h0 = 4.0, z_base = 156.0)
+  "Aqueduct main src_castelo_do_bode to res_monsanto, sized for the mean zone demand"
+  aq_res_monsanto = WaterMain(R = 69.00063)
+  "Reservoir Campo de Ourique (Zona Alta, west)"
+  res_campo_de_ourique = WaterReservoir(area = 19459.0, h0 = 4.0, z_base = 118.0)
+  "Aqueduct main src_castelo_do_bode to res_campo_de_ourique, sized for the mean zone demand"
+  aq_res_campo_de_ourique = WaterMain(R = 140.7693)
+  "Reservoir Telheiras (Zona Alta, north; VFX-Telheiras main)"
+  res_telheiras = WaterReservoir(area = 15995.0, h0 = 4.0, z_base = 126.0)
+  "Aqueduct main src_castelo_do_bode to res_telheiras, sized for the mean zone demand"
+  aq_res_telheiras = WaterMain(R = 162.3634)
+  "Reservoir Mae d'Agua das Amoreiras (Zona Media)"
+  res_amoreiras = WaterReservoir(area = 15652.0, h0 = 4.0, z_base = 90.0)
+  "Aqueduct main src_castelo_do_bode to res_amoreiras, sized for the mean zone demand"
+  aq_res_amoreiras = WaterMain(R = 638.9535)
+  "Reservoir Barbadinhos (Zona Baixa, Alviela aqueduct end)"
+  res_barbadinhos = WaterReservoir(area = 2965.0, h0 = 4.0, z_base = 55.0)
+  "Aqueduct main src_alviela to res_barbadinhos, sized for the mean zone demand"
+  aq_res_barbadinhos = WaterMain(R = 700.5648)
+  "Trunk main res_monsanto to Ajuda"
+  wm_res_monsanto_ajuda = WaterMain(R = 26.64299)
+  "Trunk main res_monsanto to Benfica"
+  wm_res_monsanto_benfica = WaterMain(R = 15.12696)
+  "Trunk main res_monsanto to Carnide"
+  wm_res_monsanto_carnide = WaterMain(R = 52.23321)
+  "Trunk main res_monsanto to Lumiar"
+  wm_res_monsanto_lumiar = WaterMain(R = 65.59605)
+  "Trunk main res_monsanto to Santa Clara"
+  wm_res_monsanto_santa_clara = WaterMain(R = 91.17819)
+  "Trunk main res_campo_de_ourique to Alcântara"
+  wm_res_campo_de_ourique_alcantara = WaterMain(R = 22.2368)
+  "Trunk main res_campo_de_ourique to Arroios"
+  wm_res_campo_de_ourique_arroios = WaterMain(R = 34.37379)
+  "Trunk main res_campo_de_ourique to Avenidas Novas"
+  wm_res_campo_de_ourique_avenidas_novas = WaterMain(R = 32.45432)
+  "Trunk main res_campo_de_ourique to Campo de Ourique"
+  wm_res_campo_de_ourique_campo_de_ourique = WaterMain(R = 2.0)
+  "Trunk main res_campo_de_ourique to Campolide"
+  wm_res_campo_de_ourique_campolide = WaterMain(R = 19.8441)
+  "Trunk main res_campo_de_ourique to Penha de França"
+  wm_res_campo_de_ourique_penha_de_franca = WaterMain(R = 50.32573)
+  "Trunk main res_campo_de_ourique to Santo António"
+  wm_res_campo_de_ourique_santo_antonio = WaterMain(R = 19.62128)
+  "Trunk main res_telheiras to Alvalade"
+  wm_res_telheiras_alvalade = WaterMain(R = 24.74811)
+  "Trunk main res_telheiras to Areeiro"
+  wm_res_telheiras_areeiro = WaterMain(R = 46.36103)
+  "Trunk main res_telheiras to Olivais"
+  wm_res_telheiras_olivais = WaterMain(R = 50.3199)
+  "Trunk main res_telheiras to São Domingos de Benfica"
+  wm_res_telheiras_sao_domingos_de_benfica = WaterMain(R = 22.26271)
+  "Trunk main res_amoreiras to Beato"
+  wm_res_amoreiras_beato = WaterMain(R = 49.22516)
+  "Trunk main res_amoreiras to Belém"
+  wm_res_amoreiras_belem = WaterMain(R = 70.42471)
+  "Trunk main res_amoreiras to Estrela"
+  wm_res_amoreiras_estrela = WaterMain(R = 24.00776)
+  "Trunk main res_amoreiras to Marvila"
+  wm_res_amoreiras_marvila = WaterMain(R = 60.88211)
+  "Trunk main res_amoreiras to Misericórdia"
+  wm_res_amoreiras_misericordia = WaterMain(R = 18.9205)
+  "Trunk main res_amoreiras to Santa Maria Maior"
+  wm_res_amoreiras_santa_maria_maior = WaterMain(R = 27.53783)
+  "Trunk main res_amoreiras to São Vicente"
+  wm_res_amoreiras_sao_vicente = WaterMain(R = 34.12378)
+  "Trunk main res_barbadinhos to Parque das Nações"
+  wm_res_barbadinhos_parque_das_nacoes = WaterMain(R = 80.24566)
+  "Distribution main Ajuda - Alcântara"
+  wm_ajuda_alcantara = WaterMain(R = 1679.684)
+  "Distribution main Ajuda - Belém"
+  wm_ajuda_belem = WaterMain(R = 2036.88)
+  "Distribution main Ajuda - Benfica"
+  wm_ajuda_benfica = WaterMain(R = 3705.218)
+  "Distribution main Alcântara - Belém"
+  wm_alcantara_belem = WaterMain(R = 3464.126)
+  "Distribution main Alcântara - Benfica"
+  wm_alcantara_benfica = WaterMain(R = 4021.274)
+  "Distribution main Alcântara - Campo de Ourique"
+  wm_alcantara_campo_de_ourique = WaterMain(R = 2258.698)
+  "Distribution main Alcântara - Campolide"
+  wm_alcantara_campolide = WaterMain(R = 3369.915)
+  "Distribution main Alcântara - Estrela"
+  wm_alcantara_estrela = WaterMain(R = 2248.516)
+  "Distribution main Alvalade - Areeiro"
+  wm_alvalade_areeiro = WaterMain(R = 2324.929)
+  "Distribution main Alvalade - Avenidas Novas"
+  wm_alvalade_avenidas_novas = WaterMain(R = 2462.136)
+  "Distribution main Alvalade - Lumiar"
+  wm_alvalade_lumiar = WaterMain(R = 2991.97)
+  "Distribution main Alvalade - Marvila"
+  wm_alvalade_marvila = WaterMain(R = 3853.401)
+  "Distribution main Alvalade - Olivais"
+  wm_alvalade_olivais = WaterMain(R = 3494.464)
+  "Distribution main Alvalade - São Domingos de Benfica"
+  wm_alvalade_sao_domingos_de_benfica = WaterMain(R = 3534.696)
+  "Distribution main Areeiro - Arroios"
+  wm_areeiro_arroios = WaterMain(R = 2044.795)
+  "Distribution main Areeiro - Avenidas Novas"
+  wm_areeiro_avenidas_novas = WaterMain(R = 2194.923)
+  "Distribution main Areeiro - Beato"
+  wm_areeiro_beato = WaterMain(R = 2572.873)
+  "Distribution main Areeiro - Marvila"
+  wm_areeiro_marvila = WaterMain(R = 2549.965)
+  "Distribution main Areeiro - Penha de França"
+  wm_areeiro_penha_de_franca = WaterMain(R = 2265.52)
+  "Distribution main Arroios - Avenidas Novas"
+  wm_arroios_avenidas_novas = WaterMain(R = 2153.525)
+  "Distribution main Arroios - Penha de França"
+  wm_arroios_penha_de_franca = WaterMain(R = 1689.393)
+  "Distribution main Arroios - Santa Maria Maior"
+  wm_arroios_santa_maria_maior = WaterMain(R = 2323.226)
+  "Distribution main Arroios - Santo António"
+  wm_arroios_santo_antonio = WaterMain(R = 1528.514)
+  "Distribution main Arroios - São Vicente"
+  wm_arroios_sao_vicente = WaterMain(R = 1974.773)
+  "Distribution main Avenidas Novas - Campolide"
+  wm_avenidas_novas_campolide = WaterMain(R = 1915.928)
+  "Distribution main Avenidas Novas - Santo António"
+  wm_avenidas_novas_santo_antonio = WaterMain(R = 2362.724)
+  "Distribution main Avenidas Novas - São Domingos de Benfica"
+  wm_avenidas_novas_sao_domingos_de_benfica = WaterMain(R = 3005.527)
+  "Distribution main Beato - Marvila"
+  wm_beato_marvila = WaterMain(R = 2305.084)
+  "Distribution main Beato - Penha de França"
+  wm_beato_penha_de_franca = WaterMain(R = 1266.806)
+  "Distribution main Belém - Benfica"
+  wm_belem_benfica = WaterMain(R = 5333.32)
+  "Distribution main Benfica - Campolide"
+  wm_benfica_campolide = WaterMain(R = 3415.767)
+  "Distribution main Benfica - Carnide"
+  wm_benfica_carnide = WaterMain(R = 4100.902)
+  "Distribution main Benfica - São Domingos de Benfica"
+  wm_benfica_sao_domingos_de_benfica = WaterMain(R = 2581.189)
+  "Distribution main Campo de Ourique - Campolide"
+  wm_campo_de_ourique_campolide = WaterMain(R = 1831.261)
+  "Distribution main Campo de Ourique - Estrela"
+  wm_campo_de_ourique_estrela = WaterMain(R = 1598.106)
+  "Distribution main Campo de Ourique - Misericórdia"
+  wm_campo_de_ourique_misericordia = WaterMain(R = 2327.651)
+  "Distribution main Campo de Ourique - Santo António"
+  wm_campo_de_ourique_santo_antonio = WaterMain(R = 1952.997)
+  "Distribution main Campolide - Santo António"
+  wm_campolide_santo_antonio = WaterMain(R = 2518.676)
+  "Distribution main Campolide - São Domingos de Benfica"
+  wm_campolide_sao_domingos_de_benfica = WaterMain(R = 2435.748)
+  "Distribution main Carnide - Lumiar"
+  wm_carnide_lumiar = WaterMain(R = 2698.689)
+  "Distribution main Carnide - São Domingos de Benfica"
+  wm_carnide_sao_domingos_de_benfica = WaterMain(R = 2934.341)
+  "Distribution main Estrela - Misericórdia"
+  wm_estrela_misericordia = WaterMain(R = 1944.986)
+  "Distribution main Lumiar - Olivais"
+  wm_lumiar_olivais = WaterMain(R = 4379.638)
+  "Distribution main Lumiar - Santa Clara"
+  wm_lumiar_santa_clara = WaterMain(R = 2562.281)
+  "Distribution main Lumiar - São Domingos de Benfica"
+  wm_lumiar_sao_domingos_de_benfica = WaterMain(R = 3673.225)
+  "Distribution main Marvila - Olivais"
+  wm_marvila_olivais = WaterMain(R = 3482.891)
+  "Distribution main Marvila - Parque das Nações"
+  wm_marvila_parque_das_nacoes = WaterMain(R = 4307.694)
+  "Distribution main Misericórdia - Santa Maria Maior"
+  wm_misericordia_santa_maria_maior = WaterMain(R = 1470.878)
+  "Distribution main Misericórdia - Santo António"
+  wm_misericordia_santo_antonio = WaterMain(R = 1555.2)
+  "Distribution main Olivais - Parque das Nações"
+  wm_olivais_parque_das_nacoes = WaterMain(R = 3288.345)
+  "Distribution main Olivais - Santa Clara"
+  wm_olivais_santa_clara = WaterMain(R = 3712.926)
+  "Distribution main Penha de França - São Vicente"
+  wm_penha_de_franca_sao_vicente = WaterMain(R = 1449.224)
+  "Distribution main Santa Maria Maior - Santo António"
+  wm_santa_maria_maior_santo_antonio = WaterMain(R = 2097.996)
+  "Distribution main Santa Maria Maior - São Vicente"
+  wm_santa_maria_maior_sao_vicente = WaterMain(R = 1417.364)
+  "Roads Ajuda - Alcântara"
+  road_ajuda_alcantara = MobilityRoad(k = 150.0)
+  "Roads Ajuda - Belém"
+  road_ajuda_belem = MobilityRoad(k = 150.0)
+  "Roads Ajuda - Benfica"
+  road_ajuda_benfica = MobilityRoad(k = 150.0)
+  "Roads Alcântara - Belém"
+  road_alcantara_belem = MobilityRoad(k = 150.0)
+  "Roads Alcântara - Benfica"
+  road_alcantara_benfica = MobilityRoad(k = 150.0)
+  "Roads Alcântara - Campo de Ourique"
+  road_alcantara_campo_de_ourique = MobilityRoad(k = 150.0)
+  "Roads Alcântara - Campolide"
+  road_alcantara_campolide = MobilityRoad(k = 150.0)
+  "Roads Alcântara - Estrela"
+  road_alcantara_estrela = MobilityRoad(k = 150.0)
+  "Roads Alvalade - Areeiro"
+  road_alvalade_areeiro = MobilityRoad(k = 150.0)
+  "Roads Alvalade - Avenidas Novas"
+  road_alvalade_avenidas_novas = MobilityRoad(k = 150.0)
+  "Roads Alvalade - Lumiar"
+  road_alvalade_lumiar = MobilityRoad(k = 150.0)
+  "Roads Alvalade - Marvila"
+  road_alvalade_marvila = MobilityRoad(k = 150.0)
+  "Roads Alvalade - Olivais"
+  road_alvalade_olivais = MobilityRoad(k = 150.0)
+  "Roads Alvalade - São Domingos de Benfica"
+  road_alvalade_sao_domingos_de_benfica = MobilityRoad(k = 150.0)
+  "Roads Areeiro - Arroios"
+  road_areeiro_arroios = MobilityRoad(k = 150.0)
+  "Roads Areeiro - Avenidas Novas"
+  road_areeiro_avenidas_novas = MobilityRoad(k = 150.0)
+  "Roads Areeiro - Beato"
+  road_areeiro_beato = MobilityRoad(k = 150.0)
+  "Roads Areeiro - Marvila"
+  road_areeiro_marvila = MobilityRoad(k = 150.0)
+  "Roads Areeiro - Penha de França"
+  road_areeiro_penha_de_franca = MobilityRoad(k = 150.0)
+  "Roads Arroios - Avenidas Novas"
+  road_arroios_avenidas_novas = MobilityRoad(k = 150.0)
+  "Roads Arroios - Penha de França"
+  road_arroios_penha_de_franca = MobilityRoad(k = 150.0)
+  "Roads Arroios - Santa Maria Maior"
+  road_arroios_santa_maria_maior = MobilityRoad(k = 150.0)
+  "Roads Arroios - Santo António"
+  road_arroios_santo_antonio = MobilityRoad(k = 150.0)
+  "Roads Arroios - São Vicente"
+  road_arroios_sao_vicente = MobilityRoad(k = 150.0)
+  "Roads Avenidas Novas - Campolide"
+  road_avenidas_novas_campolide = MobilityRoad(k = 150.0)
+  "Roads Avenidas Novas - Santo António"
+  road_avenidas_novas_santo_antonio = MobilityRoad(k = 150.0)
+  "Roads Avenidas Novas - São Domingos de Benfica"
+  road_avenidas_novas_sao_domingos_de_benfica = MobilityRoad(k = 150.0)
+  "Roads Beato - Marvila"
+  road_beato_marvila = MobilityRoad(k = 150.0)
+  "Roads Beato - Penha de França"
+  road_beato_penha_de_franca = MobilityRoad(k = 150.0)
+  "Roads Belém - Benfica"
+  road_belem_benfica = MobilityRoad(k = 150.0)
+  "Roads Benfica - Campolide"
+  road_benfica_campolide = MobilityRoad(k = 150.0)
+  "Roads Benfica - Carnide"
+  road_benfica_carnide = MobilityRoad(k = 150.0)
+  "Roads Benfica - São Domingos de Benfica"
+  road_benfica_sao_domingos_de_benfica = MobilityRoad(k = 150.0)
+  "Roads Campo de Ourique - Campolide"
+  road_campo_de_ourique_campolide = MobilityRoad(k = 150.0)
+  "Roads Campo de Ourique - Estrela"
+  road_campo_de_ourique_estrela = MobilityRoad(k = 150.0)
+  "Roads Campo de Ourique - Misericórdia"
+  road_campo_de_ourique_misericordia = MobilityRoad(k = 150.0)
+  "Roads Campo de Ourique - Santo António"
+  road_campo_de_ourique_santo_antonio = MobilityRoad(k = 150.0)
+  "Roads Campolide - Santo António"
+  road_campolide_santo_antonio = MobilityRoad(k = 150.0)
+  "Roads Campolide - São Domingos de Benfica"
+  road_campolide_sao_domingos_de_benfica = MobilityRoad(k = 150.0)
+  "Roads Carnide - Lumiar"
+  road_carnide_lumiar = MobilityRoad(k = 150.0)
+  "Roads Carnide - São Domingos de Benfica"
+  road_carnide_sao_domingos_de_benfica = MobilityRoad(k = 150.0)
+  "Roads Estrela - Misericórdia"
+  road_estrela_misericordia = MobilityRoad(k = 150.0)
+  "Roads Lumiar - Olivais"
+  road_lumiar_olivais = MobilityRoad(k = 150.0)
+  "Roads Lumiar - Santa Clara"
+  road_lumiar_santa_clara = MobilityRoad(k = 150.0)
+  "Roads Lumiar - São Domingos de Benfica"
+  road_lumiar_sao_domingos_de_benfica = MobilityRoad(k = 150.0)
+  "Roads Marvila - Olivais"
+  road_marvila_olivais = MobilityRoad(k = 150.0)
+  "Roads Marvila - Parque das Nações"
+  road_marvila_parque_das_nacoes = MobilityRoad(k = 150.0)
+  "Roads Misericórdia - Santa Maria Maior"
+  road_misericordia_santa_maria_maior = MobilityRoad(k = 150.0)
+  "Roads Misericórdia - Santo António"
+  road_misericordia_santo_antonio = MobilityRoad(k = 150.0)
+  "Roads Olivais - Parque das Nações"
+  road_olivais_parque_das_nacoes = MobilityRoad(k = 150.0)
+  "Roads Olivais - Santa Clara"
+  road_olivais_santa_clara = MobilityRoad(k = 150.0)
+  "Roads Penha de França - São Vicente"
+  road_penha_de_franca_sao_vicente = MobilityRoad(k = 150.0)
+  "Roads Santa Maria Maior - Santo António"
+  road_santa_maria_maior_santo_antonio = MobilityRoad(k = 150.0)
+  "Roads Santa Maria Maior - São Vicente"
+  road_santa_maria_maior_sao_vicente = MobilityRoad(k = 150.0)
+  "Metro line azul, Carnide - Benfica"
+  metro_azul_carnide_benfica = MobilityMetroLink(k = 300.0)
+  "Metro line azul, Benfica - São Domingos de Benfica"
+  metro_azul_benfica_sao_domingos_de_benfica = MobilityMetroLink(k = 300.0)
+  "Metro line azul, São Domingos de Benfica - Campolide"
+  metro_azul_sao_domingos_de_benfica_campolide = MobilityMetroLink(k = 300.0)
+  "Metro line azul, Campolide - Avenidas Novas"
+  metro_azul_campolide_avenidas_novas = MobilityMetroLink(k = 300.0)
+  "Metro line azul, Avenidas Novas - Santo António"
+  metro_azul_avenidas_novas_santo_antonio = MobilityMetroLink(k = 300.0)
+  "Metro line azul, Santo António - Santa Maria Maior"
+  metro_azul_santo_antonio_santa_maria_maior = MobilityMetroLink(k = 300.0)
+  "Metro line azul, Santa Maria Maior - São Vicente"
+  metro_azul_santa_maria_maior_sao_vicente = MobilityMetroLink(k = 300.0)
+  "Metro line amarela, Santa Clara - Lumiar"
+  metro_amarela_santa_clara_lumiar = MobilityMetroLink(k = 300.0)
+  "Metro line amarela, Lumiar - Alvalade"
+  metro_amarela_lumiar_alvalade = MobilityMetroLink(k = 300.0)
+  "Metro line amarela, Alvalade - Avenidas Novas"
+  metro_amarela_alvalade_avenidas_novas = MobilityMetroLink(k = 300.0)
+  "Metro line amarela, Avenidas Novas - Santo António"
+  metro_amarela_avenidas_novas_santo_antonio = MobilityMetroLink(k = 300.0)
+  "Metro line verde, Lumiar - Alvalade"
+  metro_verde_lumiar_alvalade = MobilityMetroLink(k = 300.0)
+  "Metro line verde, Alvalade - Areeiro"
+  metro_verde_alvalade_areeiro = MobilityMetroLink(k = 300.0)
+  "Metro line verde, Areeiro - Arroios"
+  metro_verde_areeiro_arroios = MobilityMetroLink(k = 300.0)
+  "Metro line verde, Arroios - Santa Maria Maior"
+  metro_verde_arroios_santa_maria_maior = MobilityMetroLink(k = 300.0)
+  "Metro line verde, Santa Maria Maior - Misericórdia"
+  metro_verde_santa_maria_maior_misericordia = MobilityMetroLink(k = 300.0)
+  "Metro line vermelha, Olivais - Parque das Nações"
+  metro_vermelha_olivais_parque_das_nacoes = MobilityMetroLink(k = 300.0)
+  "Metro line vermelha, Olivais - Marvila"
+  metro_vermelha_olivais_marvila = MobilityMetroLink(k = 300.0)
+  "Metro line vermelha, Marvila - Areeiro"
+  metro_vermelha_marvila_areeiro = MobilityMetroLink(k = 300.0)
+  "Metro line vermelha, Areeiro - Avenidas Novas"
+  metro_vermelha_areeiro_avenidas_novas = MobilityMetroLink(k = 300.0)
+  "Commuter corridor Ponte 25 de Abril (A2) into Alcântara, 56505.0 people/day"
+  gw_ponte_25_abril = MobilityGateway(inflow_daily = 56505.0)
+  "Commuter corridor Ponte Vasco da Gama into Parque das Nações, 23519.0 people/day"
+  gw_ponte_vasco_da_gama = MobilityGateway(inflow_daily = 23519.0)
+  "Commuter corridor A1 Norte into Olivais, 77716.0 people/day"
+  gw_a1_norte = MobilityGateway(inflow_daily = 77716.0)
+  "Commuter corridor A5 Cascais (Duarte Pacheco) into Campolide, 61557.0 people/day"
+  gw_a5_cascais = MobilityGateway(inflow_daily = 61557.0)
+  "Commuter corridor IC19 Sintra / 2a Circular into Benfica, 51554.0 people/day"
+  gw_ic19_sintra = MobilityGateway(inflow_daily = 51554.0)
+  "Commuter corridor A8 / IC17 north (Calcada de Carriche) into Lumiar, 51554.0 people/day"
+  gw_a8_oeste = MobilityGateway(inflow_daily = 51554.0)
+  "Valorsul, Sao Joao da Talha (Loures)"
+  valorsul = WasteTreatmentPlant(capacity = 23.0)
+  "Overnight collection route from Ajuda"
+  route_ajuda = WasteCollectionRoute(k = 6.29)
+  "Overnight collection route from Alcântara"
+  route_alcantara = WasteCollectionRoute(k = 6.09)
+  "Overnight collection route from Alvalade"
+  route_alvalade = WasteCollectionRoute(k = 14.7)
+  "Overnight collection route from Areeiro"
+  route_areeiro = WasteCollectionRoute(k = 9.31)
+  "Overnight collection route from Arroios"
+  route_arroios = WasteCollectionRoute(k = 14.7)
+  "Overnight collection route from Avenidas Novas"
+  route_avenidas_novas = WasteCollectionRoute(k = 10.2)
+  "Overnight collection route from Beato"
+  route_beato = WasteCollectionRoute(k = 5.36)
+  "Overnight collection route from Belém"
+  route_belem = WasteCollectionRoute(k = 7.28)
+  "Overnight collection route from Benfica"
+  route_benfica = WasteCollectionRoute(k = 15.6)
+  "Overnight collection route from Campo de Ourique"
+  route_campo_de_ourique = WasteCollectionRoute(k = 9.74)
+  "Overnight collection route from Campolide"
+  route_campolide = WasteCollectionRoute(k = 6.51)
+  "Overnight collection route from Carnide"
+  route_carnide = WasteCollectionRoute(k = 7.93)
+  "Overnight collection route from Estrela"
+  route_estrela = WasteCollectionRoute(k = 8.92)
+  "Overnight collection route from Lumiar"
+  route_lumiar = WasteCollectionRoute(k = 20.4)
+  "Overnight collection route from Marvila"
+  route_marvila = WasteCollectionRoute(k = 15.6)
+  "Overnight collection route from Misericórdia"
+  route_misericordia = WasteCollectionRoute(k = 4.25)
+  "Overnight collection route from Olivais"
+  route_olivais = WasteCollectionRoute(k = 14.2)
+  "Overnight collection route from Parque das Nações"
+  route_parque_das_nacoes = WasteCollectionRoute(k = 9.85)
+  "Overnight collection route from Penha de França"
+  route_penha_de_franca = WasteCollectionRoute(k = 12.5)
+  "Overnight collection route from Santa Clara"
+  route_santa_clara = WasteCollectionRoute(k = 10.4)
+  "Overnight collection route from Santa Maria Maior"
+  route_santa_maria_maior = WasteCollectionRoute(k = 4.42)
+  "Overnight collection route from Santo António"
+  route_santo_antonio = WasteCollectionRoute(k = 4.87)
+  "Overnight collection route from São Domingos de Benfica"
+  route_sao_domingos_de_benfica = WasteCollectionRoute(k = 15.0)
+  "Overnight collection route from São Vicente"
+  route_sao_vicente = WasteCollectionRoute(k = 6.14)
+  "Base (non-HVAC) electricity of all parishes since the start (J)"
+  variable E_base::Energy
+  "HVAC electricity of all parishes since the start (J)"
+  variable E_hvac::Energy
+  "Net electricity drawn by all parishes since the start (J)"
+  variable E_net::Energy
+  "Rooftop PV energy of all parishes since the start (Wh)"
+  variable E_pv::Real(units = "W*h")
+  "Energy stored in all community batteries (Wh)"
+  variable E_batt::Real(units = "W*h")
+  "Substation energy minus parish load energy minus feeder losses (J)"
+  variable E_balance::Energy
+  "Total net parish load (W)"
+  variable P_net::Power
+  "Total power delivered by the substations (W)"
+  variable P_substations::Power
+  "Total feeder losses (W)"
+  variable P_loss::Power
+  "Total rooftop PV output (W)"
+  variable P_pv::Power
+  "Integrated bus-voltage excursion outside V_nom (1 +- V_band) (V.s)"
+  variable V_violation::Real(units = "V.s")
+  "Integrated pressure-head shortfall below each parish's h_min (m.s)"
+  variable p_violation::Real(units = "m.s")
+  "Water delivered to all parishes since the start (m^3)"
+  variable V_served::Real(units = "m3")
+  "Source volume minus delivered volume minus reservoir storage change (m^3)"
+  variable water_balance::Real(units = "m3")
+  "People in all parishes minus people held in the city by the gateways (people)"
+  variable people_total::Real
+  "People present in all parishes (people)"
+  variable people_present::Real
+  "Occupancy the parishes aim for at this hour, summed (people)"
+  variable people_target::Real
+  "Waste generated by all parishes since the start (kg)"
+  variable waste_generated::Mass
+  "Waste generated minus waste in bins, in the bunker and processed (kg)"
+  variable waste_balance::Mass
+relations
+  initial E_base = 0
+  initial E_hvac = 0
+  initial E_net = 0
+  initial V_violation = 0
+  initial p_violation = 0
+  connect(climate.T_amb, ajuda.T_amb, alcantara.T_amb, alvalade.T_amb, areeiro.T_amb, arroios.T_amb, avenidas_novas.T_amb, beato.T_amb, belem.T_amb, benfica.T_amb, campo_de_ourique.T_amb, campolide.T_amb, carnide.T_amb, estrela.T_amb, lumiar.T_amb, marvila.T_amb, misericordia.T_amb, olivais.T_amb, parque_das_nacoes.T_amb, penha_de_franca.T_amb, santa_clara.T_amb, santa_maria_maior.T_amb, santo_antonio.T_amb, sao_domingos_de_benfica.T_amb, sao_vicente.T_amb)
+  connect(climate.G, ajuda.G, alcantara.G, alvalade.G, areeiro.G, arroios.G, avenidas_novas.G, beato.G, belem.G, benfica.G, campo_de_ourique.G, campolide.G, carnide.G, estrela.G, lumiar.G, marvila.G, misericordia.G, olivais.G, parque_das_nacoes.G, penha_de_franca.G, santa_clara.G, santa_maria_maior.G, santo_antonio.G, sao_domingos_de_benfica.G, sao_vicente.G)
+  connect(se_alto_sao_joao.p, pf_se_alto_sao_joao.p)
+  connect(se_sete_rios.p, pf_se_sete_rios.p)
+  connect(se_alcantara.p, pf_se_alcantara.p)
+  connect(se_lumiar.p, pf_se_lumiar.p)
+  connect(se_avenida.p, pf_se_avenida.p)
+  connect(se_cabo_ruivo.p, pf_se_cabo_ruivo.p)
+  connect(ajuda.p, pf_ajuda_alcantara.p, pf_ajuda_belem.p, pf_ajuda_benfica.p)
+  connect(alcantara.p, pf_se_alcantara.n, pf_ajuda_alcantara.n, pf_alcantara_belem.p, pf_alcantara_benfica.p, pf_alcantara_campo_de_ourique.p, pf_alcantara_campolide.p, pf_alcantara_estrela.p)
+  connect(alvalade.p, pf_alvalade_areeiro.p, pf_alvalade_avenidas_novas.p, pf_alvalade_lumiar.p, pf_alvalade_marvila.p, pf_alvalade_olivais.p, pf_alvalade_sao_domingos_de_benfica.p)
+  connect(areeiro.p, pf_alvalade_areeiro.n, pf_areeiro_arroios.p, pf_areeiro_avenidas_novas.p, pf_areeiro_beato.p, pf_areeiro_marvila.p, pf_areeiro_penha_de_franca.p)
+  connect(arroios.p, pf_areeiro_arroios.n, pf_arroios_avenidas_novas.p, pf_arroios_penha_de_franca.p, pf_arroios_santa_maria_maior.p, pf_arroios_santo_antonio.p, pf_arroios_sao_vicente.p)
+  connect(avenidas_novas.p, pf_alvalade_avenidas_novas.n, pf_areeiro_avenidas_novas.n, pf_arroios_avenidas_novas.n, pf_avenidas_novas_campolide.p, pf_avenidas_novas_santo_antonio.p, pf_avenidas_novas_sao_domingos_de_benfica.p)
+  connect(beato.p, pf_areeiro_beato.n, pf_beato_marvila.p, pf_beato_penha_de_franca.p)
+  connect(belem.p, pf_ajuda_belem.n, pf_alcantara_belem.n, pf_belem_benfica.p)
+  connect(benfica.p, pf_ajuda_benfica.n, pf_alcantara_benfica.n, pf_belem_benfica.n, pf_benfica_campolide.p, pf_benfica_carnide.p, pf_benfica_sao_domingos_de_benfica.p)
+  connect(campo_de_ourique.p, pf_alcantara_campo_de_ourique.n, pf_campo_de_ourique_campolide.p, pf_campo_de_ourique_estrela.p, pf_campo_de_ourique_misericordia.p, pf_campo_de_ourique_santo_antonio.p)
+  connect(campolide.p, pf_alcantara_campolide.n, pf_avenidas_novas_campolide.n, pf_benfica_campolide.n, pf_campo_de_ourique_campolide.n, pf_campolide_santo_antonio.p, pf_campolide_sao_domingos_de_benfica.p)
+  connect(carnide.p, pf_benfica_carnide.n, pf_carnide_lumiar.p, pf_carnide_sao_domingos_de_benfica.p)
+  connect(estrela.p, pf_alcantara_estrela.n, pf_campo_de_ourique_estrela.n, pf_estrela_misericordia.p)
+  connect(lumiar.p, pf_se_lumiar.n, pf_alvalade_lumiar.n, pf_carnide_lumiar.n, pf_lumiar_olivais.p, pf_lumiar_santa_clara.p, pf_lumiar_sao_domingos_de_benfica.p)
+  connect(marvila.p, pf_alvalade_marvila.n, pf_areeiro_marvila.n, pf_beato_marvila.n, pf_marvila_olivais.p, pf_marvila_parque_das_nacoes.p)
+  connect(misericordia.p, pf_campo_de_ourique_misericordia.n, pf_estrela_misericordia.n, pf_misericordia_santa_maria_maior.p, pf_misericordia_santo_antonio.p)
+  connect(olivais.p, pf_se_cabo_ruivo.n, pf_alvalade_olivais.n, pf_lumiar_olivais.n, pf_marvila_olivais.n, pf_olivais_parque_das_nacoes.p, pf_olivais_santa_clara.p)
+  connect(parque_das_nacoes.p, pf_marvila_parque_das_nacoes.n, pf_olivais_parque_das_nacoes.n)
+  connect(penha_de_franca.p, pf_se_alto_sao_joao.n, pf_areeiro_penha_de_franca.n, pf_arroios_penha_de_franca.n, pf_beato_penha_de_franca.n, pf_penha_de_franca_sao_vicente.p)
+  connect(santa_clara.p, pf_lumiar_santa_clara.n, pf_olivais_santa_clara.n)
+  connect(santa_maria_maior.p, pf_arroios_santa_maria_maior.n, pf_misericordia_santa_maria_maior.n, pf_santa_maria_maior_santo_antonio.p, pf_santa_maria_maior_sao_vicente.p)
+  connect(santo_antonio.p, pf_se_avenida.n, pf_arroios_santo_antonio.n, pf_avenidas_novas_santo_antonio.n, pf_campo_de_ourique_santo_antonio.n, pf_campolide_santo_antonio.n, pf_misericordia_santo_antonio.n, pf_santa_maria_maior_santo_antonio.n)
+  connect(sao_domingos_de_benfica.p, pf_se_sete_rios.n, pf_alvalade_sao_domingos_de_benfica.n, pf_avenidas_novas_sao_domingos_de_benfica.n, pf_benfica_sao_domingos_de_benfica.n, pf_campolide_sao_domingos_de_benfica.n, pf_carnide_sao_domingos_de_benfica.n, pf_lumiar_sao_domingos_de_benfica.n)
+  connect(sao_vicente.p, pf_arroios_sao_vicente.n, pf_penha_de_franca_sao_vicente.n, pf_santa_maria_maior_sao_vicente.n)
+  connect(ground.g, se_alto_sao_joao.n, se_sete_rios.n, se_alcantara.n, se_lumiar.n, se_avenida.n, se_cabo_ruivo.n, ajuda.n, alcantara.n, alvalade.n, areeiro.n, arroios.n, avenidas_novas.n, beato.n, belem.n, benfica.n, campo_de_ourique.n, campolide.n, carnide.n, estrela.n, lumiar.n, marvila.n, misericordia.n, olivais.n, parque_das_nacoes.n, penha_de_franca.n, santa_clara.n, santa_maria_maior.n, santo_antonio.n, sao_domingos_de_benfica.n, sao_vicente.n)
+  connect(src_castelo_do_bode.port, aq_res_monsanto.a, aq_res_campo_de_ourique.a, aq_res_telheiras.a, aq_res_amoreiras.a)
+  connect(src_alviela.port, aq_res_barbadinhos.a)
+  connect(res_monsanto.port, aq_res_monsanto.b, wm_res_monsanto_ajuda.a, wm_res_monsanto_benfica.a, wm_res_monsanto_carnide.a, wm_res_monsanto_lumiar.a, wm_res_monsanto_santa_clara.a)
+  connect(res_campo_de_ourique.port, aq_res_campo_de_ourique.b, wm_res_campo_de_ourique_alcantara.a, wm_res_campo_de_ourique_arroios.a, wm_res_campo_de_ourique_avenidas_novas.a, wm_res_campo_de_ourique_campo_de_ourique.a, wm_res_campo_de_ourique_campolide.a, wm_res_campo_de_ourique_penha_de_franca.a, wm_res_campo_de_ourique_santo_antonio.a)
+  connect(res_telheiras.port, aq_res_telheiras.b, wm_res_telheiras_alvalade.a, wm_res_telheiras_areeiro.a, wm_res_telheiras_olivais.a, wm_res_telheiras_sao_domingos_de_benfica.a)
+  connect(res_amoreiras.port, aq_res_amoreiras.b, wm_res_amoreiras_beato.a, wm_res_amoreiras_belem.a, wm_res_amoreiras_estrela.a, wm_res_amoreiras_marvila.a, wm_res_amoreiras_misericordia.a, wm_res_amoreiras_santa_maria_maior.a, wm_res_amoreiras_sao_vicente.a)
+  connect(res_barbadinhos.port, aq_res_barbadinhos.b, wm_res_barbadinhos_parque_das_nacoes.a)
+  connect(ajuda.water, wm_res_monsanto_ajuda.b, wm_ajuda_alcantara.a, wm_ajuda_belem.a, wm_ajuda_benfica.a)
+  connect(alcantara.water, wm_res_campo_de_ourique_alcantara.b, wm_ajuda_alcantara.b, wm_alcantara_belem.a, wm_alcantara_benfica.a, wm_alcantara_campo_de_ourique.a, wm_alcantara_campolide.a, wm_alcantara_estrela.a)
+  connect(alvalade.water, wm_res_telheiras_alvalade.b, wm_alvalade_areeiro.a, wm_alvalade_avenidas_novas.a, wm_alvalade_lumiar.a, wm_alvalade_marvila.a, wm_alvalade_olivais.a, wm_alvalade_sao_domingos_de_benfica.a)
+  connect(areeiro.water, wm_res_telheiras_areeiro.b, wm_alvalade_areeiro.b, wm_areeiro_arroios.a, wm_areeiro_avenidas_novas.a, wm_areeiro_beato.a, wm_areeiro_marvila.a, wm_areeiro_penha_de_franca.a)
+  connect(arroios.water, wm_res_campo_de_ourique_arroios.b, wm_areeiro_arroios.b, wm_arroios_avenidas_novas.a, wm_arroios_penha_de_franca.a, wm_arroios_santa_maria_maior.a, wm_arroios_santo_antonio.a, wm_arroios_sao_vicente.a)
+  connect(avenidas_novas.water, wm_res_campo_de_ourique_avenidas_novas.b, wm_alvalade_avenidas_novas.b, wm_areeiro_avenidas_novas.b, wm_arroios_avenidas_novas.b, wm_avenidas_novas_campolide.a, wm_avenidas_novas_santo_antonio.a, wm_avenidas_novas_sao_domingos_de_benfica.a)
+  connect(beato.water, wm_res_amoreiras_beato.b, wm_areeiro_beato.b, wm_beato_marvila.a, wm_beato_penha_de_franca.a)
+  connect(belem.water, wm_res_amoreiras_belem.b, wm_ajuda_belem.b, wm_alcantara_belem.b, wm_belem_benfica.a)
+  connect(benfica.water, wm_res_monsanto_benfica.b, wm_ajuda_benfica.b, wm_alcantara_benfica.b, wm_belem_benfica.b, wm_benfica_campolide.a, wm_benfica_carnide.a, wm_benfica_sao_domingos_de_benfica.a)
+  connect(campo_de_ourique.water, wm_res_campo_de_ourique_campo_de_ourique.b, wm_alcantara_campo_de_ourique.b, wm_campo_de_ourique_campolide.a, wm_campo_de_ourique_estrela.a, wm_campo_de_ourique_misericordia.a, wm_campo_de_ourique_santo_antonio.a)
+  connect(campolide.water, wm_res_campo_de_ourique_campolide.b, wm_alcantara_campolide.b, wm_avenidas_novas_campolide.b, wm_benfica_campolide.b, wm_campo_de_ourique_campolide.b, wm_campolide_santo_antonio.a, wm_campolide_sao_domingos_de_benfica.a)
+  connect(carnide.water, wm_res_monsanto_carnide.b, wm_benfica_carnide.b, wm_carnide_lumiar.a, wm_carnide_sao_domingos_de_benfica.a)
+  connect(estrela.water, wm_res_amoreiras_estrela.b, wm_alcantara_estrela.b, wm_campo_de_ourique_estrela.b, wm_estrela_misericordia.a)
+  connect(lumiar.water, wm_res_monsanto_lumiar.b, wm_alvalade_lumiar.b, wm_carnide_lumiar.b, wm_lumiar_olivais.a, wm_lumiar_santa_clara.a, wm_lumiar_sao_domingos_de_benfica.a)
+  connect(marvila.water, wm_res_amoreiras_marvila.b, wm_alvalade_marvila.b, wm_areeiro_marvila.b, wm_beato_marvila.b, wm_marvila_olivais.a, wm_marvila_parque_das_nacoes.a)
+  connect(misericordia.water, wm_res_amoreiras_misericordia.b, wm_campo_de_ourique_misericordia.b, wm_estrela_misericordia.b, wm_misericordia_santa_maria_maior.a, wm_misericordia_santo_antonio.a)
+  connect(olivais.water, wm_res_telheiras_olivais.b, wm_alvalade_olivais.b, wm_lumiar_olivais.b, wm_marvila_olivais.b, wm_olivais_parque_das_nacoes.a, wm_olivais_santa_clara.a)
+  connect(parque_das_nacoes.water, wm_res_barbadinhos_parque_das_nacoes.b, wm_marvila_parque_das_nacoes.b, wm_olivais_parque_das_nacoes.b)
+  connect(penha_de_franca.water, wm_res_campo_de_ourique_penha_de_franca.b, wm_areeiro_penha_de_franca.b, wm_arroios_penha_de_franca.b, wm_beato_penha_de_franca.b, wm_penha_de_franca_sao_vicente.a)
+  connect(santa_clara.water, wm_res_monsanto_santa_clara.b, wm_lumiar_santa_clara.b, wm_olivais_santa_clara.b)
+  connect(santa_maria_maior.water, wm_res_amoreiras_santa_maria_maior.b, wm_arroios_santa_maria_maior.b, wm_misericordia_santa_maria_maior.b, wm_santa_maria_maior_santo_antonio.a, wm_santa_maria_maior_sao_vicente.a)
+  connect(santo_antonio.water, wm_res_campo_de_ourique_santo_antonio.b, wm_arroios_santo_antonio.b, wm_avenidas_novas_santo_antonio.b, wm_campo_de_ourique_santo_antonio.b, wm_campolide_santo_antonio.b, wm_misericordia_santo_antonio.b, wm_santa_maria_maior_santo_antonio.b)
+  connect(sao_domingos_de_benfica.water, wm_res_telheiras_sao_domingos_de_benfica.b, wm_alvalade_sao_domingos_de_benfica.b, wm_avenidas_novas_sao_domingos_de_benfica.b, wm_benfica_sao_domingos_de_benfica.b, wm_campolide_sao_domingos_de_benfica.b, wm_carnide_sao_domingos_de_benfica.b, wm_lumiar_sao_domingos_de_benfica.b)
+  connect(sao_vicente.water, wm_res_amoreiras_sao_vicente.b, wm_arroios_sao_vicente.b, wm_penha_de_franca_sao_vicente.b, wm_santa_maria_maior_sao_vicente.b)
+  connect(ajuda.people, road_ajuda_alcantara.a, road_ajuda_belem.a, road_ajuda_benfica.a)
+  connect(alcantara.people, road_ajuda_alcantara.b, road_alcantara_belem.a, road_alcantara_benfica.a, road_alcantara_campo_de_ourique.a, road_alcantara_campolide.a, road_alcantara_estrela.a, gw_ponte_25_abril.port)
+  connect(alvalade.people, road_alvalade_areeiro.a, road_alvalade_avenidas_novas.a, road_alvalade_lumiar.a, road_alvalade_marvila.a, road_alvalade_olivais.a, road_alvalade_sao_domingos_de_benfica.a, metro_amarela_lumiar_alvalade.b, metro_amarela_alvalade_avenidas_novas.a, metro_verde_lumiar_alvalade.b, metro_verde_alvalade_areeiro.a)
+  connect(areeiro.people, road_alvalade_areeiro.b, road_areeiro_arroios.a, road_areeiro_avenidas_novas.a, road_areeiro_beato.a, road_areeiro_marvila.a, road_areeiro_penha_de_franca.a, metro_verde_alvalade_areeiro.b, metro_verde_areeiro_arroios.a, metro_vermelha_marvila_areeiro.b, metro_vermelha_areeiro_avenidas_novas.a)
+  connect(arroios.people, road_areeiro_arroios.b, road_arroios_avenidas_novas.a, road_arroios_penha_de_franca.a, road_arroios_santa_maria_maior.a, road_arroios_santo_antonio.a, road_arroios_sao_vicente.a, metro_verde_areeiro_arroios.b, metro_verde_arroios_santa_maria_maior.a)
+  connect(avenidas_novas.people, road_alvalade_avenidas_novas.b, road_areeiro_avenidas_novas.b, road_arroios_avenidas_novas.b, road_avenidas_novas_campolide.a, road_avenidas_novas_santo_antonio.a, road_avenidas_novas_sao_domingos_de_benfica.a, metro_azul_campolide_avenidas_novas.b, metro_azul_avenidas_novas_santo_antonio.a, metro_amarela_alvalade_avenidas_novas.b, metro_amarela_avenidas_novas_santo_antonio.a, metro_vermelha_areeiro_avenidas_novas.b)
+  connect(beato.people, road_areeiro_beato.b, road_beato_marvila.a, road_beato_penha_de_franca.a)
+  connect(belem.people, road_ajuda_belem.b, road_alcantara_belem.b, road_belem_benfica.a)
+  connect(benfica.people, road_ajuda_benfica.b, road_alcantara_benfica.b, road_belem_benfica.b, road_benfica_campolide.a, road_benfica_carnide.a, road_benfica_sao_domingos_de_benfica.a, metro_azul_carnide_benfica.b, metro_azul_benfica_sao_domingos_de_benfica.a, gw_ic19_sintra.port)
+  connect(campo_de_ourique.people, road_alcantara_campo_de_ourique.b, road_campo_de_ourique_campolide.a, road_campo_de_ourique_estrela.a, road_campo_de_ourique_misericordia.a, road_campo_de_ourique_santo_antonio.a)
+  connect(campolide.people, road_alcantara_campolide.b, road_avenidas_novas_campolide.b, road_benfica_campolide.b, road_campo_de_ourique_campolide.b, road_campolide_santo_antonio.a, road_campolide_sao_domingos_de_benfica.a, metro_azul_sao_domingos_de_benfica_campolide.b, metro_azul_campolide_avenidas_novas.a, gw_a5_cascais.port)
+  connect(carnide.people, road_benfica_carnide.b, road_carnide_lumiar.a, road_carnide_sao_domingos_de_benfica.a, metro_azul_carnide_benfica.a)
+  connect(estrela.people, road_alcantara_estrela.b, road_campo_de_ourique_estrela.b, road_estrela_misericordia.a)
+  connect(lumiar.people, road_alvalade_lumiar.b, road_carnide_lumiar.b, road_lumiar_olivais.a, road_lumiar_santa_clara.a, road_lumiar_sao_domingos_de_benfica.a, metro_amarela_santa_clara_lumiar.b, metro_amarela_lumiar_alvalade.a, metro_verde_lumiar_alvalade.a, gw_a8_oeste.port)
+  connect(marvila.people, road_alvalade_marvila.b, road_areeiro_marvila.b, road_beato_marvila.b, road_marvila_olivais.a, road_marvila_parque_das_nacoes.a, metro_vermelha_olivais_marvila.b, metro_vermelha_marvila_areeiro.a)
+  connect(misericordia.people, road_campo_de_ourique_misericordia.b, road_estrela_misericordia.b, road_misericordia_santa_maria_maior.a, road_misericordia_santo_antonio.a, metro_verde_santa_maria_maior_misericordia.b)
+  connect(olivais.people, road_alvalade_olivais.b, road_lumiar_olivais.b, road_marvila_olivais.b, road_olivais_parque_das_nacoes.a, road_olivais_santa_clara.a, metro_vermelha_olivais_parque_das_nacoes.a, metro_vermelha_olivais_marvila.a, gw_a1_norte.port)
+  connect(parque_das_nacoes.people, road_marvila_parque_das_nacoes.b, road_olivais_parque_das_nacoes.b, metro_vermelha_olivais_parque_das_nacoes.b, gw_ponte_vasco_da_gama.port)
+  connect(penha_de_franca.people, road_areeiro_penha_de_franca.b, road_arroios_penha_de_franca.b, road_beato_penha_de_franca.b, road_penha_de_franca_sao_vicente.a)
+  connect(santa_clara.people, road_lumiar_santa_clara.b, road_olivais_santa_clara.b, metro_amarela_santa_clara_lumiar.a)
+  connect(santa_maria_maior.people, road_arroios_santa_maria_maior.b, road_misericordia_santa_maria_maior.b, road_santa_maria_maior_santo_antonio.a, road_santa_maria_maior_sao_vicente.a, metro_azul_santo_antonio_santa_maria_maior.b, metro_azul_santa_maria_maior_sao_vicente.a, metro_verde_arroios_santa_maria_maior.b, metro_verde_santa_maria_maior_misericordia.a)
+  connect(santo_antonio.people, road_arroios_santo_antonio.b, road_avenidas_novas_santo_antonio.b, road_campo_de_ourique_santo_antonio.b, road_campolide_santo_antonio.b, road_misericordia_santo_antonio.b, road_santa_maria_maior_santo_antonio.b, metro_azul_avenidas_novas_santo_antonio.b, metro_azul_santo_antonio_santa_maria_maior.a, metro_amarela_avenidas_novas_santo_antonio.b)
+  connect(sao_domingos_de_benfica.people, road_alvalade_sao_domingos_de_benfica.b, road_avenidas_novas_sao_domingos_de_benfica.b, road_benfica_sao_domingos_de_benfica.b, road_campolide_sao_domingos_de_benfica.b, road_carnide_sao_domingos_de_benfica.b, road_lumiar_sao_domingos_de_benfica.b, metro_azul_benfica_sao_domingos_de_benfica.b, metro_azul_sao_domingos_de_benfica_campolide.a)
+  connect(sao_vicente.people, road_arroios_sao_vicente.b, road_penha_de_franca_sao_vicente.b, road_santa_maria_maior_sao_vicente.b, metro_azul_santa_maria_maior_sao_vicente.b)
+  connect(ajuda.waste, route_ajuda.a)
+  connect(alcantara.waste, route_alcantara.a)
+  connect(alvalade.waste, route_alvalade.a)
+  connect(areeiro.waste, route_areeiro.a)
+  connect(arroios.waste, route_arroios.a)
+  connect(avenidas_novas.waste, route_avenidas_novas.a)
+  connect(beato.waste, route_beato.a)
+  connect(belem.waste, route_belem.a)
+  connect(benfica.waste, route_benfica.a)
+  connect(campo_de_ourique.waste, route_campo_de_ourique.a)
+  connect(campolide.waste, route_campolide.a)
+  connect(carnide.waste, route_carnide.a)
+  connect(estrela.waste, route_estrela.a)
+  connect(lumiar.waste, route_lumiar.a)
+  connect(marvila.waste, route_marvila.a)
+  connect(misericordia.waste, route_misericordia.a)
+  connect(olivais.waste, route_olivais.a)
+  connect(parque_das_nacoes.waste, route_parque_das_nacoes.a)
+  connect(penha_de_franca.waste, route_penha_de_franca.a)
+  connect(santa_clara.waste, route_santa_clara.a)
+  connect(santa_maria_maior.waste, route_santa_maria_maior.a)
+  connect(santo_antonio.waste, route_santo_antonio.a)
+  connect(sao_domingos_de_benfica.waste, route_sao_domingos_de_benfica.a)
+  connect(sao_vicente.waste, route_sao_vicente.a)
+  connect(route_ajuda.b, route_alcantara.b, route_alvalade.b, route_areeiro.b, route_arroios.b, route_avenidas_novas.b, route_beato.b, route_belem.b, route_benfica.b, route_campo_de_ourique.b, route_campolide.b, route_carnide.b, route_estrela.b, route_lumiar.b, route_marvila.b, route_misericordia.b, route_olivais.b, route_parque_das_nacoes.b, route_penha_de_franca.b, route_santa_clara.b, route_santa_maria_maior.b, route_santo_antonio.b, route_sao_domingos_de_benfica.b, route_sao_vicente.b, valorsul.port)
+  der(E_base) = ajuda.P_base + alcantara.P_base + alvalade.P_base + areeiro.P_base + arroios.P_base + avenidas_novas.P_base + beato.P_base + belem.P_base + benfica.P_base + campo_de_ourique.P_base + campolide.P_base + carnide.P_base + estrela.P_base + lumiar.P_base + marvila.P_base + misericordia.P_base + olivais.P_base + parque_das_nacoes.P_base + penha_de_franca.P_base + santa_clara.P_base + santa_maria_maior.P_base + santo_antonio.P_base + sao_domingos_de_benfica.P_base + sao_vicente.P_base
+  der(E_hvac) = ajuda.P_hvac + alcantara.P_hvac + alvalade.P_hvac + areeiro.P_hvac + arroios.P_hvac + avenidas_novas.P_hvac + beato.P_hvac + belem.P_hvac + benfica.P_hvac + campo_de_ourique.P_hvac + campolide.P_hvac + carnide.P_hvac + estrela.P_hvac + lumiar.P_hvac + marvila.P_hvac + misericordia.P_hvac + olivais.P_hvac + parque_das_nacoes.P_hvac + penha_de_franca.P_hvac + santa_clara.P_hvac + santa_maria_maior.P_hvac + santo_antonio.P_hvac + sao_domingos_de_benfica.P_hvac + sao_vicente.P_hvac
+  der(E_net) = ajuda.P_net + alcantara.P_net + alvalade.P_net + areeiro.P_net + arroios.P_net + avenidas_novas.P_net + beato.P_net + belem.P_net + benfica.P_net + campo_de_ourique.P_net + campolide.P_net + carnide.P_net + estrela.P_net + lumiar.P_net + marvila.P_net + misericordia.P_net + olivais.P_net + parque_das_nacoes.P_net + penha_de_franca.P_net + santa_clara.P_net + santa_maria_maior.P_net + santo_antonio.P_net + sao_domingos_de_benfica.P_net + sao_vicente.P_net
+  E_pv = ajuda.pv.E + alcantara.pv.E + alvalade.pv.E + areeiro.pv.E + arroios.pv.E + avenidas_novas.pv.E + beato.pv.E + belem.pv.E + benfica.pv.E + campo_de_ourique.pv.E + campolide.pv.E + carnide.pv.E + estrela.pv.E + lumiar.pv.E + marvila.pv.E + misericordia.pv.E + olivais.pv.E + parque_das_nacoes.pv.E + penha_de_franca.pv.E + santa_clara.pv.E + santa_maria_maior.pv.E + santo_antonio.pv.E + sao_domingos_de_benfica.pv.E + sao_vicente.pv.E
+  E_batt = ajuda.battery.E + alcantara.battery.E + alvalade.battery.E + areeiro.battery.E + arroios.battery.E + avenidas_novas.battery.E + beato.battery.E + belem.battery.E + benfica.battery.E + campo_de_ourique.battery.E + campolide.battery.E + carnide.battery.E + estrela.battery.E + lumiar.battery.E + marvila.battery.E + misericordia.battery.E + olivais.battery.E + parque_das_nacoes.battery.E + penha_de_franca.battery.E + santa_clara.battery.E + santa_maria_maior.battery.E + santo_antonio.battery.E + sao_domingos_de_benfica.battery.E + sao_vicente.battery.E
+  P_net = ajuda.P_net + alcantara.P_net + alvalade.P_net + areeiro.P_net + arroios.P_net + avenidas_novas.P_net + beato.P_net + belem.P_net + benfica.P_net + campo_de_ourique.P_net + campolide.P_net + carnide.P_net + estrela.P_net + lumiar.P_net + marvila.P_net + misericordia.P_net + olivais.P_net + parque_das_nacoes.P_net + penha_de_franca.P_net + santa_clara.P_net + santa_maria_maior.P_net + santo_antonio.P_net + sao_domingos_de_benfica.P_net + sao_vicente.P_net
+  P_pv = ajuda.P_pv + alcantara.P_pv + alvalade.P_pv + areeiro.P_pv + arroios.P_pv + avenidas_novas.P_pv + beato.P_pv + belem.P_pv + benfica.P_pv + campo_de_ourique.P_pv + campolide.P_pv + carnide.P_pv + estrela.P_pv + lumiar.P_pv + marvila.P_pv + misericordia.P_pv + olivais.P_pv + parque_das_nacoes.P_pv + penha_de_franca.P_pv + santa_clara.P_pv + santa_maria_maior.P_pv + santo_antonio.P_pv + sao_domingos_de_benfica.P_pv + sao_vicente.P_pv
+  P_substations = se_alto_sao_joao.P + se_sete_rios.P + se_alcantara.P + se_lumiar.P + se_avenida.P + se_cabo_ruivo.P
+  P_loss = pf_se_alto_sao_joao.P_loss + pf_se_sete_rios.P_loss + pf_se_alcantara.P_loss + pf_se_lumiar.P_loss + pf_se_avenida.P_loss + pf_se_cabo_ruivo.P_loss + pf_ajuda_alcantara.P_loss + pf_ajuda_belem.P_loss + pf_ajuda_benfica.P_loss + pf_alcantara_belem.P_loss + pf_alcantara_benfica.P_loss + pf_alcantara_campo_de_ourique.P_loss + pf_alcantara_campolide.P_loss + pf_alcantara_estrela.P_loss + pf_alvalade_areeiro.P_loss + pf_alvalade_avenidas_novas.P_loss + pf_alvalade_lumiar.P_loss + pf_alvalade_marvila.P_loss + pf_alvalade_olivais.P_loss + pf_alvalade_sao_domingos_de_benfica.P_loss + pf_areeiro_arroios.P_loss + pf_areeiro_avenidas_novas.P_loss + pf_areeiro_beato.P_loss + pf_areeiro_marvila.P_loss + pf_areeiro_penha_de_franca.P_loss + pf_arroios_avenidas_novas.P_loss + pf_arroios_penha_de_franca.P_loss + pf_arroios_santa_maria_maior.P_loss + pf_arroios_santo_antonio.P_loss + pf_arroios_sao_vicente.P_loss + pf_avenidas_novas_campolide.P_loss + pf_avenidas_novas_santo_antonio.P_loss + pf_avenidas_novas_sao_domingos_de_benfica.P_loss + pf_beato_marvila.P_loss + pf_beato_penha_de_franca.P_loss + pf_belem_benfica.P_loss + pf_benfica_campolide.P_loss + pf_benfica_carnide.P_loss + pf_benfica_sao_domingos_de_benfica.P_loss + pf_campo_de_ourique_campolide.P_loss + pf_campo_de_ourique_estrela.P_loss + pf_campo_de_ourique_misericordia.P_loss + pf_campo_de_ourique_santo_antonio.P_loss + pf_campolide_santo_antonio.P_loss + pf_campolide_sao_domingos_de_benfica.P_loss + pf_carnide_lumiar.P_loss + pf_carnide_sao_domingos_de_benfica.P_loss + pf_estrela_misericordia.P_loss + pf_lumiar_olivais.P_loss + pf_lumiar_santa_clara.P_loss + pf_lumiar_sao_domingos_de_benfica.P_loss + pf_marvila_olivais.P_loss + pf_marvila_parque_das_nacoes.P_loss + pf_misericordia_santa_maria_maior.P_loss + pf_misericordia_santo_antonio.P_loss + pf_olivais_parque_das_nacoes.P_loss + pf_olivais_santa_clara.P_loss + pf_penha_de_franca_sao_vicente.P_loss + pf_santa_maria_maior_santo_antonio.P_loss + pf_santa_maria_maior_sao_vicente.P_loss
+  E_balance = se_alto_sao_joao.E + se_sete_rios.E + se_alcantara.E + se_lumiar.E + se_avenida.E + se_cabo_ruivo.E - (ajuda.load.E + alcantara.load.E + alvalade.load.E + areeiro.load.E + arroios.load.E + avenidas_novas.load.E + beato.load.E + belem.load.E + benfica.load.E + campo_de_ourique.load.E + campolide.load.E + carnide.load.E + estrela.load.E + lumiar.load.E + marvila.load.E + misericordia.load.E + olivais.load.E + parque_das_nacoes.load.E + penha_de_franca.load.E + santa_clara.load.E + santa_maria_maior.load.E + santo_antonio.load.E + sao_domingos_de_benfica.load.E + sao_vicente.load.E) - (pf_se_alto_sao_joao.E_loss + pf_se_sete_rios.E_loss + pf_se_alcantara.E_loss + pf_se_lumiar.E_loss + pf_se_avenida.E_loss + pf_se_cabo_ruivo.E_loss + pf_ajuda_alcantara.E_loss + pf_ajuda_belem.E_loss + pf_ajuda_benfica.E_loss + pf_alcantara_belem.E_loss + pf_alcantara_benfica.E_loss + pf_alcantara_campo_de_ourique.E_loss + pf_alcantara_campolide.E_loss + pf_alcantara_estrela.E_loss + pf_alvalade_areeiro.E_loss + pf_alvalade_avenidas_novas.E_loss + pf_alvalade_lumiar.E_loss + pf_alvalade_marvila.E_loss + pf_alvalade_olivais.E_loss + pf_alvalade_sao_domingos_de_benfica.E_loss + pf_areeiro_arroios.E_loss + pf_areeiro_avenidas_novas.E_loss + pf_areeiro_beato.E_loss + pf_areeiro_marvila.E_loss + pf_areeiro_penha_de_franca.E_loss + pf_arroios_avenidas_novas.E_loss + pf_arroios_penha_de_franca.E_loss + pf_arroios_santa_maria_maior.E_loss + pf_arroios_santo_antonio.E_loss + pf_arroios_sao_vicente.E_loss + pf_avenidas_novas_campolide.E_loss + pf_avenidas_novas_santo_antonio.E_loss + pf_avenidas_novas_sao_domingos_de_benfica.E_loss + pf_beato_marvila.E_loss + pf_beato_penha_de_franca.E_loss + pf_belem_benfica.E_loss + pf_benfica_campolide.E_loss + pf_benfica_carnide.E_loss + pf_benfica_sao_domingos_de_benfica.E_loss + pf_campo_de_ourique_campolide.E_loss + pf_campo_de_ourique_estrela.E_loss + pf_campo_de_ourique_misericordia.E_loss + pf_campo_de_ourique_santo_antonio.E_loss + pf_campolide_santo_antonio.E_loss + pf_campolide_sao_domingos_de_benfica.E_loss + pf_carnide_lumiar.E_loss + pf_carnide_sao_domingos_de_benfica.E_loss + pf_estrela_misericordia.E_loss + pf_lumiar_olivais.E_loss + pf_lumiar_santa_clara.E_loss + pf_lumiar_sao_domingos_de_benfica.E_loss + pf_marvila_olivais.E_loss + pf_marvila_parque_das_nacoes.E_loss + pf_misericordia_santa_maria_maior.E_loss + pf_misericordia_santo_antonio.E_loss + pf_olivais_parque_das_nacoes.E_loss + pf_olivais_santa_clara.E_loss + pf_penha_de_franca_sao_vicente.E_loss + pf_santa_maria_maior_santo_antonio.E_loss + pf_santa_maria_maior_sao_vicente.E_loss)
+  der(V_violation) = max(0, (1 - V_band) * V_nom - ajuda.load.v) + max(0, ajuda.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - alcantara.load.v) + max(0, alcantara.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - alvalade.load.v) + max(0, alvalade.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - areeiro.load.v) + max(0, areeiro.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - arroios.load.v) + max(0, arroios.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - avenidas_novas.load.v) + max(0, avenidas_novas.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - beato.load.v) + max(0, beato.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - belem.load.v) + max(0, belem.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - benfica.load.v) + max(0, benfica.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - campo_de_ourique.load.v) + max(0, campo_de_ourique.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - campolide.load.v) + max(0, campolide.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - carnide.load.v) + max(0, carnide.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - estrela.load.v) + max(0, estrela.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - lumiar.load.v) + max(0, lumiar.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - marvila.load.v) + max(0, marvila.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - misericordia.load.v) + max(0, misericordia.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - olivais.load.v) + max(0, olivais.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - parque_das_nacoes.load.v) + max(0, parque_das_nacoes.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - penha_de_franca.load.v) + max(0, penha_de_franca.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - santa_clara.load.v) + max(0, santa_clara.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - santa_maria_maior.load.v) + max(0, santa_maria_maior.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - santo_antonio.load.v) + max(0, santo_antonio.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - sao_domingos_de_benfica.load.v) + max(0, sao_domingos_de_benfica.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - sao_vicente.load.v) + max(0, sao_vicente.load.v - (1 + V_band) * V_nom)
+  der(p_violation) = max(0, ajuda.h_min - ajuda.p_water) + max(0, alcantara.h_min - alcantara.p_water) + max(0, alvalade.h_min - alvalade.p_water) + max(0, areeiro.h_min - areeiro.p_water) + max(0, arroios.h_min - arroios.p_water) + max(0, avenidas_novas.h_min - avenidas_novas.p_water) + max(0, beato.h_min - beato.p_water) + max(0, belem.h_min - belem.p_water) + max(0, benfica.h_min - benfica.p_water) + max(0, campo_de_ourique.h_min - campo_de_ourique.p_water) + max(0, campolide.h_min - campolide.p_water) + max(0, carnide.h_min - carnide.p_water) + max(0, estrela.h_min - estrela.p_water) + max(0, lumiar.h_min - lumiar.p_water) + max(0, marvila.h_min - marvila.p_water) + max(0, misericordia.h_min - misericordia.p_water) + max(0, olivais.h_min - olivais.p_water) + max(0, parque_das_nacoes.h_min - parque_das_nacoes.p_water) + max(0, penha_de_franca.h_min - penha_de_franca.p_water) + max(0, santa_clara.h_min - santa_clara.p_water) + max(0, santa_maria_maior.h_min - santa_maria_maior.p_water) + max(0, santo_antonio.h_min - santo_antonio.p_water) + max(0, sao_domingos_de_benfica.h_min - sao_domingos_de_benfica.p_water) + max(0, sao_vicente.h_min - sao_vicente.p_water)
+  V_served = ajuda.tap.V_served + alcantara.tap.V_served + alvalade.tap.V_served + areeiro.tap.V_served + arroios.tap.V_served + avenidas_novas.tap.V_served + beato.tap.V_served + belem.tap.V_served + benfica.tap.V_served + campo_de_ourique.tap.V_served + campolide.tap.V_served + carnide.tap.V_served + estrela.tap.V_served + lumiar.tap.V_served + marvila.tap.V_served + misericordia.tap.V_served + olivais.tap.V_served + parque_das_nacoes.tap.V_served + penha_de_franca.tap.V_served + santa_clara.tap.V_served + santa_maria_maior.tap.V_served + santo_antonio.tap.V_served + sao_domingos_de_benfica.tap.V_served + sao_vicente.tap.V_served
+  water_balance = src_castelo_do_bode.V_supplied + src_alviela.V_supplied - V_served - (res_monsanto.V - res_monsanto.area * res_monsanto.h0 + res_campo_de_ourique.V - res_campo_de_ourique.area * res_campo_de_ourique.h0 + res_telheiras.V - res_telheiras.area * res_telheiras.h0 + res_amoreiras.V - res_amoreiras.area * res_amoreiras.h0 + res_barbadinhos.V - res_barbadinhos.area * res_barbadinhos.h0 + ajuda.storage.V - ajuda.storage.area * ajuda.storage.h0 + alcantara.storage.V - alcantara.storage.area * alcantara.storage.h0 + alvalade.storage.V - alvalade.storage.area * alvalade.storage.h0 + areeiro.storage.V - areeiro.storage.area * areeiro.storage.h0 + arroios.storage.V - arroios.storage.area * arroios.storage.h0 + avenidas_novas.storage.V - avenidas_novas.storage.area * avenidas_novas.storage.h0 + beato.storage.V - beato.storage.area * beato.storage.h0 + belem.storage.V - belem.storage.area * belem.storage.h0 + benfica.storage.V - benfica.storage.area * benfica.storage.h0 + campo_de_ourique.storage.V - campo_de_ourique.storage.area * campo_de_ourique.storage.h0 + campolide.storage.V - campolide.storage.area * campolide.storage.h0 + carnide.storage.V - carnide.storage.area * carnide.storage.h0 + estrela.storage.V - estrela.storage.area * estrela.storage.h0 + lumiar.storage.V - lumiar.storage.area * lumiar.storage.h0 + marvila.storage.V - marvila.storage.area * marvila.storage.h0 + misericordia.storage.V - misericordia.storage.area * misericordia.storage.h0 + olivais.storage.V - olivais.storage.area * olivais.storage.h0 + parque_das_nacoes.storage.V - parque_das_nacoes.storage.area * parque_das_nacoes.storage.h0 + penha_de_franca.storage.V - penha_de_franca.storage.area * penha_de_franca.storage.h0 + santa_clara.storage.V - santa_clara.storage.area * santa_clara.storage.h0 + santa_maria_maior.storage.V - santa_maria_maior.storage.area * santa_maria_maior.storage.h0 + santo_antonio.storage.V - santo_antonio.storage.area * santo_antonio.storage.h0 + sao_domingos_de_benfica.storage.V - sao_domingos_de_benfica.storage.area * sao_domingos_de_benfica.storage.h0 + sao_vicente.storage.V - sao_vicente.storage.area * sao_vicente.storage.h0)
+  people_present = ajuda.district.N + alcantara.district.N + alvalade.district.N + areeiro.district.N + arroios.district.N + avenidas_novas.district.N + beato.district.N + belem.district.N + benfica.district.N + campo_de_ourique.district.N + campolide.district.N + carnide.district.N + estrela.district.N + lumiar.district.N + marvila.district.N + misericordia.district.N + olivais.district.N + parque_das_nacoes.district.N + penha_de_franca.district.N + santa_clara.district.N + santa_maria_maior.district.N + santo_antonio.district.N + sao_domingos_de_benfica.district.N + sao_vicente.district.N
+  people_total = people_present - (gw_ponte_25_abril.C + gw_ponte_vasco_da_gama.C + gw_a1_norte.C + gw_a5_cascais.C + gw_ic19_sintra.C + gw_a8_oeste.C)
+  people_target = ajuda.district.N_target + alcantara.district.N_target + alvalade.district.N_target + areeiro.district.N_target + arroios.district.N_target + avenidas_novas.district.N_target + beato.district.N_target + belem.district.N_target + benfica.district.N_target + campo_de_ourique.district.N_target + campolide.district.N_target + carnide.district.N_target + estrela.district.N_target + lumiar.district.N_target + marvila.district.N_target + misericordia.district.N_target + olivais.district.N_target + parque_das_nacoes.district.N_target + penha_de_franca.district.N_target + santa_clara.district.N_target + santa_maria_maior.district.N_target + santo_antonio.district.N_target + sao_domingos_de_benfica.district.N_target + sao_vicente.district.N_target
+  waste_generated = ajuda.bins.M_generated + alcantara.bins.M_generated + alvalade.bins.M_generated + areeiro.bins.M_generated + arroios.bins.M_generated + avenidas_novas.bins.M_generated + beato.bins.M_generated + belem.bins.M_generated + benfica.bins.M_generated + campo_de_ourique.bins.M_generated + campolide.bins.M_generated + carnide.bins.M_generated + estrela.bins.M_generated + lumiar.bins.M_generated + marvila.bins.M_generated + misericordia.bins.M_generated + olivais.bins.M_generated + parque_das_nacoes.bins.M_generated + penha_de_franca.bins.M_generated + santa_clara.bins.M_generated + santa_maria_maior.bins.M_generated + santo_antonio.bins.M_generated + sao_domingos_de_benfica.bins.M_generated + sao_vicente.bins.M_generated
+  waste_balance = waste_generated - (ajuda.bins.M - ajuda.bins.M0 + alcantara.bins.M - alcantara.bins.M0 + alvalade.bins.M - alvalade.bins.M0 + areeiro.bins.M - areeiro.bins.M0 + arroios.bins.M - arroios.bins.M0 + avenidas_novas.bins.M - avenidas_novas.bins.M0 + beato.bins.M - beato.bins.M0 + belem.bins.M - belem.bins.M0 + benfica.bins.M - benfica.bins.M0 + campo_de_ourique.bins.M - campo_de_ourique.bins.M0 + campolide.bins.M - campolide.bins.M0 + carnide.bins.M - carnide.bins.M0 + estrela.bins.M - estrela.bins.M0 + lumiar.bins.M - lumiar.bins.M0 + marvila.bins.M - marvila.bins.M0 + misericordia.bins.M - misericordia.bins.M0 + olivais.bins.M - olivais.bins.M0 + parque_das_nacoes.bins.M - parque_das_nacoes.bins.M0 + penha_de_franca.bins.M - penha_de_franca.bins.M0 + santa_clara.bins.M - santa_clara.bins.M0 + santa_maria_maior.bins.M - santa_maria_maior.bins.M0 + santo_antonio.bins.M - santo_antonio.bins.M0 + sao_domingos_de_benfica.bins.M - sao_domingos_de_benfica.bins.M0 + sao_vicente.bins.M - sao_vicente.bins.M0) - (valorsul.S - valorsul.S0) - valorsul.M_processed
+end
