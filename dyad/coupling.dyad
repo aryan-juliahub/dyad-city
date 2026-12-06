@@ -1,0 +1,277 @@
+"""
+People present in a parish, set by an external agent-based simulation.
+
+Coupling input: `N_ext`, the people the agents count in the parish. It is
+a plain parameter so a co-simulation driver can change it between steps.
+
+`N` is still a stock that changes only through flows, so people stay
+conserved inside Dyad: `der(N) = port.n + n_ext`. The second term is the
+hand-over from the agent simulation, `n_ext = (N_ext - N) / tau`, and
+`C_ext` counts it, so `N - C_ext` changes only through the port. With the
+port unconnected, `N` follows `N_ext` with time constant `tau`. The port
+potential `rho = N / N_ext` is the occupancy relative to what the agents
+report, so a connected road pushes people the same way as between
+`MobilityDistrict`s.
+"""
+component CoupledDistrict
+  port = MobilityPort()
+  "Coupling input: people present according to the agent simulation (people)"
+  parameter N_ext::Real = 22700.0
+  "Physical capacity used for the crowding index (people)"
+  parameter capacity::Real = 60000.0
+  "Time constant with which N follows N_ext (s)"
+  parameter tau::Time = 30.0
+  "People present (people)"
+  variable N::Real
+  "People handed over by the agent simulation, + into the parish (people/s)"
+  variable n_ext::PeopleFlowRate
+  "People handed over by the agent simulation since the start (people)"
+  variable C_ext::Real
+  "Congestion index N/capacity (1)"
+  variable crowding::CongestionIndex
+relations
+  initial N = N_ext
+  initial C_ext = 0
+  n_ext = (N_ext - N) / tau
+  der(N) = port.n + n_ext
+  der(C_ext) = n_ext
+  port.rho = N / N_ext
+  crowding = N / capacity
+end
+
+"""
+Waste delivered to a plant by trucks of an external agent-based simulation.
+
+Coupling input: `m_ext`, the mass flow the trucks unload (kg/s). Connect
+`port` to a `WasteTreatmentPlant`; the plant's `fill` is what the trucks
+see.
+"""
+component CoupledWasteInflow
+  port = WastePort()
+  "Coupling input: waste unloaded by the agent trucks (kg/s)"
+  parameter m_ext::MassFlowRate = 9.0
+  "Waste delivered since the start (kg)"
+  variable M_delivered::Mass
+relations
+  initial M_delivered = 0
+  port.m = -m_ext
+  der(M_delivered) = m_ext
+end
+
+"""
+Extra electrical demand in a parish set by an external agent-based
+simulation, for example vans and taxis charging.
+
+Coupling input: `P_ext` (W). `P` carries it to the parish net load.
+"""
+component CoupledEVLoad
+  "Electrical demand (W)"
+  P = RealOutput()
+  "Coupling input: charging demand of the agent vehicles in the parish (W)"
+  parameter P_ext::Power = 0.0
+  "Charging energy since the start (J)"
+  variable E::Energy
+relations
+  initial E = 0
+  P = P_ext
+  der(E) = P_ext
+end
+
+"""
+A `Parish` driven by an external agent-based simulation.
+
+Power, water, buildings, solar and the battery are as in `Parish`. The
+people present come from a `CoupledDistrict` (input `district.N_ext`),
+and charging of agent vehicles from a `CoupledEVLoad` (input `ev.P_ext`)
+adds to the net load. Waste is generated and collected by the agents, so
+there are no bins and no waste port; the trucks deliver straight to the
+plant through a `CoupledWasteInflow`.
+
+Variables the agent simulation reads back: `v_bus` (bus voltage) and
+`P_net`.
+"""
+component CoupledParish
+  "10 kV bus terminal"
+  p = Pin()
+  "Return terminal (common ground)"
+  n = Pin()
+  "Water network node of the parish"
+  water = WaterPort()
+  "Mobility network node of the parish"
+  people = MobilityPort()
+  "Outdoor air temperature (K)"
+  T_amb = RealInput()
+  "Global horizontal irradiance (W/m^2)"
+  G = RealInput()
+  "Private households (1), INE Censos 2021"
+  parameter households::Real = 10100.0
+  "Annual electricity consumption including HVAC (Wh/yr)"
+  parameter E_annual::Real(units = "W.h") = 120e9
+  "Share of E_annual used for space heating and cooling (1)"
+  parameter hvac_share::Real(units = "1") = 0.15
+  "Weekday evening peak of the base demand over its annual mean (1)"
+  parameter peak_ratio::Real(units = "1") = 1.6
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Initial indoor temperature of the housing stock (K)"
+  parameter T_in0::Temperature = 291.65
+  "Installed rooftop PV at STC (Wp)"
+  parameter P_peak::Power = 708e3
+  "Annual PV yield used to size the prosumer load (h, i.e. Wh/Wp/yr)"
+  parameter pv_yield::Real(units = "h") = 1450.0
+  "Share of the base demand behind PV meters; prosumers consume their annual PV yield (1)"
+  parameter f_prosumer::Real(units = "1") = P_peak * pv_yield / (E_annual * (1 - hvac_share))
+  "Community battery usable capacity (Wh)"
+  parameter E_batt::Real(units = "W*h") = 1.4e6
+  "Community battery charge and discharge rating (W)"
+  parameter P_batt::Power = 350e3
+  "Mean daily water demand (m^3/day)"
+  parameter Q_daily::Real(units = "m3/d") = 6400.0
+  "Mean ground elevation of the parish (m above sea level)"
+  parameter z::Length = 50.0
+  "Minimum service pressure head (m)"
+  parameter h_min::Length = 20.0
+  "Physical capacity for the crowding index (people)"
+  parameter capacity::Real = 60000.0
+  "Lumped capacitance of the parish 10 kV bus (F); numerical, keeps bus voltage a state"
+  parameter C_bus::Capacitance = 0.05
+  "Initial bus voltage (V)"
+  parameter V0::Voltage = 9900.0
+  "Plan area of the lumped local storage at the parish water node (m^2)"
+  parameter A_store::Area = 50.0
+  "Initial hydraulic head at the parish water node (m)"
+  parameter h0_water::Length = z + h_min + 20
+  "Base (non-HVAC) electricity demand (W)"
+  variable P_base::Power
+  "HVAC electricity demand of the housing stock (W)"
+  variable P_hvac::Power
+  "Rooftop PV output (W)"
+  variable P_pv::Power
+  "Base demand of the prosumers behind PV meters (W)"
+  variable P_prosumer::Power
+  "Charging demand of the agent vehicles (W)"
+  variable P_ev::Power
+  "Net load on the grid, negative = export (W)"
+  variable P_net::Power
+  "Voltage of the parish 10 kV bus (V)"
+  variable v_bus::Voltage
+  "Indoor temperature of the housing stock (K)"
+  variable T_in::Temperature
+  "People present over capacity (1)"
+  variable crowding::Real(units = "1")
+  "Pressure head at the parish (m)"
+  variable p_water::Length
+  demand = PowerDemandProfile(E_annual = E_annual * (1 - hvac_share), peak_ratio = peak_ratio, t_start = t_week)
+  stock = BuildingStock(households = households, T_in0 = T_in0)
+  pv = RooftopPV(P_peak = P_peak)
+  battery = SolarBattery(E_max = E_batt, P_charge_max = P_batt, P_discharge_max = P_batt)
+  load = PowerParishLoad()
+  bus = ElectricalComponents.Analog.Basic.Capacitor(C = C_bus)
+  storage = WaterReservoir(area = A_store, z_base = 0.0, h0 = h0_water)
+  tap = WaterParishDemand(Q_daily = Q_daily, z = z, h_min = h_min)
+  district = CoupledDistrict(capacity = capacity)
+  ev = CoupledEVLoad()
+relations
+  guess p_water = h_min + 20
+  initial bus.v = V0
+  connect(p, load.p, bus.p)
+  connect(n, load.n, bus.n)
+  connect(water, tap.port, storage.port)
+  connect(people, district.port)
+  connect(T_amb, stock.T_amb, pv.T_amb)
+  connect(G, stock.G, pv.G)
+  P_base = demand.P
+  P_hvac = stock.P_elec
+  P_pv = pv.P
+  P_prosumer = f_prosumer * P_base
+  P_ev = ev.P
+  battery.P_surplus = P_pv - P_prosumer
+  P_net = P_base + P_hvac - P_prosumer - battery.P_grid + P_ev
+  load.P = P_net
+  v_bus = load.v
+  T_in = stock.T_in
+  crowding = district.crowding
+  p_water = tap.p
+end
+
+"""
+A `CoupledDistrict` next to a `MobilityDistrict`, joined by a road, over
+the morning commute.
+
+The `MobilityDistrict` (20,000 residents, 30,000 jobs, half the residents
+leave) pulls people in as its target rises; the coupled district loses
+them over the road and the agent hand-over refills it towards `N_ext`.
+Expected values: `total = a.N + b.N - a.C_ext` stays at 40,000 exactly;
+`a.N` stays near `N_ext` = 20,000, because the hand-over (time constant
+30 s) is much faster than the road (target / k = 267 s); so `a.rho` is
+about 1 and `b` tracks its own target, which at 13:00 is
+20,000 (1 - 0.5 w) + 30,000 w = 39,946.9 people (w = 0.997347).
+"""
+test component CoupledDistrictRoadTest
+  a = CoupledDistrict(N_ext = 20000.0, capacity = 50000.0)
+  b = MobilityDistrict(residents = 20000.0, jobs = 30000.0, f_out = 0.5, capacity = 100000.0)
+  road = MobilityRoad(k = 150.0)
+  "People in both districts minus people handed over by the agents (people)"
+  variable total::Real
+relations
+  connect(a.port, road.a)
+  connect(road.b, b.port)
+  total = a.N + b.N - a.C_ext
+metadata {
+  "Dyad": {
+    "tests": {
+      "noon": {
+        "stop": 46800,
+        "atol": {"total": 0.001, "a.N": 5.0, "b.N": 5.0},
+        "expect": {
+          "initial": {"total": 40000.0},
+          "final": {"total": 40000.0, "a.N": 20000.0, "b.N": 39946.9}
+        }
+      }
+    }
+  }
+}
+end
+
+analysis CoupledDistrictRoadTransient
+  extends TransientAnalysis(stop = 46800)
+  model = CoupledDistrictRoadTest()
+end
+
+"""
+Agent trucks unloading a steady 9 kg/s into a Valorsul plant for two days.
+
+Expected values: delivered = 9 x 172,800 = 1,555,200 kg. The bunker
+settles where burning equals delivery, `capacity S / (S + S_half) =
+m_ext`, so `S = m_ext S_half / (capacity - m_ext)` = 9e5 / 14 =
+64,285.7 kg; its time constant there is `(S + S_half)^2 / (capacity
+S_half)` = 3.3 h, so after 48 h (about 15 time constants) the gap is well
+under 1 kg. Delivered minus (bunker + burned) is zero.
+"""
+test component CoupledWasteTest
+  trucks = CoupledWasteInflow(m_ext = 9.0)
+  plant = WasteTreatmentPlant()
+  "Delivered minus bunker stock minus processed (kg)"
+  variable balance::Mass
+relations
+  connect(trucks.port, plant.port)
+  balance = trucks.M_delivered - (plant.S - plant.S0) - plant.M_processed
+metadata {
+  "Dyad": {
+    "tests": {
+      "two_days": {
+        "stop": 172800,
+        "atol": {"trucks.M_delivered": 0.1, "plant.S": 1.0, "balance": 0.1},
+        "expect": {
+          "final": {"trucks.M_delivered": 1555200.0, "plant.S": 64285.7, "balance": 0.0}
+        }
+      }
+    }
+  }
+}
+end
+
+analysis CoupledWasteTransient
+  extends TransientAnalysis(stop = 172800)
+  model = CoupledWasteTest()
+end

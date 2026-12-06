@@ -1,0 +1,67 @@
+"""
+`LisbonCoupled` on a mid-January Tuesday with every coupling input held at
+its default: people present = residents, vehicle charging 10 W per
+resident (5,457,960 W city-wide), and the trucks unloading the city's mean
+waste generation, 545,796 x 1.42766 kg / 86,400 s = 9.018647 kg/s.
+
+Expected values, worked out by hand from data/lisbon.json:
+- base electricity: sum of E_annual (2,874,699 MWh) x 0.85 / 8760 h x
+  24 h / (1 - 0.1 x 0.285277), the weekday level of PowerDemandProfile;
+- vehicle charging: 5,457,960 W x 86,400 s, exact;
+- net electricity: base + HVAC - PV + charging, with HVAC 66.3 MW and PV
+  0.26 GWh / 7 from the winter week. About 30.87 TJ;
+- water served: sum of Q_daily = 153,367 m^3;
+- people: constant inputs, so the districts hold 545,796 and nothing is
+  handed over;
+- waste: 9.018647 kg/s x 86,400 s delivered; the bunker settles where
+  burning equals delivery, S = m_ext S_half / (capacity - m_ext) =
+  64,504.8 kg; its time constant there is 3.3 h, so after 24 h the
+  bunker is within 50 kg of it (e^-7.3 of the starting gap);
+- water, waste and energy balances close; no bus leaves 10 kV +- 10 %
+  and no parish falls below its 20 m service head.
+"""
+test component LisbonCoupledDayTest
+  city = LisbonCoupled(day_of_year = 15.0, t_week = 86400.0, T_in0 = 291.65)
+metadata {
+  "Dyad": {
+    "tests": {
+      "day": {
+        "stop": 86400,
+        "rtol": {"city.E_base": 1e-4, "city.E_ev": 1e-6, "city.E_net": 0.03, "city.V_served": 1e-4, "city.waste_delivered": 1e-6},
+        "atol": {
+          "city.people_present": 0.01,
+          "city.people_total": 0.01,
+          "city.water_balance": 1.0,
+          "city.waste_balance": 1.0,
+          "city.valorsul.S": 50.0,
+          "city.E_balance": 1e8,
+          "city.V_violation": 1e-6,
+          "city.p_violation": 1e-6
+        },
+        "expect": {
+          "final": {
+            "city.E_base": 2.4807929e13,
+            "city.E_ev": 4.7156774e11,
+            "city.E_net": 3.087e13,
+            "city.V_served": 153367.0,
+            "city.waste_delivered": 779211.1,
+            "city.people_present": 545796.0,
+            "city.people_total": 545796.0,
+            "city.water_balance": 0.0,
+            "city.waste_balance": 0.0,
+            "city.valorsul.S": 64504.8,
+            "city.E_balance": 0.0,
+            "city.V_violation": 0.0,
+            "city.p_violation": 0.0
+          }
+        }
+      }
+    }
+  }
+}
+end
+
+analysis LisbonCoupledDay
+  extends TransientAnalysis(stop = 86400)
+  model = LisbonCoupledDayTest()
+end
