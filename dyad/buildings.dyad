@@ -64,12 +64,14 @@ through a conductance, and gain heat from occupants, appliances and sun
 through windows. Heat pumps and air conditioners act as proportional
 controllers on the indoor temperature with a smooth saturation at full
 capacity. Electrical demand is thermal output divided by `COP`. Solar gains
-come from an internal `LisbonClimate`, so set `day_of_year` to match the
-climate block that drives `T_amb`.
+come from the irradiance input `G`, so one `LisbonClimate` can drive both
+inputs of every stock in a city.
 """
 component BuildingStock
   "Outdoor air temperature (K)"
   T_amb = RealInput()
+  "Global horizontal irradiance driving solar gains through windows (W/m^2)"
+  G = RealInput()
   "HVAC electrical demand of the whole stock (W)"
   P_elec = RealOutput()
   "Indoor air temperature (K)"
@@ -96,8 +98,6 @@ component BuildingStock
   parameter Q_int::Power = 300.0
   "Effective solar aperture per household (m^2): window area times SHGC times shading"
   parameter A_sol::Area = 1.5
-  "Day of year at time = 0, for the internal solar gain"
-  parameter day_of_year::Real = 15.0
   "Initial indoor temperature (K)"
   parameter T_in0::Temperature = 291.65
   "Smoothing width of the saturation, in units of full capacity (1)"
@@ -110,7 +110,6 @@ component BuildingStock
   variable Q_heat::Power
   "Heat removed by cooling (W)"
   variable Q_cool::Power
-  sun = LisbonClimate(day_of_year = day_of_year)
   mass = ThermalComponents.Components.HeatCapacitor(C = households * C_per_household, T0 = T_in0)
   envelope = ThermalComponents.Components.ThermalConductor(G = households * UA_per_household)
   outdoor = ThermalComponents.Sources.PrescribedTemperature()
@@ -120,7 +119,7 @@ relations
   connect(T_amb, outdoor.T)
   connect(mass.port, envelope.port_a, hvac.port, gains.port)
   connect(envelope.port_b, outdoor.port)
-  gains.Q_flow = households * (Q_int + A_sol * sun.G)
+  gains.Q_flow = households * (Q_int + A_sol * G)
   u_heat = K_per_household * (T_heat_set - mass.T) / Q_heat_max
   u_cool = K_per_household * (mass.T - T_cool_set) / Q_cool_max
   Q_heat = households * Q_heat_max * 0.5 * (u_heat + sqrt(u_heat ^ 2 + eps ^ 2) - (u_heat - 1) - sqrt((u_heat - 1) ^ 2 + eps ^ 2))
@@ -139,7 +138,7 @@ test component BuildingsJanuaryTest
   "Averaging window (s)"
   parameter t_avg::Real(units = "s") = 172800.0
   climate = LisbonClimate(day_of_year = 15.0)
-  stock = BuildingStock(households = 10370.0, day_of_year = 15.0, T_in0 = 291.65)
+  stock = BuildingStock(households = 10370.0, T_in0 = 291.65)
   "Time integral of the outdoor temperature (K.s)"
   variable T_amb_int::Real
   "Time integral of the indoor temperature (K.s)"
@@ -162,6 +161,7 @@ relations
   initial G_int = 0
   initial E_elec = 0
   connect(climate.T_amb, stock.T_amb)
+  connect(climate.G, stock.G)
   der(T_amb_int) = climate.T_amb
   der(T_in_int) = stock.T_in
   der(G_int) = climate.G
@@ -210,7 +210,7 @@ test component BuildingsJulyTest
   "Averaging window (s)"
   parameter t_avg::Real(units = "s") = 172800.0
   climate = LisbonClimate(day_of_year = 196.0)
-  stock = BuildingStock(households = 10370.0, day_of_year = 196.0, T_in0 = 298.95)
+  stock = BuildingStock(households = 10370.0, T_in0 = 298.95)
   "Time integral of the outdoor temperature (K.s)"
   variable T_amb_int::Real
   "Time integral of the indoor temperature (K.s)"
@@ -233,6 +233,7 @@ relations
   initial G_int = 0
   initial E_elec = 0
   connect(climate.T_amb, stock.T_amb)
+  connect(climate.G, stock.G)
   der(T_amb_int) = climate.T_amb
   der(T_in_int) = stock.T_in
   der(G_int) = climate.G

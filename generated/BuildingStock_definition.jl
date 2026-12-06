@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   BuildingStock(; name, households, UA_per_household, C_per_household, T_heat_set, T_cool_set, COP, K_per_household, Q_heat_max, Q_cool_max, Q_int, A_sol, day_of_year, T_in0, eps, __overrides)
+   BuildingStock(; name, households, UA_per_household, C_per_household, T_heat_set, T_cool_set, COP, K_per_household, Q_heat_max, Q_cool_max, Q_int, A_sol, T_in0, eps, __overrides)
 
 Aggregate housing stock of one parish: indoor temperature and HVAC power.
 
@@ -14,8 +14,8 @@ through a conductance, and gain heat from occupants, appliances and sun
 through windows. Heat pumps and air conditioners act as proportional
 controllers on the indoor temperature with a smooth saturation at full
 capacity. Electrical demand is thermal output divided by `COP`. Solar gains
-come from an internal `LisbonClimate`, so set `day_of_year` to match the
-climate block that drives `T_amb`.
+come from the irradiance input `G`, so one `LisbonClimate` can drive both
+inputs of every stock in a city.
 
 ## Parameters:
 
@@ -32,13 +32,13 @@ climate block that drives `T_amb`.
 | `Q_cool_max`         | Cooling capacity per household (W)                         | W  |   1500.0 |
 | `Q_int`         | Occupant and appliance heat gain per household (W)                         | W  |   300.0 |
 | `A_sol`         | Effective solar aperture per household (m^2): window area times SHGC times shading                         | m2  |   1.5 |
-| `day_of_year`         | Day of year at time = 0, for the internal solar gain                         | --  |   15.0 |
 | `T_in0`         | Initial indoor temperature (K)                         | K  |   291.65 |
 | `eps`         | Smoothing width of the saturation, in units of full capacity (1)                         | --  |   0.01 |
 
 ## Connectors
 
  * `T_amb` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
+ * `G` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `P_elec` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `T_in` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 
@@ -51,7 +51,7 @@ climate block that drives `T_amb`.
 | `Q_heat`         | Heat delivered by heating (W)                         | W  |
 | `Q_cool`         | Heat removed by cooling (W)                         | W  |
 """
-@component function BuildingStock(; name = nothing, var"households"=Float64(10100.0), var"UA_per_household"=Float64(180.0), var"C_per_household"=Float64(24000000.0), var"T_heat_set"=292.65, var"T_cool_set"=298.65, var"COP"=Float64(3.0), var"K_per_household"=Float64(1000.0), var"Q_heat_max"=Float64(1500.0), var"Q_cool_max"=Float64(1500.0), var"Q_int"=Float64(300.0), var"A_sol"=1.5, var"day_of_year"=Float64(15.0), var"T_in0"=291.65, var"eps"=0.01, __overrides = Dict{String, Any}())
+@component function BuildingStock(; name = nothing, var"households"=Float64(10100.0), var"UA_per_household"=Float64(180.0), var"C_per_household"=Float64(24000000.0), var"T_heat_set"=292.65, var"T_cool_set"=298.65, var"COP"=Float64(3.0), var"K_per_household"=Float64(1000.0), var"Q_heat_max"=Float64(1500.0), var"Q_cool_max"=Float64(1500.0), var"Q_int"=Float64(300.0), var"A_sol"=1.5, var"T_in0"=291.65, var"eps"=0.01, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -81,7 +81,6 @@ climate block that drives `T_amb`.
   haskey(__overrides, "Q_cool_max") && (Q_cool_max = pop!(__overrides, "Q_cool_max"))
   haskey(__overrides, "Q_int") && (Q_int = pop!(__overrides, "Q_int"))
   haskey(__overrides, "A_sol") && (A_sol = pop!(__overrides, "A_sol"))
-  haskey(__overrides, "day_of_year") && (day_of_year = pop!(__overrides, "day_of_year"))
   haskey(__overrides, "T_in0") && (T_in0 = pop!(__overrides, "T_in0"))
   haskey(__overrides, "eps") && (eps = pop!(__overrides, "eps"))
 
@@ -131,9 +130,6 @@ climate block that drives `T_amb`.
   __local__A_sol = A_sol
   append!(__params, @parameters (A_sol::Real), [description = "Effective solar aperture per household (m^2): window area times SHGC times shading"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, A_sol, __local__A_sol)
-  __local__day_of_year = day_of_year
-  append!(__params, @parameters (day_of_year::Real), [description = "Day of year at time = 0, for the internal solar gain"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, day_of_year, __local__day_of_year)
   __local__T_in0 = T_in0
   append!(__params, @parameters (T_in0::Real), [description = "Initial indoor temperature (K)", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, T_in0, __local__T_in0)
@@ -145,6 +141,7 @@ climate block that drives `T_amb`.
 
   ### Final Path Parameters
   append!(__vars, @variables (T_amb(t)::Real), [input = true])
+  append!(__vars, @variables (G(t)::Real), [input = true])
   append!(__vars, @variables (P_elec(t)::Real), [output = true])
   append!(__vars, @variables (T_in(t)::Real), [output = true])
 
@@ -172,9 +169,6 @@ climate block that drives `T_amb`.
   __constants = Any[]
 
   ### Components
-  # Subcomponent sun of type DyadCity.LisbonClimate
-  sun_overrides = __pop_subcomponent_overrides!(__overrides, "sun")
-  push!(__systems, @named sun = DyadCity.LisbonClimate(; day_of_year=day_of_year, __overrides = sun_overrides))
   # Subcomponent mass of type ThermalComponents.Components.HeatCapacitor
   mass_overrides = __pop_subcomponent_overrides!(__overrides, "mass")
   push!(__systems, @named mass = ThermalComponents.Components.HeatCapacitor(; C=households * C_per_household, T0=T_in0, __overrides = mass_overrides))
@@ -206,7 +200,7 @@ climate block that drives `T_amb`.
   __assertions = []
 
   ### Equations
-  push!(__eqs, gains.Q_flow ~ households * (Q_int + A_sol * sun.G))
+  push!(__eqs, gains.Q_flow ~ households * (Q_int + A_sol * G))
   push!(__eqs, u_heat ~ K_per_household * (T_heat_set - mass.T) / Q_heat_max)
   push!(__eqs, u_cool ~ K_per_household * (mass.T - T_cool_set) / Q_cool_max)
   push!(__eqs, Q_heat ~ households * Q_heat_max * 0.5 * (u_heat + sqrt(u_heat ^ 2 + eps ^ 2) - (u_heat - 1) - sqrt((u_heat - 1) ^ 2 + eps ^ 2)))

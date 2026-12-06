@@ -31,7 +31,8 @@ clamp keeps $G \ge 0$ (about 0.02–0.05 W/m² at night) without events.
 
 **`BuildingStock`** lumps all households of a parish into one heat
 capacity $NC$ with conductance $N\,UA$ to `T_amb`, gains from occupants and
-sun, and proportional heating/cooling with smooth saturation:
+sun (irradiance input `G`, normally wired from the same `LisbonClimate` as
+`T_amb`), and proportional heating/cooling with smooth saturation:
 
 $$
 NC\,\dot T_{in} = N\,UA\,(T_{amb}-T_{in}) + N(Q_{int} + A_{sol}G) + Q_h - Q_c
@@ -84,9 +85,6 @@ is about a fifth of it in January.
   orientation or occupancy, and every household is assumed equipped with
   HVAC (no unheated homes, which overstates heating in energy-poor
   households).
-- `BuildingStock` computes its solar gains from an internal
-  `LisbonClimate`; set its `day_of_year` to match the climate block that
-  drives `T_amb`.
 - Temperature is a single annual harmonic (spring is ~1.4 K too cold and
   autumn too warm); irradiance is a deterministic mean-cloudiness day, so
   peaks are lower and nights cleaner than on real clear days.

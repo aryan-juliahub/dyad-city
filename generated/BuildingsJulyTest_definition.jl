@@ -116,7 +116,7 @@ integrators as the January demo; cooling dominates.
   push!(__systems, @named climate = DyadCity.LisbonClimate(; day_of_year=Float64(196.0), __overrides = climate_overrides))
   # Subcomponent stock of type DyadCity.BuildingStock
   stock_overrides = __pop_subcomponent_overrides!(__overrides, "stock")
-  push!(__systems, @named stock = DyadCity.BuildingStock(; households=Float64(10370.0), day_of_year=Float64(196.0), T_in0=298.95, __overrides = stock_overrides))
+  push!(__systems, @named stock = DyadCity.BuildingStock(; households=Float64(10370.0), T_in0=298.95, __overrides = stock_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -150,6 +150,7 @@ integrators as the January demo; cooling dominates.
   push!(__eqs, H_day_kWh ~ G_int / t_avg * 86400 / 3600000.0)
   push!(__eqs, P_per_household ~ E_elec / t_avg / 10370)
   push!(__eqs, connect(climate.T_amb, stock.T_amb))
+  push!(__eqs, connect(climate.G, stock.G))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)
