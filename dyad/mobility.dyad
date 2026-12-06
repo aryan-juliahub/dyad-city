@@ -1,0 +1,163 @@
+"""
+Parish as a stock of people present.
+
+People move only through `port`, so `N` changes by exactly the port flow.
+The diurnal commute enters through the port potential: `port.rho` is the
+occupancy relative to the occupancy people want at this hour,
+`N_target`, which slides from `residents` at night to
+`residents*(1 - f_out) + jobs` during working hours. Links push people
+from parishes above their target to parishes below it. `crowding` is the
+plain congestion index N/capacity.
+"""
+component MobilityDistrict
+  port = MobilityPort()
+  "Resident population (people)"
+  parameter residents::Real = 22700.0
+  "Daytime jobs and other attractions (people present in working hours)"
+  parameter jobs::Real = 15000.0
+  "Share of residents who leave home during working hours (1)"
+  parameter f_out::Real = 0.5
+  "Physical capacity used for the crowding index (people)"
+  parameter capacity::Real = 60000.0
+  "Initial occupancy (people)"
+  parameter N0::Real = residents
+  "Time of day the working period is half reached (s)"
+  parameter t_start::Real(units = "s") = 28800.0
+  "Time of day the working period is half over (s)"
+  parameter t_end::Real(units = "s") = 64800.0
+  "Steepness of the commute ramps (1); 4 gives ramps about 2 h wide"
+  parameter beta::Real = 4.0
+  "Length of a day (s)"
+  parameter T_day::Real(units = "s") = 86400.0
+  "People present (people)"
+  variable N::Real
+  "Working-hours profile, 0 at night and 1 at mid-day (1)"
+  variable w::Real
+  "Occupancy people aim for at this hour (people)"
+  variable N_target::Real
+  "Congestion index N/capacity (1)"
+  variable crowding::CongestionIndex
+relations
+  initial N = N0
+  w = 0.5 * (1 + tanh(beta * (cos(2 * pi * (time - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
+  N_target = residents * (1 - f_out * w) + jobs * w
+  port.rho = N / N_target
+  crowding = N / capacity
+  der(N) = port.n
+end
+
+"""
+Road link between two parishes. People flow from the end with the higher
+congestion potential, in proportion to the difference.
+"""
+component MobilityRoad
+  a = MobilityPort()
+  b = MobilityPort()
+  "Throughput per unit potential difference (people/s)"
+  parameter k::PeopleFlowRate = 150.0
+relations
+  a.n = k * (a.rho - b.rho)
+  a.n + b.n = 0
+end
+
+"""
+Metro link between two parishes on the same line. Same law as a road,
+plus the ridership it carries in either direction and the day's
+cumulative boardings.
+"""
+component MobilityMetroLink
+  a = MobilityPort()
+  b = MobilityPort()
+  "Ridership, people carried per second in either direction (people/s)"
+  ridership = RealOutput()
+  "Throughput per unit potential difference (people/s)"
+  parameter k::PeopleFlowRate = 150.0
+  "Smoothing scale for the direction-free ridership (people/s)"
+  parameter n_eps::PeopleFlowRate = 0.01
+  "Cumulative people carried since the start (people)"
+  variable boardings::Real
+relations
+  initial boardings = 0
+  a.n = k * (a.rho - b.rho)
+  a.n + b.n = 0
+  ridership = sqrt(a.n ^ 2 + n_eps ^ 2) - n_eps
+  der(boardings) = ridership
+end
+
+"""
+External commuter corridor (bridge or motorway). It injects
+`inflow_daily` people in the morning and takes the same people back in the
+evening, so the people it holds in the city follow
+`inflow_daily * w(t)`. Connect it to a district, which sets the potential.
+"""
+component MobilityGateway
+  port = MobilityPort()
+  "People entering the city through this corridor per day (people/day)"
+  parameter inflow_daily::Real = 100000.0
+  "Time of day half the commuters have arrived (s)"
+  parameter t_start::Real(units = "s") = 28800.0
+  "Time of day half the commuters have left (s)"
+  parameter t_end::Real(units = "s") = 64800.0
+  "Steepness of the commute ramps (1)"
+  parameter beta::Real = 4.0
+  "Length of a day (s)"
+  parameter T_day::Real(units = "s") = 86400.0
+  "Net people delivered into the city since the start (people)"
+  variable C::Real
+  "Net inflow into the city, positive in the morning (people/s)"
+  variable n_in::PeopleFlowRate
+relations
+  initial C = 0
+  n_in = inflow_daily * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day
+  port.n = -n_in
+  der(C) = n_in
+end
+
+"""
+Morning commute in north-central Lisbon: Lumiar (residential), Avenidas
+Novas (jobs hub) and Arroios, two roads, the Amarela metro line
+(Lumiar to Campo Grande to Avenidas Novas) and the A1 North corridor.
+`total` is the people stock of the city: it must stay at the residents.
+"""
+test component MobilityDemoCommute
+  lumiar = MobilityDistrict(residents = 46334.0, jobs = 15000.0, capacity = 90000.0)
+  avenidas = MobilityDistrict(residents = 23261.0, jobs = 110000.0, capacity = 150000.0)
+  arroios = MobilityDistrict(residents = 33302.0, jobs = 30000.0, capacity = 70000.0)
+  road_north = MobilityRoad(k = 150.0)
+  road_centre = MobilityRoad(k = 150.0)
+  amarela = MobilityMetroLink(k = 150.0)
+  a1 = MobilityGateway(inflow_daily = 101000.0)
+  "People in the three parishes minus net corridor inflow (people)"
+  variable total::Real
+relations
+  connect(lumiar.port, road_north.a, amarela.a, a1.port)
+  connect(road_north.b, amarela.b, avenidas.port, road_centre.a)
+  connect(road_centre.b, arroios.port)
+  total = lumiar.N + avenidas.N + arroios.N - a1.C
+metadata {
+  "Dyad": {
+    "tests": {
+      "day": {
+        "stop": 86400,
+        "atol": {"total": 0.001, "avenidas.N": 2.0, "a1.C": 0.01, "amarela.boardings": 5.0},
+        "expect": {
+          "initial": {"total": 102897.0, "avenidas.N": 23261.0},
+          "final": {"total": 102897.0, "avenidas.N": 23265.2, "a1.C": 0.0, "amarela.boardings": 108719.0}
+        }
+      },
+      "noon": {
+        "stop": 46800,
+        "atol": {"total": 0.001, "avenidas.N": 2.0, "lumiar.N": 2.0, "avenidas.port.rho": 0.0001},
+        "expect": {
+          "final": {"total": 102897.0, "avenidas.N": 119868.2, "lumiar.N": 37716.5, "avenidas.port.rho": 0.9876}
+        }
+      }
+    }
+  }
+}
+end
+
+analysis MobilityDemoCommuteTransient
+  extends TransientAnalysis(stop = 86400)
+  model = MobilityDemoCommute()
+end
