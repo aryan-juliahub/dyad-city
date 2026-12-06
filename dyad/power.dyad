@@ -1,0 +1,269 @@
+"""
+Primary substation (HV/MV transformer) seen from the 10 kV side.
+
+An ideal voltage `V_nom` behind an internal resistance `R_int`. Current `i`
+leaves through `p` and returns through `n`. Aggregate DC-equivalent model:
+voltages and currents stand for the real-power part of the AC network.
+"""
+component PowerSubstation
+  "Positive terminal (10 kV bus)"
+  p = Pin()
+  "Negative terminal (return / neutral)"
+  n = Pin()
+  "Open-circuit voltage of the 10 kV busbar (V)"
+  parameter V_nom::Voltage = 10e3
+  "Effective internal resistance of the transformers, about 0.8 % on a 40 MVA base (Ohm)"
+  parameter R_int::Resistance = 0.02
+  "Terminal voltage (V)"
+  variable v::Voltage
+  "Current delivered out of p (A)"
+  variable i::Current
+  "Power delivered at the terminals (W)"
+  variable P::Power
+  "Power lost in the internal resistance (W)"
+  variable P_loss::Power
+  "Energy delivered at the terminals since the start (J)"
+  variable E::Energy
+relations
+  initial E = 0
+  v = p.v - n.v
+  p.i = -i
+  n.i = i
+  v = V_nom - R_int * i
+  P = v * i
+  P_loss = R_int * i ^ 2
+  der(E) = P
+end
+
+"""
+Medium-voltage line between two buses: several parallel 10 kV cables.
+
+The default resistance is 3 km of 240 mm^2 aluminium XLPE cable
+(0.125 Ohm/km) with 6 circuits in parallel, enough to carry the ~2.2 kA peak
+of a mid-size Lisbon parish at about 400 A per cable.
+"""
+component PowerFeeder
+  "Sending end"
+  p = Pin()
+  "Receiving end"
+  n = Pin()
+  "Route length (m)"
+  parameter length::Length = 3000.0
+  "Resistance per unit length of one cable (Ohm/m)"
+  parameter r_per_length::Real(units = "Ohm/m") = 1.25e-4
+  "Number of parallel cable circuits (1)"
+  parameter n_parallel::Real(units = "1") = 6.0
+  "Total line resistance (Ohm)"
+  parameter R::Resistance = r_per_length * length / n_parallel
+  "Voltage drop from p to n (V)"
+  variable v_drop::Voltage
+  "Current from p to n (A)"
+  variable i::Current
+  "Ohmic line loss (W)"
+  variable P_loss::Power
+  "Energy lost in the line since the start (J)"
+  variable E_loss::Energy
+relations
+  initial E_loss = 0
+  v_drop = p.v - n.v
+  i = p.i
+  p.i + n.i = 0
+  v_drop = R * i
+  P_loss = v_drop * i
+  der(E_loss) = P_loss
+end
+
+"""
+Net electrical demand of a parish as a constant-power load on the 10 kV bus.
+
+Draws `v*i = P` while the voltage stays above `V_min`. Below it the load
+turns smoothly into a constant impedance, so the current goes to zero with
+the voltage instead of diverging. Negative `P` exports power to the bus.
+"""
+component PowerParishLoad
+  "Positive terminal (bus)"
+  p = Pin()
+  "Negative terminal (return)"
+  n = Pin()
+  "Requested net power, positive = consumption (W)"
+  P = RealInput()
+  "Voltage below which the load acts as a constant impedance (V)"
+  parameter V_min::Voltage = 7e3
+  "Smoothing width of the constant-power to constant-impedance transition (V)"
+  parameter V_eps::Voltage = 10.0
+  "Voltage across the load (V)"
+  variable v::Voltage(guess = 10e3)
+  "Current from p to n (A)"
+  variable i::Current
+  "Voltage used for the power division, a smooth max(v, V_min) (V)"
+  variable v_lim::Voltage
+  "Power actually drawn (W)"
+  variable P_served::Power
+  "Energy drawn since the start (J)"
+  variable E::Energy
+relations
+  initial E = 0
+  v = p.v - n.v
+  i = p.i
+  p.i + n.i = 0
+  v_lim = 0.5 * (v + V_min + sqrt((v - V_min) ^ 2 + V_eps ^ 2))
+  i = P * v / v_lim ^ 2
+  P_served = v * i
+  der(E) = P_served
+end
+
+"""
+Electricity demand of a Lisbon parish over the day and the week (W).
+
+`P = P_mean * (1 + k*g(t)) * w(t)` with `P_mean = E_annual / 8760 h`.
+`g` is a four-harmonic daily shape with zero mean and maximum 1, fitted to a
+Portuguese urban feeder: night trough near 04:20, morning shoulder 10-12 h,
+evening peak near 20:05. `w` lowers Saturday and Sunday by `d_weekend` and
+is normalised to a weekly mean of 1, so the annual energy is `E_annual`.
+`k` is chosen so the weekday evening peak equals `peak_ratio * P_mean`.
+Time 0 is Monday 00:00 plus `t_start`.
+"""
+component PowerDemandProfile
+  "Net electrical demand (W)"
+  P = RealOutput()
+  "Annual electricity consumption (Wh/yr)"
+  parameter E_annual::Real(units = "W.h") = 120e9
+  "Weekday evening peak over the annual mean power (1)"
+  parameter peak_ratio::Real(units = "1") = 1.6
+  "Fractional drop of weekend demand relative to weekdays (1)"
+  parameter d_weekend::Real(units = "1") = 0.1
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_start::Time = 0.0
+  "Mean power over the year (W)"
+  final parameter P_mean::Power = E_annual / 8760.0
+  "Weekly mean of the smooth weekend indicator (1)"
+  final parameter w_mean::Real(units = "1") = 0.285277
+  "Daily-shape amplitude giving the weekday peak (1)"
+  final parameter k::Real(units = "1") = peak_ratio * (1 - d_weekend * w_mean) - 1
+  "Daily shape, cosine coefficient of harmonic 1 (1)"
+  final parameter a1::Real = -0.06565
+  "Daily shape, sine coefficient of harmonic 1 (1)"
+  final parameter b1::Real = -0.54049
+  "Daily shape, cosine coefficient of harmonic 2 (1)"
+  final parameter a2::Real = 0.02261
+  "Daily shape, sine coefficient of harmonic 2 (1)"
+  final parameter b2::Real = -0.45015
+  "Daily shape, cosine coefficient of harmonic 3 (1)"
+  final parameter a3::Real = -0.1087
+  "Daily shape, sine coefficient of harmonic 3 (1)"
+  final parameter b3::Real = 0.02497
+  "Daily shape, cosine coefficient of harmonic 4 (1)"
+  final parameter a4::Real = -0.03938
+  "Daily shape, sine coefficient of harmonic 4 (1)"
+  final parameter b4::Real = 0.06558
+  "Daily phase angle (rad)"
+  variable theta::Real(units = "rad")
+  "Daily shape, zero mean, maximum 1 (1)"
+  variable g::Real(units = "1")
+  "Smooth weekend indicator: 1 on Saturday and Sunday, 0 on weekdays (1)"
+  variable weekend::Real(units = "1")
+relations
+  theta = 2 * pi * (time + t_start) / 86400.0
+  g = a1 * cos(theta) + b1 * sin(theta) + a2 * cos(2 * theta) + b2 * sin(2 * theta) + a3 * cos(3 * theta) + b3 * sin(3 * theta) + a4 * cos(4 * theta) + b4 * sin(4 * theta)
+  weekend = 0.5 * (1 + tanh((cos(2 * pi * (time + t_start - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))
+  P = P_mean * (1 + k * g) * (1 - d_weekend * weekend) / (1 - d_weekend * w_mean)
+end
+
+"""
+One substation feeding three real Lisbon parishes over two feeders.
+
+Arroios and Avenidas Novas share a 3 km central feeder; Belem sits on a
+6 km western feeder. Annual energies are the parish estimates from DGEG 2023.
+"""
+test component PowerDemoThreeParishes
+  "Primary substation"
+  substation = PowerSubstation()
+  "Reference potential"
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  "Central feeder, 3 km, 14 cables in parallel"
+  feeder_centre = PowerFeeder(length = 3000.0, n_parallel = 14.0)
+  "Western feeder to Belem, 6 km, 5 cables in parallel"
+  feeder_west = PowerFeeder(length = 6000.0, n_parallel = 5.0)
+  "Arroios load"
+  arroios = PowerParishLoad()
+  "Avenidas Novas load"
+  avenidas_novas = PowerParishLoad()
+  "Belem load"
+  belem = PowerParishLoad()
+  "Arroios demand, 174,281 MWh/yr"
+  demand_arroios = PowerDemandProfile(E_annual = 174281e6)
+  "Avenidas Novas demand, 122,438 MWh/yr"
+  demand_avenidas_novas = PowerDemandProfile(E_annual = 122438e6)
+  "Belem demand, 88,446 MWh/yr"
+  demand_belem = PowerDemandProfile(E_annual = 88446e6)
+  "Substation output minus parish loads and line losses (W)"
+  variable P_balance::Power
+relations
+  connect(substation.p, feeder_centre.p, feeder_west.p)
+  connect(feeder_centre.n, arroios.p, avenidas_novas.p)
+  connect(feeder_west.n, belem.p)
+  connect(substation.n, arroios.n, avenidas_novas.n, belem.n, ground.g)
+  connect(demand_arroios.P, arroios.P)
+  connect(demand_avenidas_novas.P, avenidas_novas.P)
+  connect(demand_belem.P, belem.P)
+  P_balance = substation.P - arroios.P_served - avenidas_novas.P_served - belem.P_served - feeder_centre.P_loss - feeder_west.P_loss
+metadata {
+  "Dyad": {
+    "tests": {
+      "week": {
+        "stop": 604800,
+        "rtol": {
+          "arroios.E": 1e-4,
+          "avenidas_novas.E": 1e-4,
+          "belem.E": 1e-4,
+          "substation.v": 1e-5,
+          "feeder_centre.n.v": 1e-5,
+          "feeder_west.n.v": 1e-5
+        },
+        "atol": {"P_balance": 100.0},
+        "expect": {
+          "final": {
+            "arroios.E": 1.2032551e13,
+            "avenidas_novas.E": 8.4532537e12,
+            "belem.E": 6.1064088e12,
+            "substation.v": 9921.7764,
+            "feeder_centre.n.v": 9841.1731,
+            "feeder_west.n.v": 9786.4776,
+            "P_balance": 0.0
+          }
+        }
+      },
+      "tuesday_peak": {
+        "stop": 158705.944,
+        "rtol": {
+          "arroios.P_served": 1e-4,
+          "avenidas_novas.P_served": 1e-4,
+          "belem.P_served": 1e-4,
+          "substation.P": 1e-4,
+          "substation.v": 1e-5,
+          "feeder_centre.n.v": 1e-5,
+          "feeder_west.n.v": 1e-5
+        },
+        "atol": {"P_balance": 100.0},
+        "expect": {
+          "final": {
+            "arroios.P_served": 3.18322e7,
+            "avenidas_novas.P_served": 2.23631e7,
+            "belem.P_served": 1.61545e7,
+            "substation.P": 7.16095e7,
+            "substation.v": 9854.6688,
+            "feeder_centre.n.v": 9705.0919,
+            "feeder_west.n.v": 9602.3155,
+            "P_balance": 0.0
+          }
+        }
+      }
+    }
+  }
+}
+end
+
+analysis PowerDemoThreeParishesTransient
+  extends TransientAnalysis(stop = 604800)
+  model = PowerDemoThreeParishes()
+end
