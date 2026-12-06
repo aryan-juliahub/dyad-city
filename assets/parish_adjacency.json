@@ -1,0 +1,158 @@
+{
+  "ajuda": [
+    "alcantara",
+    "belem",
+    "benfica"
+  ],
+  "alcantara": [
+    "ajuda",
+    "belem",
+    "benfica",
+    "campo_de_ourique",
+    "campolide",
+    "estrela"
+  ],
+  "alvalade": [
+    "areeiro",
+    "avenidas_novas",
+    "lumiar",
+    "marvila",
+    "olivais",
+    "sao_domingos_de_benfica"
+  ],
+  "areeiro": [
+    "alvalade",
+    "arroios",
+    "avenidas_novas",
+    "beato",
+    "marvila",
+    "penha_de_franca"
+  ],
+  "arroios": [
+    "areeiro",
+    "avenidas_novas",
+    "penha_de_franca",
+    "santa_maria_maior",
+    "santo_antonio",
+    "sao_vicente"
+  ],
+  "avenidas_novas": [
+    "alvalade",
+    "areeiro",
+    "arroios",
+    "campolide",
+    "santo_antonio",
+    "sao_domingos_de_benfica"
+  ],
+  "beato": [
+    "areeiro",
+    "marvila",
+    "penha_de_franca"
+  ],
+  "belem": [
+    "ajuda",
+    "alcantara",
+    "benfica"
+  ],
+  "benfica": [
+    "ajuda",
+    "alcantara",
+    "belem",
+    "campolide",
+    "carnide",
+    "sao_domingos_de_benfica"
+  ],
+  "campo_de_ourique": [
+    "alcantara",
+    "campolide",
+    "estrela",
+    "misericordia",
+    "santo_antonio"
+  ],
+  "campolide": [
+    "alcantara",
+    "avenidas_novas",
+    "benfica",
+    "campo_de_ourique",
+    "santo_antonio",
+    "sao_domingos_de_benfica"
+  ],
+  "carnide": [
+    "benfica",
+    "lumiar",
+    "sao_domingos_de_benfica"
+  ],
+  "estrela": [
+    "alcantara",
+    "campo_de_ourique",
+    "misericordia"
+  ],
+  "lumiar": [
+    "alvalade",
+    "carnide",
+    "olivais",
+    "santa_clara",
+    "sao_domingos_de_benfica"
+  ],
+  "marvila": [
+    "alvalade",
+    "areeiro",
+    "beato",
+    "olivais",
+    "parque_das_nacoes"
+  ],
+  "misericordia": [
+    "campo_de_ourique",
+    "estrela",
+    "santa_maria_maior",
+    "santo_antonio"
+  ],
+  "olivais": [
+    "alvalade",
+    "lumiar",
+    "marvila",
+    "parque_das_nacoes",
+    "santa_clara"
+  ],
+  "parque_das_nacoes": [
+    "marvila",
+    "olivais"
+  ],
+  "penha_de_franca": [
+    "areeiro",
+    "arroios",
+    "beato",
+    "sao_vicente"
+  ],
+  "santa_clara": [
+    "lumiar",
+    "olivais"
+  ],
+  "santa_maria_maior": [
+    "arroios",
+    "misericordia",
+    "santo_antonio",
+    "sao_vicente"
+  ],
+  "santo_antonio": [
+    "arroios",
+    "avenidas_novas",
+    "campo_de_ourique",
+    "campolide",
+    "misericordia",
+    "santa_maria_maior"
+  ],
+  "sao_domingos_de_benfica": [
+    "alvalade",
+    "avenidas_novas",
+    "benfica",
+    "campolide",
+    "carnide",
+    "lumiar"
+  ],
+  "sao_vicente": [
+    "arroios",
+    "penha_de_franca",
+    "santa_maria_maior"
+  ]
+}

@@ -7,3 +7,7 @@
 /docs/Manifest*.toml
 /agent_resources/
 /.migration-backups/
+/assets/raw/
+
+# Manifests are machine-specific; every environment resolves its own
+Manifest.toml
