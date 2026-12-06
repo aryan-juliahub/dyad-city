@@ -1,0 +1,25 @@
+id,name,zone,area_km2,population,jobs,z_m,P_peak_Wp,E_annual_MWh,Q_daily_m3,reservoir,kg_per_capita_day
+ajuda,"Ajuda","Ocidental",2.878,14306,6400.0,109.3,460554.0,76371,4020,res_monsanto,1.427659709679275
+alcantara,"Alcântara","Ocidental",4.429,13850,16800.0,78.3,468488.0,75927,3892,res_campo_de_ourique,1.427659709679275
+alvalade,"Alvalade","Avenidas Novas/Centro",5.334,33309,33000.0,87.4,1.036739e6,175426,9360,res_telheiras,1.427659709679275
+areeiro,"Areeiro","Avenidas Novas/Centro",1.718,21160,19300.0,77.9,663662.0,110650,5946,res_telheiras,1.427659709679275
+arroios,"Arroios","Avenidas Novas/Centro",2.13,33302,34000.0,68.3,1.055554e6,174281,9358,res_campo_de_ourique,1.427659709679275
+avenidas_novas,"Avenidas Novas","Avenidas Novas/Centro",2.994,23261,69500.0,86.4,732534.0,122438,6536,res_campo_de_ourique,1.427659709679275
+beato,"Beato","Oriental",1.702,12183,6800.0,35.3,401160.0,64977,3423,res_amoreiras,1.427659709679275
+belem,"Belém","Ocidental",5.72,16546,20300.0,46.3,502327.0,88446,4649,res_amoreiras,1.427659709679275
+benfica,"Benfica","Norte",8.026,35362,17000.0,126.7,1.157704e6,190178,9937,res_monsanto,1.427659709679275
+campo_de_ourique,"Campo de Ourique","Centro Histórico",1.652,22140,13600.0,77.7,728041.0,117165,6221,res_campo_de_ourique,1.427659709679275
+campolide,"Campolide","Avenidas Novas/Centro",2.771,14787,20900.0,79.3,465890.0,78370,4155,res_campo_de_ourique,1.427659709679275
+carnide,"Carnide","Norte",3.637,18028,14800.0,100.0,521634.0,93667,5066,res_monsanto,1.427659709679275
+estrela,"Estrela","Centro Histórico",2.83,20267,24900.0,44.1,626873.0,106312,5695,res_amoreiras,1.427659709679275
+lumiar,"Lumiar","Norte",6.581,46334,25900.0,98.9,1.372536e6,240457,13020,res_monsanto,1.427659709679275
+marvila,"Marvila","Oriental",6.271,35479,13300.0,54.0,991806.0,182269,9970,res_amoreiras,1.427659709679275
+misericordia,"Misericórdia","Centro Histórico",1.115,9658,24000.0,40.8,341484.0,52399,2714,res_amoreiras,1.427659709679275
+olivais,"Olivais","Oriental",8.09,32179,22000.0,82.8,981907.0,170394,9042,res_telheiras,1.427659709679275
+parque_das_nacoes,"Parque das Nações","Oriental",4.895,22382,40200.0,11.7,633473.0,115898,6289,res_barbadinhos,1.427659709679275
+penha_de_franca,"Penha de França","Centro Histórico",2.204,28475,9900.0,61.4,929884.0,150453,8001,res_campo_de_ourique,1.427659709679275
+santa_clara,"Santa Clara","Norte",3.355,23645,5400.0,113.6,646882.0,120355,6644,res_monsanto,1.427659709679275
+santa_maria_maior,"Santa Maria Maior","Centro Histórico",1.494,10051,40500.0,33.4,319088.0,53139,2824,res_amoreiras,1.427659709679275
+santo_antonio,"Santo António","Avenidas Novas/Centro",1.494,11060,47600.0,64.2,362476.0,58881,3108,res_campo_de_ourique,1.427659709679275
+sao_domingos_de_benfica,"São Domingos de Benfica","Norte",4.292,34076,26400.0,88.7,1.112913e6,181056,9575,res_telheiras,1.427659709679275
+sao_vicente,"São Vicente","Centro Histórico",1.253,13956,7300.0,58.3,486390.0,75190,3922,res_amoreiras,1.427659709679275
