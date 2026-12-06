@@ -1,0 +1,137 @@
+# Contributing to DyadCity
+
+## Compile and test
+
+Run these from the repo root (`dyad-city/`). Both have been run on this
+repo and pass.
+
+```sh
+# 1. Point the compiler at Julia 1.13.2. The CLI otherwise asks juliaup for a
+#    `dyad-3.5.0` channel, which isn't installed on this machine.
+export JULIA_EXECUTABLE="$(julia +1.13.2 -e 'print(joinpath(Sys.BINDIR, "julia"))')"
+
+# 2. Compile dyad/*.dyad into generated/
+node /Users/abhimanyuaryan/Dyad/dyad-lang/apps/cli/dist/scripts/entry.js compile .
+
+# 3. Test (instantiate is a no-op once Manifest.toml exists)
+julia +1.13.2 --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+```
+
+What you should see:
+
+- **Compile:** prints nothing on success and exits with 0. On failure it
+  prints lines like
+  `Compilation error:  dyad/bad.dyad:5:9 - unknown-element: Unable to find field nope in instance of connector WaterPort`
+  and exits with 1. So check `$?`, or chain the commands with `&&`.
+- **Test:** ends with `Test Summary: | Pass Total` and `DyadCity tests passed`.
+  The first `Pkg.test()` on a fresh machine precompiles about 300 packages,
+  which takes around 4 minutes. After that a run takes about 40 s.
+- To run an analysis by hand:
+  `julia +1.13.2 --project=. -e 'using DyadCity, DyadInterface; r = SmokeWaterTransient(); m = symbolic_container(r); println(r.sol[m.tank1.level][end])'`
+
+Always recompile before testing. The tests run whatever is in `generated/`,
+so a stale `generated/` will test old models. Commit `generated/` along with
+the `.dyad` change that produced it.
+
+## Files
+
+One subsystem per file in `dyad/`:
+
+| File | Contents |
+|---|---|
+| `dyad/connectors.dyad` | Shared connectors and unit types (`WaterPort`, `MobilityPort`, `CongestionIndex`, `PeopleFlowRate`) |
+| `dyad/smoke.dyad` | Smoke tests: one tiny system per connector |
+| `dyad/power.dyad` | Power grid |
+| `dyad/water.dyad` | Water network |
+| `dyad/buildings.dyad` | Buildings (thermal) |
+| `dyad/solar.dyad` | Solar generation |
+| `dyad/mobility.dyad` | Mobility / transport |
+| `dyad/waste.dyad` | Waste |
+| `dyad/parish.dyad` | Parish-level assembly |
+| `dyad/lisbon.dyad` | City-level assembly |
+
+Every definition shares one namespace, whichever file it's in. You refer
+to your own library's definitions by bare name (`WaterPort()`, not
+`DyadCity.WaterPort()`), and two files can't define the same name.
+Prefix helper components with your subsystem's name if they might clash
+(for example `WaterPipe`, not `Pipe`).
+
+Keep files flat in `dyad/` with no subfolders. According to the docs, a
+subfolder becomes a Julia submodule, which changes how its names are
+referenced. This hasn't been tried in this repo.
+
+## Connectors
+
+| Domain | Connector | Potential | Flow (positive = into the component) |
+|---|---|---|---|
+| Water | `WaterPort` (ours) | `h::Length`, hydraulic head (m) | `q::VolumeFlowRate` (m³/s) |
+| Mobility | `MobilityPort` (ours) | `rho::CongestionIndex` (dimensionless) | `n::PeopleFlowRate` (people/s) |
+| Electrical | `Pin` (built in) | `v::Voltage` | `i::Current` |
+| Thermal | `HeatPort` (built in) | `T::Temperature` | `Q_flow::HeatFlowRate` |
+| Signals | `RealInput` / `RealOutput` (built in) | — | — |
+
+Built-in connectors need no import. Standard-library components are
+referenced by their full name, for example
+`ElectricalComponents.Analog.Basic.Ground()`,
+`ThermalComponents.Sources.FixedTemperature(T = 300.0)` or
+`BlockComponents.Sources.Constant(k = 1.0)`. The library's dependencies are
+BlockComponents 5.1, ElectricalComponents 3.0.1 and ThermalComponents 3.0.0.
+To look up a component's parameter and port names, read the Dyad source under
+`/Users/abhimanyuaryan/Dyad/LivelyBeacon/agent_resources/stdlib_reference/<Lib>/`.
+
+## Naming and style
+
+- Components, connectors and analyses use PascalCase (`SolarPanel`,
+  `WaterPort`, `SolarPanelTransient`). Parameters and variables use short
+  physics names (`A`, `h0`, `T`, `level`).
+- Every component, connector, parameter and variable gets a doc string.
+  Give the units in the doc string even when the type already carries them:
+  `"Tank cross-sectional area (m^2)"`.
+- Use a unit type when one exists (`Length`, `Area`, `Power`, `Temperature`,
+  `VolumeFlowRate`, ...). Otherwise write `Real(units = "...")` inline, or add
+  a named `type` to `connectors.dyad` if more than one subsystem will use it.
+- Each subsystem needs at least one `test component` with `tests` metadata.
+  Its `expect.final` values should come from physics you can work out by
+  hand, such as a steady state or conservation. Also add an `analysis`
+  named `<Model>Transient`.
+
+## Gotchas found while setting this up
+
+These are where the real setup differed from the cheatsheet or the template:
+
+1. **`dyad create` and `dyad compile` fail out of the box.** The CLI runs
+   `julia +dyad-<kernel>` (here `dyad-3.5.0`, taken from `[dyad] kernel` in
+   `Project.toml` and from `.vscode/settings.json`). That juliaup channel
+   isn't installed, so you get `Invalid Juliaup channel`. The fix is to
+   set `JULIA_EXECUTABLE` to the full path of a real `julia` binary, as in
+   step 1 above. It has to be a path, not `julia +1.13.2`.
+2. **The CLI is version 3.5.0, but the LivelyBeacon template says
+   `kernel = "3.6.0-rc1"`.** This library was created with the CLI, so
+   its `Project.toml` says `kernel = "3.5.0"`. Leave it that way.
+3. **`generated/` goes at the repo root, not `src/generated/`.**
+   `src/DyadCity.jl` includes `../generated/module.jl`.
+4. **There's no `Dimensionless` unit type.** The built-in types use
+   `Real(units = "1")` for dimensionless quantities, so `connectors.dyad`
+   defines `type CongestionIndex = Real(units = "1")` and
+   `type PeopleFlowRate = Real(units = "1/s")`. Units are not checked or
+   converted. Only a test will catch a units mistake.
+5. **`#` comments are meant as temporary notes.** The formatter moves them
+   onto the next declaration, and a `#` comment after the last definition
+   in a file is dropped. Use `"..."` / `"""..."""` doc strings for anything
+   that should stay.
+6. **Every flow needs an equation in your component**, for example
+   `a.q + b.q = 0` for a two-port pipe. If one is missing, the component
+   still works on its own, because an unconnected flow defaults to zero.
+   But it fails with `ExtraVariablesSystemException` once the port is
+   connected.
+7. **Test tolerance.** Values without an `atol`/`rtol` entry are checked
+   to about 1e-5 (10× the solver tolerance). Pick a `stop` time long
+   enough for the system to reach the steady state you expect, or add
+   `"atol": {"x": ...}`.
+8. **The compiler writes a `<Name>_test.jl` for every component**, even
+   ones with no `tests` metadata. Those files are empty, so only test
+   components add to the pass count.
+9. **The same name defined in two files** gives `repeated-definition: The
+   name X is associated with multiple definitions in this module`, along
+   with a JS stack trace. Ignore the stack trace and read the
+   `Compilation error:` lines.

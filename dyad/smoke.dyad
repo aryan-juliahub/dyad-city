@@ -1,0 +1,177 @@
+"Open water tank whose free-surface level sets the head at its port."
+component SmokeTank
+  port = WaterPort()
+  "Tank cross-sectional area (m^2)"
+  parameter A::Area = 1.0
+  "Initial water level (m)"
+  parameter h0::Length = 1.0
+  "Water level above the port (m)"
+  variable level::Length
+relations
+  initial level = h0
+  port.h = level
+  A * der(level) = port.q
+end
+
+"Pipe whose flow is proportional to the head difference across it."
+component SmokePipe
+  a = WaterPort()
+  b = WaterPort()
+  "Hydraulic conductance (m^2/s)"
+  parameter G::Real(units = "m2/s") = 0.5
+relations
+  a.q = G * (a.h - b.h)
+  a.q + b.q = 0
+end
+
+"Two equal tanks joined by a pipe; the levels settle at the mean."
+test component SmokeWater
+  tank1 = SmokeTank(h0 = 2.0)
+  tank2 = SmokeTank(h0 = 0.0)
+  pipe = SmokePipe()
+relations
+  connect(tank1.port, pipe.a)
+  connect(pipe.b, tank2.port)
+metadata {
+  "Dyad": {
+    "tests": {
+      "case1": {
+        "stop": 20,
+        "expect": {
+          "initial": {"tank1.level": 2.0, "tank2.level": 0.0},
+          "final": {"tank1.level": 1.0, "tank2.level": 1.0}
+        }
+      }
+    }
+  }
+}
+end
+
+analysis SmokeWaterTransient
+  extends TransientAnalysis(stop = 20)
+  model = SmokeWater()
+end
+
+"Place that holds people; its congestion is occupancy over capacity."
+component SmokeDistrict
+  port = MobilityPort()
+  "Capacity (people)"
+  parameter capacity::Real = 1000.0
+  "Initial occupancy (people)"
+  parameter N0::Real = 500.0
+  "Occupancy (people)"
+  variable N::Real
+relations
+  initial N = N0
+  port.rho = N / capacity
+  der(N) = port.n
+end
+
+"Link along which people move from the more to the less congested end."
+component SmokeLink
+  a = MobilityPort()
+  b = MobilityPort()
+  "Throughput per unit congestion difference (people/s)"
+  parameter k::PeopleFlowRate = 50.0
+relations
+  a.n = k * (a.rho - b.rho)
+  a.n + b.n = 0
+end
+
+"Two equal districts joined by a link; occupancy evens out."
+test component SmokeMobility
+  d1 = SmokeDistrict(N0 = 800.0)
+  d2 = SmokeDistrict(N0 = 200.0)
+  link = SmokeLink()
+relations
+  connect(d1.port, link.a)
+  connect(link.b, d2.port)
+metadata {
+  "Dyad": {
+    "tests": {
+      "case1": {
+        "stop": 200,
+        "expect": {
+          "initial": {"d1.N": 800.0, "d2.N": 200.0},
+          "final": {"d1.N": 500.0, "d2.N": 500.0, "d1.port.rho": 0.5}
+        }
+      }
+    }
+  }
+}
+end
+
+analysis SmokeMobilityTransient
+  extends TransientAnalysis(stop = 200)
+  model = SmokeMobility()
+end
+
+"Ohmic resistor written against the built-in Pin connector."
+component SmokeResistor
+  p = Pin()
+  n = Pin()
+  "Resistance (Ohm)"
+  parameter R::Resistance = 10.0
+  "Current from p to n (A)"
+  variable i::Current
+relations
+  p.v - n.v = R * i
+  p.i = i
+  n.i = -i
+end
+
+"A constant 12 V source across a 10 Ohm resistor: 1.2 A."
+test component SmokeElectrical
+  signal = BlockComponents.Sources.Constant(k = 12.0)
+  source = ElectricalComponents.Analog.Sources.VoltageSource()
+  resistor = SmokeResistor(R = 10.0)
+  ground = ElectricalComponents.Analog.Basic.Ground()
+relations
+  connect(signal.y, source.V)
+  connect(source.p, resistor.p)
+  connect(resistor.n, source.n, ground.g)
+metadata {
+  "Dyad": {
+    "tests": {
+      "case1": {
+        "stop": 1,
+        "expect": {"final": {"resistor.i": 1.2, "resistor.p.v": 12.0}}
+      }
+    }
+  }
+}
+end
+
+"Lumped thermal mass written against the built-in HeatPort connector."
+component SmokeThermalMass
+  port = HeatPort()
+  "Heat capacity (J/K)"
+  parameter C::HeatCapacity = 100.0
+  "Initial temperature (K)"
+  parameter T0::Temperature = 350.0
+  variable T::Temperature
+relations
+  initial T = T0
+  port.T = T
+  C * der(T) = port.Q_flow
+end
+
+"A hot mass cooling to a fixed 300 K boundary through a conductor."
+test component SmokeThermal
+  mass = SmokeThermalMass()
+  wall = ThermalComponents.Components.ThermalConductor(G = 10.0)
+  ambient = ThermalComponents.Sources.FixedTemperature(T = 300.0)
+relations
+  connect(mass.port, wall.port_a)
+  connect(wall.port_b, ambient.port)
+metadata {
+  "Dyad": {
+    "tests": {
+      "case1": {
+        "stop": 200,
+        "expect": {"initial": {"mass.T": 350.0}, "final": {"mass.T": 300.0}}
+      }
+    }
+  }
+}
+end

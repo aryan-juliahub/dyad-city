@@ -1,0 +1,31 @@
+"Dimensionless congestion (crowding) index: 0 is empty, 1 is at capacity."
+type CongestionIndex = Real(units = "1")
+
+"Rate at which people move, in people per second."
+type PeopleFlowRate = Real(units = "1/s")
+
+"""
+Water network port.
+
+Potential `h` is the hydraulic head (m); flow `q` is the volumetric flow
+(m^3/s), positive into the component.
+"""
+connector WaterPort
+  "Hydraulic head"
+  potential h::Length
+  "Volumetric flow, positive into the component"
+  flow q::VolumeFlowRate
+end
+
+"""
+Mobility network port for people moving between places.
+
+Potential `rho` is a dimensionless congestion index; flow `n` is the rate of
+people (1/s), positive into the component.
+"""
+connector MobilityPort
+  "Congestion index"
+  potential rho::CongestionIndex
+  "People flow rate, positive into the component"
+  flow n::PeopleFlowRate
+end
