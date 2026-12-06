@@ -1,0 +1,1084 @@
+{
+  "city": {
+    "households": 242143,
+    "hvac_share": 0.15,
+    "kg_per_capita_day": 1.427659709679275,
+    "population": 545796,
+    "pv_total_Wp": 1.7e7
+  },
+  "edges": [
+    [
+      "ajuda",
+      "alcantara"
+    ],
+    [
+      "ajuda",
+      "belem"
+    ],
+    [
+      "ajuda",
+      "benfica"
+    ],
+    [
+      "alcantara",
+      "belem"
+    ],
+    [
+      "alcantara",
+      "benfica"
+    ],
+    [
+      "alcantara",
+      "campo_de_ourique"
+    ],
+    [
+      "alcantara",
+      "campolide"
+    ],
+    [
+      "alcantara",
+      "estrela"
+    ],
+    [
+      "alvalade",
+      "areeiro"
+    ],
+    [
+      "alvalade",
+      "avenidas_novas"
+    ],
+    [
+      "alvalade",
+      "lumiar"
+    ],
+    [
+      "alvalade",
+      "marvila"
+    ],
+    [
+      "alvalade",
+      "olivais"
+    ],
+    [
+      "alvalade",
+      "sao_domingos_de_benfica"
+    ],
+    [
+      "areeiro",
+      "arroios"
+    ],
+    [
+      "areeiro",
+      "avenidas_novas"
+    ],
+    [
+      "areeiro",
+      "beato"
+    ],
+    [
+      "areeiro",
+      "marvila"
+    ],
+    [
+      "areeiro",
+      "penha_de_franca"
+    ],
+    [
+      "arroios",
+      "avenidas_novas"
+    ],
+    [
+      "arroios",
+      "penha_de_franca"
+    ],
+    [
+      "arroios",
+      "santa_maria_maior"
+    ],
+    [
+      "arroios",
+      "santo_antonio"
+    ],
+    [
+      "arroios",
+      "sao_vicente"
+    ],
+    [
+      "avenidas_novas",
+      "campolide"
+    ],
+    [
+      "avenidas_novas",
+      "santo_antonio"
+    ],
+    [
+      "avenidas_novas",
+      "sao_domingos_de_benfica"
+    ],
+    [
+      "beato",
+      "marvila"
+    ],
+    [
+      "beato",
+      "penha_de_franca"
+    ],
+    [
+      "belem",
+      "benfica"
+    ],
+    [
+      "benfica",
+      "campolide"
+    ],
+    [
+      "benfica",
+      "carnide"
+    ],
+    [
+      "benfica",
+      "sao_domingos_de_benfica"
+    ],
+    [
+      "campo_de_ourique",
+      "campolide"
+    ],
+    [
+      "campo_de_ourique",
+      "estrela"
+    ],
+    [
+      "campo_de_ourique",
+      "misericordia"
+    ],
+    [
+      "campo_de_ourique",
+      "santo_antonio"
+    ],
+    [
+      "campolide",
+      "santo_antonio"
+    ],
+    [
+      "campolide",
+      "sao_domingos_de_benfica"
+    ],
+    [
+      "carnide",
+      "lumiar"
+    ],
+    [
+      "carnide",
+      "sao_domingos_de_benfica"
+    ],
+    [
+      "estrela",
+      "misericordia"
+    ],
+    [
+      "lumiar",
+      "olivais"
+    ],
+    [
+      "lumiar",
+      "santa_clara"
+    ],
+    [
+      "lumiar",
+      "sao_domingos_de_benfica"
+    ],
+    [
+      "marvila",
+      "olivais"
+    ],
+    [
+      "marvila",
+      "parque_das_nacoes"
+    ],
+    [
+      "misericordia",
+      "santa_maria_maior"
+    ],
+    [
+      "misericordia",
+      "santo_antonio"
+    ],
+    [
+      "olivais",
+      "parque_das_nacoes"
+    ],
+    [
+      "olivais",
+      "santa_clara"
+    ],
+    [
+      "penha_de_franca",
+      "sao_vicente"
+    ],
+    [
+      "santa_maria_maior",
+      "santo_antonio"
+    ],
+    [
+      "santa_maria_maior",
+      "sao_vicente"
+    ]
+  ],
+  "meta": {
+    "assembled_by": "scripts/generate_lisbon.jl assemble",
+    "assumptions": {
+      "battery": "community battery 2 Wh per Wp of PV, rated at 0.5 W per Wp",
+      "f_out": "per-parish resident employed / population, scaled so sum(f_out x residents) = jobs - in-commuters",
+      "hvac_share": "0.15 of parish E_annual is space heating/cooling, modelled by BuildingStock",
+      "substations": "6 primary substations placed in plausible zones; hosts are estimates, not E-REDES data"
+    },
+    "description": "Per-parish parameters and network topology for the DyadCity Lisbon model",
+    "sources": {
+      "adjacency": "parish_adjacency.json (shared OSM boundary ways, CAOP 2022 import), 54 edges",
+      "centroids": "parish_centroids.json (area-weighted OSM polygon centroids)",
+      "commuters": "lisbon-data.json transport.car_commuter_inflow (CML c.2016-2019) and bridges",
+      "elevation": "parish_elevation.json (Copernicus GLO-90 via Open-Meteo)",
+      "jobs": "lisbon-jobs.json",
+      "metro": "lisbon-data.json transport.metro station->parish lists",
+      "parishes": "lisbon-data.json (INE Censos 2021 population/households; DGEG 2023 electricity disaggregated; ERSAR 2016 water per capita)",
+      "rooftop_pv": "17 MWp city estimate (DGEG self-consumption), split by households",
+      "waste": "CML Higiene Urbana 2021: 284,412 t / 545,796 residents"
+    }
+  },
+  "mobility": {
+    "gateways": [
+      {
+        "id": "gw_ponte_25_abril",
+        "inflow_daily": 56505.0,
+        "name": "Ponte 25 de Abril (A2)",
+        "parish": "alcantara",
+        "source": "south_bank_bridges split by bridge AADT 150,000 : 62,435; persons = INE 2021 in-commuters x corridor share of 370k vehicles/day",
+        "vehicles_per_day": 73434.0
+      },
+      {
+        "id": "gw_ponte_vasco_da_gama",
+        "inflow_daily": 23519.0,
+        "name": "Ponte Vasco da Gama",
+        "parish": "parque_das_nacoes",
+        "source": "south_bank_bridges split by bridge AADT 150,000 : 62,435; persons = INE 2021 in-commuters x corridor share of 370k vehicles/day",
+        "vehicles_per_day": 30566.0
+      },
+      {
+        "id": "gw_a1_norte",
+        "inflow_daily": 77716.0,
+        "name": "A1 Norte",
+        "parish": "olivais",
+        "source": "CML corridor count A1_north; persons = INE 2021 in-commuters x corridor share of 370k vehicles/day",
+        "vehicles_per_day": 101000
+      },
+      {
+        "id": "gw_a5_cascais",
+        "inflow_daily": 61557.0,
+        "name": "A5 Cascais (Duarte Pacheco)",
+        "parish": "campolide",
+        "source": "CML corridor count A5_Cascais; persons = INE 2021 in-commuters x corridor share of 370k vehicles/day",
+        "vehicles_per_day": 80000
+      },
+      {
+        "id": "gw_ic19_sintra",
+        "inflow_daily": 51554.0,
+        "name": "IC19 Sintra / 2a Circular",
+        "parish": "benfica",
+        "source": "CML corridor count IC19_Sintra; persons = INE 2021 in-commuters x corridor share of 370k vehicles/day",
+        "vehicles_per_day": 67000
+      },
+      {
+        "id": "gw_a8_oeste",
+        "inflow_daily": 51554.0,
+        "name": "A8 / IC17 north (Calcada de Carriche)",
+        "parish": "lumiar",
+        "source": "CML corridor count A8_west; persons = INE 2021 in-commuters x corridor share of 370k vehicles/day",
+        "vehicles_per_day": 67000
+      }
+    ],
+    "in_commuters": 322407.0,
+    "metro_k": 300.0,
+    "metro_lines": [
+      {
+        "daily_ridership_est": 155571,
+        "name": "Azul",
+        "parish_sequence": [
+          "carnide",
+          "benfica",
+          "sao_domingos_de_benfica",
+          "campolide",
+          "avenidas_novas",
+          "santo_antonio",
+          "santa_maria_maior",
+          "sao_vicente"
+        ]
+      },
+      {
+        "daily_ridership_est": 112357,
+        "name": "Amarela",
+        "parish_sequence": [
+          "santa_clara",
+          "lumiar",
+          "alvalade",
+          "avenidas_novas",
+          "santo_antonio"
+        ]
+      },
+      {
+        "daily_ridership_est": 112357,
+        "name": "Verde",
+        "parish_sequence": [
+          "lumiar",
+          "alvalade",
+          "areeiro",
+          "arroios",
+          "santa_maria_maior",
+          "misericordia"
+        ]
+      },
+      {
+        "daily_ridership_est": 103714,
+        "name": "Vermelha",
+        "parish_sequence": [
+          "olivais",
+          "parque_das_nacoes",
+          "olivais",
+          "marvila",
+          "areeiro",
+          "avenidas_novas"
+        ]
+      }
+    ],
+    "out_commuting_total": 237393.0,
+    "road_k": 150.0
+  },
+  "parishes": [
+    {
+      "E_annual_MWh": 76371,
+      "E_batt_Wh": 921109.0,
+      "P_batt_W": 230277.0,
+      "P_peak_Wp": 460554.0,
+      "Q_daily_m3": 4020,
+      "area_km2": 2.878,
+      "f_out": 0.3927,
+      "households": 6560,
+      "id": "ajuda",
+      "jobs": 6400.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.712177,
+      "lon": -9.198651,
+      "name": "Ajuda",
+      "population": 14306,
+      "pressure_zone": "superior",
+      "reservoir": "res_monsanto",
+      "resident_employed": 5682.0,
+      "z": 109.3,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 73 points",
+      "zone": "Ocidental"
+    },
+    {
+      "E_annual_MWh": 75927,
+      "E_batt_Wh": 936975.0,
+      "P_batt_W": 234244.0,
+      "P_peak_Wp": 468488.0,
+      "Q_daily_m3": 3892,
+      "area_km2": 4.429,
+      "f_out": 0.4381,
+      "households": 6673,
+      "id": "alcantara",
+      "jobs": 16800.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.711721,
+      "lon": -9.183771,
+      "name": "Alcântara",
+      "population": 13850,
+      "pressure_zone": "alta",
+      "reservoir": "res_campo_de_ourique",
+      "resident_employed": 6137.0,
+      "z": 78.3,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 109 points",
+      "zone": "Ocidental"
+    },
+    {
+      "E_annual_MWh": 175426,
+      "E_batt_Wh": 2.073477e6,
+      "P_batt_W": 518369.0,
+      "P_peak_Wp": 1.036739e6,
+      "Q_daily_m3": 9360,
+      "area_km2": 5.334,
+      "f_out": 0.444,
+      "households": 14767,
+      "id": "alvalade",
+      "jobs": 33000.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.753876,
+      "lon": -9.146498,
+      "name": "Alvalade",
+      "population": 33309,
+      "pressure_zone": "alta",
+      "reservoir": "res_telheiras",
+      "resident_employed": 14959.0,
+      "z": 87.4,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 133 points",
+      "zone": "Avenidas Novas/Centro"
+    },
+    {
+      "E_annual_MWh": 110650,
+      "E_batt_Wh": 1.327323e6,
+      "P_batt_W": 331831.0,
+      "P_peak_Wp": 663662.0,
+      "Q_daily_m3": 5946,
+      "area_km2": 1.718,
+      "f_out": 0.4505,
+      "households": 9453,
+      "id": "areeiro",
+      "jobs": 19300.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.741378,
+      "lon": -9.133518,
+      "name": "Areeiro",
+      "population": 21160,
+      "pressure_zone": "alta",
+      "reservoir": "res_telheiras",
+      "resident_employed": 9641.0,
+      "z": 77.9,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 44 points",
+      "zone": "Avenidas Novas/Centro"
+    },
+    {
+      "E_annual_MWh": 174281,
+      "E_batt_Wh": 2.111108e6,
+      "P_batt_W": 527777.0,
+      "P_peak_Wp": 1.055554e6,
+      "Q_daily_m3": 9358,
+      "area_km2": 2.13,
+      "f_out": 0.4898,
+      "households": 15035,
+      "id": "arroios",
+      "jobs": 34000.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.72766,
+      "lon": -9.137943,
+      "name": "Arroios",
+      "population": 33302,
+      "pressure_zone": "alta",
+      "reservoir": "res_campo_de_ourique",
+      "resident_employed": 16499.0,
+      "z": 68.3,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 51 points",
+      "zone": "Avenidas Novas/Centro"
+    },
+    {
+      "E_annual_MWh": 122438,
+      "E_batt_Wh": 1.465068e6,
+      "P_batt_W": 366267.0,
+      "P_peak_Wp": 732534.0,
+      "Q_daily_m3": 6536,
+      "area_km2": 2.994,
+      "f_out": 0.4574,
+      "households": 10434,
+      "id": "avenidas_novas",
+      "jobs": 69500.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.737461,
+      "lon": -9.152326,
+      "name": "Avenidas Novas",
+      "population": 23261,
+      "pressure_zone": "alta",
+      "reservoir": "res_campo_de_ourique",
+      "resident_employed": 10761.0,
+      "z": 86.4,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 74 points",
+      "zone": "Avenidas Novas/Centro"
+    },
+    {
+      "E_annual_MWh": 64977,
+      "E_batt_Wh": 802319.0,
+      "P_batt_W": 200580.0,
+      "P_peak_Wp": 401160.0,
+      "Q_daily_m3": 3423,
+      "area_km2": 1.702,
+      "f_out": 0.403,
+      "households": 5714,
+      "id": "beato",
+      "jobs": 6800.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.732791,
+      "lon": -9.113531,
+      "name": "Beato",
+      "population": 12183,
+      "pressure_zone": "media",
+      "reservoir": "res_amoreiras",
+      "resident_employed": 4966.0,
+      "z": 35.3,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 43 points",
+      "zone": "Oriental"
+    },
+    {
+      "E_annual_MWh": 88446,
+      "E_batt_Wh": 1.004654e6,
+      "P_batt_W": 251164.0,
+      "P_peak_Wp": 502327.0,
+      "Q_daily_m3": 4649,
+      "area_km2": 5.72,
+      "f_out": 0.4206,
+      "households": 7155,
+      "id": "belem",
+      "jobs": 20300.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.703036,
+      "lon": -9.212393,
+      "name": "Belém",
+      "population": 16546,
+      "pressure_zone": "media",
+      "reservoir": "res_amoreiras",
+      "resident_employed": 7039.0,
+      "z": 46.3,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 143 points",
+      "zone": "Ocidental"
+    },
+    {
+      "E_annual_MWh": 190178,
+      "E_batt_Wh": 2.315409e6,
+      "P_batt_W": 578852.0,
+      "P_peak_Wp": 1.157704e6,
+      "Q_daily_m3": 9937,
+      "area_km2": 8.026,
+      "f_out": 0.4079,
+      "households": 16490,
+      "id": "benfica",
+      "jobs": 17000.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.737747,
+      "lon": -9.196364,
+      "name": "Benfica",
+      "population": 35362,
+      "pressure_zone": "superior",
+      "reservoir": "res_monsanto",
+      "resident_employed": 14590.0,
+      "z": 126.7,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 201 points",
+      "zone": "Norte"
+    },
+    {
+      "E_annual_MWh": 117165,
+      "E_batt_Wh": 1.456082e6,
+      "P_batt_W": 364020.0,
+      "P_peak_Wp": 728041.0,
+      "Q_daily_m3": 6221,
+      "area_km2": 1.652,
+      "f_out": 0.4304,
+      "households": 10370,
+      "id": "campo_de_ourique",
+      "jobs": 13600.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.718545,
+      "lon": -9.165756,
+      "name": "Campo de Ourique",
+      "population": 22140,
+      "pressure_zone": "alta",
+      "reservoir": "res_campo_de_ourique",
+      "resident_employed": 9638.0,
+      "z": 77.7,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 43 points",
+      "zone": "Centro Histórico"
+    },
+    {
+      "E_annual_MWh": 78370,
+      "E_batt_Wh": 931780.0,
+      "P_batt_W": 232945.0,
+      "P_peak_Wp": 465890.0,
+      "Q_daily_m3": 4155,
+      "area_km2": 2.771,
+      "f_out": 0.4348,
+      "households": 6636,
+      "id": "campolide",
+      "jobs": 20900.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.731158,
+      "lon": -9.167273,
+      "name": "Campolide",
+      "population": 14787,
+      "pressure_zone": "alta",
+      "reservoir": "res_campo_de_ourique",
+      "resident_employed": 6503.0,
+      "z": 79.3,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 66 points",
+      "zone": "Avenidas Novas/Centro"
+    },
+    {
+      "E_annual_MWh": 93667,
+      "E_batt_Wh": 1.043268e6,
+      "P_batt_W": 260817.0,
+      "P_peak_Wp": 521634.0,
+      "Q_daily_m3": 5066,
+      "area_km2": 3.637,
+      "f_out": 0.417,
+      "households": 7430,
+      "id": "carnide",
+      "jobs": 14800.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.765088,
+      "lon": -9.186658,
+      "name": "Carnide",
+      "population": 18028,
+      "pressure_zone": "superior",
+      "reservoir": "res_monsanto",
+      "resident_employed": 7604.0,
+      "z": 100.0,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 89 points",
+      "zone": "Norte"
+    },
+    {
+      "E_annual_MWh": 106312,
+      "E_batt_Wh": 1.253747e6,
+      "P_batt_W": 313437.0,
+      "P_peak_Wp": 626873.0,
+      "Q_daily_m3": 5695,
+      "area_km2": 2.83,
+      "f_out": 0.4515,
+      "households": 8929,
+      "id": "estrela",
+      "jobs": 24900.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.707528,
+      "lon": -9.164575,
+      "name": "Estrela",
+      "population": 20267,
+      "pressure_zone": "media",
+      "reservoir": "res_amoreiras",
+      "resident_employed": 9254.0,
+      "z": 44.1,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 69 points",
+      "zone": "Centro Histórico"
+    },
+    {
+      "E_annual_MWh": 240457,
+      "E_batt_Wh": 2.745072e6,
+      "P_batt_W": 686268.0,
+      "P_peak_Wp": 1.372536e6,
+      "Q_daily_m3": 13020,
+      "area_km2": 6.581,
+      "f_out": 0.462,
+      "households": 19550,
+      "id": "lumiar",
+      "jobs": 25900.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.769782,
+      "lon": -9.163483,
+      "name": "Lumiar",
+      "population": 46334,
+      "pressure_zone": "superior",
+      "reservoir": "res_monsanto",
+      "resident_employed": 21651.0,
+      "z": 98.9,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 163 points",
+      "zone": "Norte"
+    },
+    {
+      "E_annual_MWh": 182269,
+      "E_batt_Wh": 1.983613e6,
+      "P_batt_W": 495903.0,
+      "P_peak_Wp": 991806.0,
+      "Q_daily_m3": 9970,
+      "area_km2": 6.271,
+      "f_out": 0.3713,
+      "households": 14127,
+      "id": "marvila",
+      "jobs": 13300.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.748731,
+      "lon": -9.112959,
+      "name": "Marvila",
+      "population": 35479,
+      "pressure_zone": "media",
+      "reservoir": "res_amoreiras",
+      "resident_employed": 13323.0,
+      "z": 54.0,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 156 points",
+      "zone": "Oriental"
+    },
+    {
+      "E_annual_MWh": 52399,
+      "E_batt_Wh": 682968.0,
+      "P_batt_W": 170742.0,
+      "P_peak_Wp": 341484.0,
+      "Q_daily_m3": 2714,
+      "area_km2": 1.115,
+      "f_out": 0.4524,
+      "households": 4864,
+      "id": "misericordia",
+      "jobs": 24000.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.710618,
+      "lon": -9.147793,
+      "name": "Misericórdia",
+      "population": 9658,
+      "pressure_zone": "media",
+      "reservoir": "res_amoreiras",
+      "resident_employed": 4419.0,
+      "z": 40.8,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 26 points",
+      "zone": "Centro Histórico"
+    },
+    {
+      "E_annual_MWh": 170394,
+      "E_batt_Wh": 1.963815e6,
+      "P_batt_W": 490954.0,
+      "P_peak_Wp": 981907.0,
+      "Q_daily_m3": 9042,
+      "area_km2": 8.09,
+      "f_out": 0.4024,
+      "households": 13986,
+      "id": "olivais",
+      "jobs": 22000.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.771032,
+      "lon": -9.124656,
+      "name": "Olivais",
+      "population": 32179,
+      "pressure_zone": "alta",
+      "reservoir": "res_telheiras",
+      "resident_employed": 13097.0,
+      "z": 82.8,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 205 points",
+      "zone": "Oriental"
+    },
+    {
+      "E_annual_MWh": 115898,
+      "E_batt_Wh": 1.266946e6,
+      "P_batt_W": 316736.0,
+      "P_peak_Wp": 633473.0,
+      "Q_daily_m3": 6289,
+      "area_km2": 4.895,
+      "f_out": 0.4506,
+      "households": 9023,
+      "id": "parque_das_nacoes",
+      "jobs": 40200.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.775449,
+      "lon": -9.096033,
+      "name": "Parque das Nações",
+      "population": 22382,
+      "pressure_zone": "baixa",
+      "reservoir": "res_barbadinhos",
+      "resident_employed": 10201.0,
+      "z": 11.7,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 124 points",
+      "zone": "Oriental"
+    },
+    {
+      "E_annual_MWh": 150453,
+      "E_batt_Wh": 1.859769e6,
+      "P_batt_W": 464942.0,
+      "P_peak_Wp": 929884.0,
+      "Q_daily_m3": 8001,
+      "area_km2": 2.204,
+      "f_out": 0.4488,
+      "households": 13245,
+      "id": "penha_de_franca",
+      "jobs": 9900.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.728039,
+      "lon": -9.12297,
+      "name": "Penha de França",
+      "population": 28475,
+      "pressure_zone": "alta",
+      "reservoir": "res_campo_de_ourique",
+      "resident_employed": 12926.0,
+      "z": 61.4,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 55 points",
+      "zone": "Centro Histórico"
+    },
+    {
+      "E_annual_MWh": 120355,
+      "E_batt_Wh": 1.293764e6,
+      "P_batt_W": 323441.0,
+      "P_peak_Wp": 646882.0,
+      "Q_daily_m3": 6644,
+      "area_km2": 3.355,
+      "f_out": 0.3839,
+      "households": 9214,
+      "id": "santa_clara",
+      "jobs": 5400.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.785159,
+      "lon": -9.152173,
+      "name": "Santa Clara",
+      "population": 23645,
+      "pressure_zone": "superior",
+      "reservoir": "res_monsanto",
+      "resident_employed": 9182.0,
+      "z": 113.6,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 82 points",
+      "zone": "Norte"
+    },
+    {
+      "E_annual_MWh": 53139,
+      "E_batt_Wh": 638177.0,
+      "P_batt_W": 159544.0,
+      "P_peak_Wp": 319088.0,
+      "Q_daily_m3": 2824,
+      "area_km2": 1.494,
+      "f_out": 0.4492,
+      "households": 4545,
+      "id": "santa_maria_maior",
+      "jobs": 40500.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.711772,
+      "lon": -9.134837,
+      "name": "Santa Maria Maior",
+      "population": 10051,
+      "pressure_zone": "media",
+      "reservoir": "res_amoreiras",
+      "resident_employed": 4566.0,
+      "z": 33.4,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 37 points",
+      "zone": "Centro Histórico"
+    },
+    {
+      "E_annual_MWh": 58881,
+      "E_batt_Wh": 724952.0,
+      "P_batt_W": 181238.0,
+      "P_peak_Wp": 362476.0,
+      "Q_daily_m3": 3108,
+      "area_km2": 1.494,
+      "f_out": 0.4759,
+      "households": 5163,
+      "id": "santo_antonio",
+      "jobs": 47600.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.721347,
+      "lon": -9.148816,
+      "name": "Santo António",
+      "population": 11060,
+      "pressure_zone": "alta",
+      "reservoir": "res_campo_de_ourique",
+      "resident_employed": 5323.0,
+      "z": 64.2,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 37 points",
+      "zone": "Avenidas Novas/Centro"
+    },
+    {
+      "E_annual_MWh": 181056,
+      "E_batt_Wh": 2.225825e6,
+      "P_batt_W": 556456.0,
+      "P_peak_Wp": 1.112913e6,
+      "Q_daily_m3": 9575,
+      "area_km2": 4.292,
+      "f_out": 0.454,
+      "households": 15852,
+      "id": "sao_domingos_de_benfica",
+      "jobs": 26400.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.746442,
+      "lon": -9.176368,
+      "name": "São Domingos de Benfica",
+      "population": 34076,
+      "pressure_zone": "alta",
+      "reservoir": "res_telheiras",
+      "resident_employed": 15646.0,
+      "z": 88.7,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 107 points",
+      "zone": "Norte"
+    },
+    {
+      "E_annual_MWh": 75190,
+      "E_batt_Wh": 972781.0,
+      "P_batt_W": 243195.0,
+      "P_peak_Wp": 486390.0,
+      "Q_daily_m3": 3922,
+      "area_km2": 1.253,
+      "f_out": 0.4602,
+      "households": 6928,
+      "id": "sao_vicente",
+      "jobs": 7300.0,
+      "jobs_source": "lisbon-jobs.json (estimated, +-25%): 0.6 x expert prior + 0.4 x OSM workplace index, city total 560,000",
+      "lat": 38.718184,
+      "lon": -9.12533,
+      "name": "São Vicente",
+      "population": 13956,
+      "pressure_zone": "media",
+      "reservoir": "res_amoreiras",
+      "resident_employed": 6496.0,
+      "z": 58.3,
+      "z_source": "parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 32 points",
+      "zone": "Centro Histórico"
+    }
+  ],
+  "power": {
+    "V_nom": 10000.0,
+    "edge_feeder": {
+      "detour": 1.3,
+      "n_parallel": 6.0
+    },
+    "substation_feeder": {
+      "length": 500.0,
+      "n_parallel": 40.0
+    },
+    "substations": [
+      {
+        "host": "penha_de_franca",
+        "id": "se_alto_sao_joao",
+        "name": "Alto de Sao Joao (Oriental)"
+      },
+      {
+        "host": "sao_domingos_de_benfica",
+        "id": "se_sete_rios",
+        "name": "Sete Rios (Benfica)"
+      },
+      {
+        "host": "alcantara",
+        "id": "se_alcantara",
+        "name": "Alcantara (Zona Ocidental)"
+      },
+      {
+        "host": "lumiar",
+        "id": "se_lumiar",
+        "name": "Lumiar (Norte)"
+      },
+      {
+        "host": "santo_antonio",
+        "id": "se_avenida",
+        "name": "Avenida (Centro)"
+      },
+      {
+        "host": "olivais",
+        "id": "se_cabo_ruivo",
+        "name": "Cabo Ruivo (Olivais / Parque das Nacoes)"
+      }
+    ]
+  },
+  "waste": {
+    "plant": {
+      "capacity_kg_s": 23.0,
+      "id": "valorsul",
+      "name": "Valorsul, Sao Joao da Talha (Loures)"
+    },
+    "route_k_per_resident": 0.00044
+  },
+  "water": {
+    "detour": 1.3,
+    "edge_R_per_km": 1000.0,
+    "reservoirs": [
+      {
+        "area": 18241.0,
+        "capacity_m3": 109445.0,
+        "h0": 4.0,
+        "id": "res_monsanto",
+        "lat": 38.729,
+        "lon": -9.189,
+        "name": "Monsanto (Zona Superior)",
+        "pressure_zone": "superior",
+        "provenance": "ESTIMATED: zone floor level from EPAL pressure bands and parish z_mean; capacity = 433,875 m^3 (EPAL 1998 total) x zone demand share, 6 m deep",
+        "serves": [
+          "ajuda",
+          "benfica",
+          "carnide",
+          "lumiar",
+          "santa_clara"
+        ],
+        "source": "src_castelo_do_bode",
+        "z_base": 156.0
+      },
+      {
+        "area": 19459.0,
+        "capacity_m3": 116756.0,
+        "h0": 4.0,
+        "id": "res_campo_de_ourique",
+        "lat": 38.7175,
+        "lon": -9.1655,
+        "name": "Campo de Ourique (Zona Alta, west)",
+        "pressure_zone": "alta",
+        "provenance": "ESTIMATED: zone floor level from EPAL pressure bands and parish z_mean; capacity = 433,875 m^3 (EPAL 1998 total) x zone demand share, 6 m deep",
+        "serves": [
+          "alcantara",
+          "arroios",
+          "avenidas_novas",
+          "campo_de_ourique",
+          "campolide",
+          "penha_de_franca",
+          "santo_antonio"
+        ],
+        "source": "src_castelo_do_bode",
+        "z_base": 118.0
+      },
+      {
+        "area": 15995.0,
+        "capacity_m3": 95968.0,
+        "h0": 4.0,
+        "id": "res_telheiras",
+        "lat": 38.76,
+        "lon": -9.167,
+        "name": "Telheiras (Zona Alta, north; VFX-Telheiras main)",
+        "pressure_zone": "alta",
+        "provenance": "ESTIMATED: zone floor level from EPAL pressure bands and parish z_mean; capacity = 433,875 m^3 (EPAL 1998 total) x zone demand share, 6 m deep",
+        "serves": [
+          "alvalade",
+          "areeiro",
+          "olivais",
+          "sao_domingos_de_benfica"
+        ],
+        "source": "src_castelo_do_bode",
+        "z_base": 126.0
+      },
+      {
+        "area": 15652.0,
+        "capacity_m3": 93914.0,
+        "h0": 4.0,
+        "id": "res_amoreiras",
+        "lat": 38.7224,
+        "lon": -9.1551,
+        "name": "Mae d'Agua das Amoreiras (Zona Media)",
+        "pressure_zone": "media",
+        "provenance": "ESTIMATED: zone floor level from EPAL pressure bands and parish z_mean; capacity = 433,875 m^3 (EPAL 1998 total) x zone demand share, 6 m deep",
+        "serves": [
+          "beato",
+          "belem",
+          "estrela",
+          "marvila",
+          "misericordia",
+          "santa_maria_maior",
+          "sao_vicente"
+        ],
+        "source": "src_castelo_do_bode",
+        "z_base": 90.0
+      },
+      {
+        "area": 2965.0,
+        "capacity_m3": 17792.0,
+        "h0": 4.0,
+        "id": "res_barbadinhos",
+        "lat": 38.7228,
+        "lon": -9.1186,
+        "name": "Barbadinhos (Zona Baixa, Alviela aqueduct end)",
+        "pressure_zone": "baixa",
+        "provenance": "ESTIMATED: zone floor level from EPAL pressure bands and parish z_mean; capacity = 433,875 m^3 (EPAL 1998 total) x zone demand share, 6 m deep",
+        "serves": [
+          "parque_das_nacoes"
+        ],
+        "source": "src_alviela",
+        "z_base": 55.0
+      }
+    ],
+    "sources": [
+      {
+        "h_source": 200.0,
+        "id": "src_castelo_do_bode",
+        "lat": 38.795,
+        "lon": -9.16,
+        "name": "Castelo do Bode via Asseiceira WTP (VFX-Telheiras main)",
+        "provenance": "ESTIMATED head: pumped to fill the Zona Superior; entry at the north boundary"
+      },
+      {
+        "h_source": 90.0,
+        "id": "src_alviela",
+        "lat": 38.775,
+        "lon": -9.105,
+        "name": "Alviela aqueduct (Olhos de Agua)",
+        "provenance": "ESTIMATED head: gravity aqueduct ending at Barbadinhos; entry in the north-east"
+      }
+    ],
+    "trunk_R_per_km": 10.0
+  }
+}
