@@ -32,7 +32,7 @@ What you should see:
   `Compilation error:  dyad/bad.dyad:5:9 - unknown-element: Unable to find field nope in instance of connector WaterPort`
   and exits with 1. So check `$?`, or chain the commands with `&&`.
 - **Test:** ends with `Test Summary: | Pass Total` and `DyadCity tests passed`
-  (145 tests). The first `Pkg.test()` on a fresh machine precompiles about
+  (148 tests). The first `Pkg.test()` on a fresh machine precompiles about
   300 packages, which takes around 4 minutes. After that a run takes about
   2 min, most of it the three city analyses.
 - To run an analysis by hand:

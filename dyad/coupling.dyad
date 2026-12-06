@@ -275,3 +275,55 @@ analysis CoupledWasteTransient
   extends TransientAnalysis(stop = 172800)
   model = CoupledWasteTest()
 end
+
+"""
+Two identical `CoupledParish`es over a mid-January Tuesday, each on its
+own substation, one with 50 MW of agent vehicle charging.
+
+Everything else in the two parishes is the same, so the energy drawn at
+the second bus exceeds the first by exactly the charging energy:
+`b.load.E - a.load.E` = 50e6 W x 86,400 s = 4.32e12 J. The loads stay
+far above `V_min`, so they draw their requested power. If `ev.P_ext`
+does not reach the net load, the difference is 0.
+"""
+test component CoupledParishEVTest
+  climate = LisbonClimate(day_of_year = 15.0)
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  sub_a = PowerSubstation()
+  sub_b = PowerSubstation()
+  source = WaterSource(h_source = 120.0)
+  main_a = WaterMain(R = 20.0)
+  main_b = WaterMain(R = 20.0)
+  a = CoupledParish(t_week = 86400.0, ev(P_ext = 0.0))
+  b = CoupledParish(t_week = 86400.0, ev(P_ext = 50e6))
+  "Energy drawn at bus b minus bus a (J)"
+  variable E_diff::Energy
+relations
+  connect(climate.T_amb, a.T_amb, b.T_amb)
+  connect(climate.G, a.G, b.G)
+  connect(sub_a.p, a.p)
+  connect(sub_b.p, b.p)
+  connect(sub_a.n, sub_b.n, a.n, b.n, ground.g)
+  connect(source.port, main_a.a, main_b.a)
+  connect(main_a.b, a.water)
+  connect(main_b.b, b.water)
+  E_diff = b.load.E - a.load.E
+metadata {
+  "Dyad": {
+    "tests": {
+      "tuesday": {
+        "stop": 86400,
+        "rtol": {"E_diff": 1e-4, "b.ev.E": 1e-6},
+        "expect": {
+          "final": {"E_diff": 4.32e12, "b.ev.E": 4.32e12}
+        }
+      }
+    }
+  }
+}
+end
+
+analysis CoupledParishEVTransient
+  extends TransientAnalysis(stop = 86400)
+  model = CoupledParishEVTest()
+end

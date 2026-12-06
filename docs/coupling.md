@@ -150,6 +150,7 @@ take different steps. Timings:
 | Test component | What it checks |
 |---|---|
 | `CoupledDistrictRoadTest` | People are conserved exactly, with the hand-over counted, when a road joins a `CoupledDistrict` to a `MobilityDistrict`; the `MobilityDistrict` reaches its 13:00 target |
+| `CoupledParishEVTest` | Two identical parishes, one with 50 MW of `P_ext`: the energy drawn at its bus is higher by exactly 50 MW x 1 day. Fails if `P_ext` does not reach `P_net` |
 | `CoupledWasteTest` | Mass delivered = 9 kg/s x 2 days; the bunker settles at `m_ext S_half / (capacity - m_ext)`; mass balance |
 | `LisbonCoupledDayTest` | A Tuesday with every input at its default: base, charging and net energy, water served, people, waste delivered, the bunker level, the water, waste and energy balances, and the voltage and pressure bands |
 
