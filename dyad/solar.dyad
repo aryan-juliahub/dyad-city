@@ -1,0 +1,207 @@
+"""
+Rooftop photovoltaic generation for one parish, lumped into a single array.
+
+Output power follows irradiance with a linear cell-temperature derating:
+P = eta_inv * P_peak * (G / G_stc) * (1 + gamma * (T_cell - T_stc)), with the
+cell temperature from the NOCT model T_cell = T_amb + (NOCT - 20 K) / 800 * G.
+"""
+component RooftopPV
+  "Global irradiance on the array (W/m^2)"
+  G = RealInput()
+  "Ambient air temperature (K)"
+  T_amb = RealInput()
+  "AC power delivered by the inverters (W)"
+  P = RealOutput()
+  "Installed peak power at STC (Wp); default is 17 MWp city-wide / 24 parishes"
+  parameter P_peak::Power = 708e3
+  "Inverter and balance-of-system efficiency (1)"
+  parameter eta_inv::Real(units = "1") = 0.96
+  "Power temperature coefficient (1/K)"
+  parameter gamma::Real(units = "1/K") = -0.004
+  "Nominal operating cell temperature (K)"
+  parameter NOCT::Temperature = 318.15
+  "Irradiance at standard test conditions (W/m^2)"
+  parameter G_stc::Real(units = "W/m2") = 1000.0
+  "Cell temperature at standard test conditions (K)"
+  parameter T_stc::Temperature = 298.15
+  "Cell temperature (K)"
+  variable T_cell::Temperature
+  "Energy delivered since the start of the run (Wh)"
+  variable E::Real(units = "W*h")
+relations
+  initial E = 0
+  T_cell = T_amb + (NOCT - 293.15) / 800 * G
+  P = eta_inv * P_peak * (G / G_stc) * (1 + gamma * (T_cell - T_stc))
+  der(E) = P / 3600
+end
+
+"""
+Community battery that absorbs a parish's PV surplus and covers its deficit.
+
+`P_surplus` is the power available to the battery (W, positive = surplus to
+charge, negative = deficit to cover). `P_grid` is what is left for the grid
+(W, positive = export, negative = import). Power is soft-limited to the
+charge/discharge ratings, and tapered smoothly to zero as the state of charge
+approaches `SoC_max` or `SoC_min`, so SoC stays inside [0, 1] without events.
+"""
+component SolarBattery
+  "Power offered to the battery: + surplus, - deficit (W)"
+  P_surplus = RealInput()
+  "Net power to the grid: + export, - import (W)"
+  P_grid = RealOutput()
+  "Usable energy capacity (Wh)"
+  parameter E_max::Real(units = "W*h") = 2e6
+  "Maximum charging power at the terminals (W)"
+  parameter P_charge_max::Power = 500e3
+  "Maximum discharging power at the terminals (W)"
+  parameter P_discharge_max::Power = 500e3
+  "Round-trip efficiency, split equally between charge and discharge (1)"
+  parameter eta_rt::Real(units = "1") = 0.9
+  "Initial state of charge (1)"
+  parameter SoC0::Real(units = "1") = 0.5
+  "Upper state of charge where charging tapers off (1)"
+  parameter SoC_max::Real(units = "1") = 0.95
+  "Lower state of charge where discharging tapers off (1)"
+  parameter SoC_min::Real(units = "1") = 0.05
+  "Width of the state-of-charge taper (1)"
+  parameter SoC_width::Real(units = "1") = 0.01
+  "Power scale of the smooth charge/discharge switch (W)"
+  parameter P_eps::Power = 1e3
+  "Stored energy (Wh)"
+  variable E::Real(units = "W*h")
+  "State of charge (1)"
+  variable SoC::Real(units = "1")
+  "Terminal power into the battery, + charging (W)"
+  variable P_batt::Power
+  "Charging part of the terminal power (W)"
+  variable P_ch::Power
+  "Discharging part of the terminal power, <= 0 (W)"
+  variable P_dis::Power
+  "Smooth charge-mode weight, 1 on surplus and 0 on deficit (1)"
+  variable w::Real(units = "1")
+relations
+  initial E = SoC0 * E_max
+  SoC = E / E_max
+  w = 0.5 * (1 + tanh(P_surplus / P_eps))
+  "Soft limit x / (1 + (x/L)^4)^(1/4) caps power at the rating; tanh tapers it near the SoC bounds"
+  P_ch = w * P_surplus / (1 + (P_surplus / P_charge_max) ^ 4) ^ 0.25 * 0.5 * (1 + tanh((SoC_max - SoC) / SoC_width))
+  P_dis = (1 - w) * P_surplus / (1 + (P_surplus / P_discharge_max) ^ 4) ^ 0.25 * 0.5 * (1 + tanh((SoC - SoC_min) / SoC_width))
+  P_batt = P_ch + P_dis
+  der(E) = (sqrt(eta_rt) * P_ch + P_dis / sqrt(eta_rt)) / 3600
+  P_grid = P_surplus - P_batt
+end
+
+"""
+Synthetic clear-sky irradiance for tests: a half-sine day from 06:00 to
+18:00 peaking at noon, smoothly clamped to zero at night. `time` = 0 is midnight.
+"""
+component SolarClearSkyIrradiance
+  "Global horizontal irradiance (W/m^2)"
+  G = RealOutput()
+  "Irradiance at solar noon (W/m^2)"
+  parameter G_peak::Real(units = "W/m2") = 900.0
+  "Smoothing of the night-time clamp, relative to G_peak (1)"
+  parameter eps::Real(units = "1") = 0.01
+  "Unclamped sun-height shape, positive by day (1)"
+  variable s::Real(units = "1")
+relations
+  s = -cos(2 * pi * time / 86400)
+  G = G_peak * 0.5 * (s + sqrt(s ^ 2 + eps ^ 2))
+end
+
+"Synthetic diurnal air temperature for tests, peaking at `t_max` each day."
+component SolarDiurnalTemperature
+  "Ambient air temperature (K)"
+  T_amb = RealOutput()
+  "Daily mean temperature (K)"
+  parameter T_mean::Temperature = 293.15
+  "Half the daily temperature swing (K)"
+  parameter dT::Real(units = "K") = 5.0
+  "Time of day of the maximum (s)"
+  parameter t_max::Real(units = "s") = 54000.0
+relations
+  T_amb = T_mean + dT * cos(2 * pi * (time - t_max) / 86400)
+end
+
+"""
+A sunny summer day for one parish: clear-sky irradiance drives 708 kWp of
+rooftop PV; the surplus over a 150 kW base load goes to a 2 MWh battery.
+
+Expected PV energy is the analytic integral of the PV law over the day:
+with g = G/G_peak = max(0, -cos(wt)), int g dt = 86400/pi,
+int g^2 dt = 86400/4 and int g cos(w(t - t_max)) dt = 86400/4 * cos(pi/4).
+`violation` integrates any excursion of SoC outside [0, 1] and must stay 0.
+"""
+test component SolarDemoSunnyDay
+  sun = SolarClearSkyIrradiance()
+  air = SolarDiurnalTemperature()
+  pv = RooftopPV()
+  load = BlockComponents.Sources.Constant(k = 150e3)
+  net = BlockComponents.Math.Add(k1 = 1.0, k2 = -1.0)
+  battery = SolarBattery()
+  "Integrated SoC excursion outside [0, 1] (s)"
+  variable violation::Real(units = "s")
+relations
+  initial violation = 0
+  connect(sun.G, pv.G)
+  connect(air.T_amb, pv.T_amb)
+  connect(pv.P, net.u1)
+  connect(load.y, net.u2)
+  connect(net.y, battery.P_surplus)
+  der(violation) = max(0, battery.SoC - 1) + max(0, -battery.SoC)
+metadata {
+  "Dyad": {
+    "tests": {
+      "case1": {
+        "stop": 86400,
+        "rtol": {"pv.E": 0.05},
+        "atol": {"violation": 1e-9},
+        "expect": {
+          "initial": {"battery.SoC": 0.5, "pv.E": 0.0},
+          "final": {"pv.E": 4301787.0, "violation": 0.0}
+        }
+      }
+    }
+  }
+}
+end
+
+analysis SolarDemoSunnyDayTransient
+  extends TransientAnalysis(stop = 86400)
+  model = SolarDemoSunnyDay()
+end
+
+"""
+Constant 100 kW surplus into a half-full 2 MWh battery.
+
+After 1 h: SoC = 0.5 + sqrt(0.9) * 100 kW / (1 + 0.2^4)^(1/4) * 1 h / 2 MWh
+= 0.547415. Past SoC_max the taper f ~ exp(-2 (SoC - SoC_max) / SoC_width)
+lets charge creep in at P_ch ~ SoC_width * 3600 * E_max / (2 sqrt(eta_rt) t):
+after 3 days about 150 W, so SoC ~ 0.982 (< 1) and P_grid ~ 99.85 kW.
+"""
+test component SolarDemoBatteryCharge
+  surplus = BlockComponents.Sources.Constant(k = 100e3)
+  battery = SolarBattery()
+relations
+  connect(surplus.y, battery.P_surplus)
+metadata {
+  "Dyad": {
+    "tests": {
+      "one_hour": {
+        "stop": 3600,
+        "expect": {"final": {"battery.SoC": 0.547415}}
+      },
+      "saturated": {
+        "stop": 259200,
+        "atol": {"battery.P_grid": 50.0, "battery.SoC": 0.002},
+        "expect": {"final": {"battery.P_grid": 99854.0, "battery.SoC": 0.982}}
+      }
+    }
+  }
+}
+end
+
+analysis SolarDemoBatteryChargeTransient
+  extends TransientAnalysis(stop = 3600)
+  model = SolarDemoBatteryCharge()
+end
