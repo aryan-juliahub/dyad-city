@@ -93,6 +93,9 @@ component WaterParishDemand
   variable V_served::Real(units = "m3")
 relations
   initial V_served = 0
+  "Start nonlinear solves on the flat, fully served part of the pressure taper"
+  guess port.h = z + h_min + 20
+  guess p = h_min + 20
   f = 1 + a1 * cos(2 * pi * (time - t1) / 86400) + a2 * cos(4 * pi * (time - t2) / 86400)
   p = port.h - z
   s = 0.5 * (1 + tanh((p - h_min) / w + 2))

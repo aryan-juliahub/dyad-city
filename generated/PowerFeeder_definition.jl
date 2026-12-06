@@ -124,6 +124,9 @@ of a mid-size Lisbon parish at about 400 A per cable.
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
+  __guesses[p.v] = (10000.0)
+  __guesses[n.v] = (10000.0)
+  __guesses[v_drop] = (0)
   isnothing(__ovr_v_drop__guess) || (__guesses[v_drop] = __ovr_v_drop__guess)
   isnothing(__ovr_i__guess) || (__guesses[i] = __ovr_i__guess)
   isnothing(__ovr_P_loss__guess) || (__guesses[P_loss] = __ovr_P_loss__guess)

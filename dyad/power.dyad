@@ -65,6 +65,10 @@ component PowerFeeder
   variable E_loss::Energy
 relations
   initial E_loss = 0
+  "Start nonlinear solves at the nominal bus voltage, not at zero"
+  guess p.v = 10e3
+  guess n.v = 10e3
+  guess v_drop = 0
   v_drop = p.v - n.v
   i = p.i
   p.i + n.i = 0
@@ -103,6 +107,8 @@ component PowerParishLoad
   variable E::Energy
 relations
   initial E = 0
+  guess p.v = 10e3
+  guess n.v = 0
   v = p.v - n.v
   i = p.i
   p.i + n.i = 0

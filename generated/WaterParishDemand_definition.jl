@@ -146,6 +146,8 @@ Potential `h` is the hydraulic head (m); flow `q` is the volumetric flow
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
+  __guesses[port.h] = (z + h_min + 20)
+  __guesses[p] = (h_min + 20)
   isnothing(__ovr_f__guess) || (__guesses[f] = __ovr_f__guess)
   isnothing(__ovr_p__guess) || (__guesses[p] = __ovr_p__guess)
   isnothing(__ovr_s__guess) || (__guesses[s] = __ovr_s__guess)

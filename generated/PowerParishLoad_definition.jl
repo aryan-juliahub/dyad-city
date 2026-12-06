@@ -118,6 +118,8 @@ the voltage instead of diverging. Negative `P` exports power to the bus.
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
+  __guesses[p.v] = (10000.0)
+  __guesses[n.v] = (0)
   isnothing(__ovr_v__guess) || (__guesses[v] = __ovr_v__guess)
   isnothing(__ovr_i__guess) || (__guesses[i] = __ovr_i__guess)
   isnothing(__ovr_v_lim__guess) || (__guesses[v_lim] = __ovr_v_lim__guess)
