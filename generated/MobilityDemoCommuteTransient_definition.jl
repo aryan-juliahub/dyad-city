@@ -122,6 +122,11 @@ export MobilityDemoCommuteTransient__System
   # Novas (jobs hub) and Arroios, two roads, the Amarela metro line
   # (Lumiar to Campo Grande to Avenidas Novas) and the A1 North corridor.
   # `total` is the people stock of the city: it must stay at the residents.
+  # 
+  # The run starts on Monday 00:00, the midpoint of the smooth weekend ramp,
+  # where the commuting activity is a(0) = 0.68 w(0) instead of w(0). So by
+  # Tuesday 00:00 the A1 holds 101,000 x 0.32 x w(0) = 1.8 commuters
+  # (w(0) = 5.6e-5), not zero.
   var"model"::Union{Nothing, System} = DyadCity.MobilityDemoCommute(; name=:MobilityDemoCommute)
   __system::System = MobilityDemoCommuteTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"dtmax"=var"dtmax", var"plot_vars"=var"plot_vars")
 end

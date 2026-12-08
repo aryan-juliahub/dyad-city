@@ -24,7 +24,7 @@ __dyad_run_test_case!(
   expected_final=Tuple[
     (m -> m.total, "total", 102897, 0.001, 1e-5),
     (m -> m.avenidas.N, "avenidas.N", 23265.2, 2, 1e-5),
-    (m -> m.a1.C, "a1.C", 0, 0.01, 1e-5),
+    (m -> m.a1.C, "a1.C", 1.796, 0.01, 1e-5),
     (m -> m.amarela.boardings, "amarela.boardings", 108719, 5, 1e-5),
   ],
   signals=Tuple[],

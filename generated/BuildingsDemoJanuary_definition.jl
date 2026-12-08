@@ -121,6 +121,13 @@ export BuildingsDemoJanuary__System
   # Campo de Ourique (10,370 households, INE Censos 2021) over two mid-January
   # days. Integrators give the two-day means of outdoor temperature, indoor
   # temperature and irradiance, and the HVAC electricity used.
+  # 
+  # Expected HVAC power, by energy balance per household: both groups of homes
+  # sit just under the 18.5 degC set point (the controller offset is heat/K,
+  # about 0.15 K), mean 18.35 degC. Heat needed = UA (18.35 - 11.82) - Q_int -
+  # A_sol G_mean - C dT/dt = 1175 - 300 - 139 + 10 = 746 W. Electricity =
+  # 0.172 x 746 / COP_heat (3.5 at 12 degC outdoor) + 0.828 x 0.405 x 746 =
+  # 37 + 250 = 287 W; the simulation gives 285.1 W.
   var"model"::Union{Nothing, System} = DyadCity.BuildingsJanuaryTest(; name=:BuildingsJanuaryTest)
   __system::System = BuildingsDemoJanuary__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"dtmax"=var"dtmax", var"plot_vars"=var"plot_vars")
 end

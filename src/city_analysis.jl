@@ -188,10 +188,14 @@ const PARISH_VARS = [
     "q" => (:tap, :q), "V_served" => (:tap, :V_served),
     "M_bins" => (:bins, :M), "M_generated" => (:bins, :M_generated),
     "V_store" => (:storage, :V), "SoC" => (:battery, :SoC),
+    "DH" => (:stock, :DH), "T_ac" => (:stock, :T_ac), "T_noac" => (:stock, :T_noac),
 ]
 
 const PARISH_PARAMS = ["population" => :population, "jobs" => :jobs, "z" => :z,
-    "h_min" => :h_min, "t_week" => :t_week]
+    "h_min" => :h_min, "t_week" => :t_week, "households" => :households]
+
+"""Comfort band of the housing stock (K), as in `BuildingStock`."""
+const COMFORT_BAND = (291.15, 299.15)
 
 const GROUPS = [
     ("reservoir_level", :WaterReservoir, :level),
@@ -282,7 +286,7 @@ function city_data(spec::CityAnalysisSpec, tr)
         city[key] = vec(sample(sol, ts, [s]))
     end
     for (key, m) in parish
-        key in ("head", "fill", "T_in", "v", "SoC") && continue
+        key in ("head", "fill", "T_in", "v", "SoC", "DH", "T_ac", "T_noac") && continue
         city[key] = vec(sum(m; dims = 2))
     end
     for (key, (_, m)) in groups
@@ -337,6 +341,7 @@ function kpis(d::CityData)
                 clock(d, t[argmax(d.city["P_hvac"])]))
             add("Heating/cooling energy", trapz(t, d.city["P_hvac"]) / 3.6e12, "GWh")
         end
+        comfort_kpis!(add, d)
         if has(d, "P_pv")
             Epv = trapz(t, d.city["P_pv"])
             add("Peak rooftop PV", maximum(d.city["P_pv"]) / 1e6, "MW", clock(d, t[argmax(d.city["P_pv"])]))
@@ -368,6 +373,11 @@ function kpis(d::CityData)
         k = argmin(ratio)
         add("Emptiest parish (people present / residents)", ratio[k], "x",
             "$(d.labels[k[2]]), $(clock(d, t[k[1]]))")
+        for (label, weekend) in (("weekdays", false), ("Saturday and Sunday", true))
+            k = at_hour(d, 13, weekend)
+            isempty(k) || add("People present at 13:00, $(label) (mean)", sum(N[k]) / length(k), "people",
+                join(unique(day_name.(Ref(d), t[k])), ", "))
+        end
         if haskey(d.groups, "gateway_C")
             C = d.city["gateway_C"]
             add("Peak commuters in from outside", maximum(C), "people", clock(d, t[argmax(C)]))
@@ -429,6 +439,35 @@ function kpis(d::CityData)
     DataFrame(rows)
 end
 
+day_index(d::CityData, t) = mod(floor(Int, (d.t_week + t) / 86400), 7)
+day_name(d::CityData, t) = WEEKDAYS[day_index(d, t) + 1]
+
+"""Sample indices at `hour`:00 local time on weekdays, or on Saturday and Sunday."""
+function at_hour(d::CityData, hour, weekend::Bool)
+    filter(eachindex(d.t)) do i
+        tw = d.t_week + d.t[i]
+        abs(mod(tw, 86400) - 3600 * hour) < 1 && (day_index(d, d.t[i]) >= 5) == weekend
+    end
+end
+
+"""Household-weighted comfort indicators of the housing stock."""
+function comfort_kpis!(add, d::CityData)
+    t = d.t
+    hh = d.params["households"]
+    lo, hi = COMFORT_BAND .- 273.15
+    if haskey(d.parish, "DH") && !any(isnan, hh)
+        dh = vec(d.parish["DH"][end, :] .- d.parish["DH"][1, :])
+        add("Degree-hours outside $(round(Int, lo))-$(round(Int, hi)) C, household mean", sum(hh .* dh) / sum(hh), "K h")
+    end
+    if haskey(d.parish, "T_noac")
+        T = d.parish["T_noac"]
+        k = argmax(T)
+        add("Warmest homes without air conditioning", T[k] - 273.15, "C", clock(d, t[k[1]]))
+        k = argmin(T)
+        add("Coldest homes without a heat pump", T[k] - 273.15, "C", clock(d, t[k[1]]))
+    end
+end
+
 function parish_summary(d::CityData)
     t = d.t
     col(k, f) = haskey(d.parish, k) ? [f(d.parish[k][:, j]) for j in eachindex(d.parishes)] :
@@ -446,6 +485,9 @@ function parish_summary(d::CityData)
         "peak_P_net_MW" => r3(col("P_net", y -> maximum(y) / 1e6)),
         "E_net_MWh" => r3(E_net),
         "E_hvac_MWh" => r3(col("P_hvac", y -> trapz(t, y) / 3.6e9)),
+        "comfort_degree_hours" => r3(col("DH", y -> y[end] - y[1])),
+        "max_T_no_ac_C" => r3(col("T_noac", y -> maximum(y) - 273.15)),
+        "min_T_no_ac_C" => r3(col("T_noac", y -> minimum(y) - 273.15)),
         "E_pv_MWh" => r3(E_pv),
         "pv_share_pct" => r3(100 .* E_pv ./ (E_net .+ E_pv)),
         "peak_people" => round.(col("N", maximum)),
@@ -657,6 +699,20 @@ function head_panel(d)
     Panel("Water pressure head (m)", ls)
 end
 
+function indoor_panel(d)
+    hh = d.params["households"]
+    w = any(isnan, hh) ? fill(1.0, length(hh)) : hh ./ sum(hh)
+    lo, hi = COMFORT_BAND .- 273.15
+    n = length(d.t)
+    Panel("Indoor temperature (C), comfort band dashed", lines(
+        maybe("Outdoor air", series(d, "T_amb", 1.0) === nothing ? nothing : d.city["T_amb"] .- 273.15, NEUTRAL),
+        maybe("Homes with air conditioning, mean", haskey(d.parish, "T_ac") ? d.parish["T_ac"] * w .- 273.15 : nothing, SERIES[1]),
+        Line("Homes without, mean", d.parish["T_noac"] * w .- 273.15, SERIES[2]),
+        Line("Homes without, warmest parish", vec(maximum(d.parish["T_noac"]; dims = 2)) .- 273.15, SERIES[8]),
+        Line("Comfort band", fill(lo, n), INK; dash = true),
+        Line("", fill(hi, n), INK; dash = true)))
+end
+
 function waste_panel(d)
     Panel("Waste held (t)", lines(
         maybe("In parish bins", series(d, "M_bins", 1e-3), SERIES[6]),
@@ -681,7 +737,9 @@ function figure(d::CityData, kind::Symbol)
             Line("Heating/cooling", base .+ hvac, SERIES[2]; fill_to = base),
             Line("Rooftop PV", -pv, SERIES[4]; fill_to = z),
             maybe("Net demand", series(d, "P_net", 1e-6), INK)))
-        fig("electricity", stack, group_panel(d, "substation_P", "Load per primary substation (MW)", 1e-6))
+        panels = [stack, group_panel(d, "substation_P", "Load per primary substation (MW)", 1e-6)]
+        haskey(d.parish, "T_noac") && push!(panels, indoor_panel(d))
+        fig("electricity", panels...)
     elseif kind === :mobility
         ratio = d.parish["N"] ./ d.params["population"]'
         order = sortperm(vec(maximum(ratio; dims = 1)))
@@ -727,7 +785,7 @@ const CITY_ARTIFACTS = [
     ArtifactMetadata(:CityTimeseries, ArtifactType.DataFrame, "City time series",
         "City totals sampled every sample_dt seconds."),
     ArtifactMetadata(:PowerPlot, ArtifactType.PlotlyPlot, "Electricity",
-        "Demand stack (base, heating/cooling, rooftop PV) and the load on each primary substation."),
+        "Demand stack (base, heating/cooling, rooftop PV), the load on each primary substation, and indoor temperatures against the comfort band."),
     ArtifactMetadata(:MobilityPlot, ArtifactType.PlotlyPlot, "People and commuting",
         "People present per resident in every parish, and the city total with incoming commuters."),
     ArtifactMetadata(:WaterPlot, ArtifactType.PlotlyPlot, "Water",

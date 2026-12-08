@@ -125,7 +125,10 @@ export LisbonHeatwaveWeek__System
   # Lowest acceptable service pressure head, for the KPI table (m)
   var"h_service"::Float64 = 20
   # A mid-July week, Monday to Monday, 8 K hotter than the climatological mean:
-  # afternoon highs near 36 C and nights that stay above 26 C.
+  # afternoon highs near 36 C and nights that stay above 26 C. Only the 17 % of
+  # homes with air conditioning can cool; the rest overheat, which the
+  # comfort degree-hours report. Homes start at the cooling set point, so the
+  # heatwave, not the initial state, drives what follows.
   var"model"::Union{Nothing, System} = DyadCity.LisbonHeatwave(; name=:LisbonHeatwave)
   __system::System = LisbonHeatwaveWeek__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"dtmax"=var"dtmax", var"sample_dt"=var"sample_dt", var"h_service"=var"h_service")
 end

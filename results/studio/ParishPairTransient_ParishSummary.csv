@@ -1,3 +1,3 @@
-parish,id,municipality,residents,jobs,peak_P_net_MW,E_net_MWh,E_hvac_MWh,E_pv_MWh,pv_share_pct,peak_people,max_people_per_resident,min_people_per_resident,min_head_m,mean_head_m,min_voltage_kV,peak_bin_fill_pct
-"Arroios","arroios","ParishPairTest",33302.0,30000.0,29.76,516.4,101.5,2.37,0.4568,33302.0,1.0,0.6629,34.89,48.26,9.9,35.04
-"Smm","smm","ParishPairTest",10051.0,40000.0,8.989,156.9,30.69,0.6463,0.4104,21278.0,2.117,1.0,40.0,81.79,9.884,35.1
+parish,id,municipality,residents,jobs,peak_P_net_MW,E_net_MWh,E_hvac_MWh,comfort_degree_hours,max_T_no_ac_C,min_T_no_ac_C,E_pv_MWh,pv_share_pct,peak_people,max_people_per_resident,min_people_per_resident,min_head_m,mean_head_m,min_voltage_kV,peak_bin_fill_pct
+"Arroios","arroios","ParishPairTest",33302.0,30000.0,33.38,563.8,103.5,0.00194,18.51,18.22,2.37,0.4186,33302.0,1.0,0.6629,34.89,48.26,9.912,35.04
+"Smm","smm","ParishPairTest",10051.0,40000.0,10.1,171.4,31.28,0.00194,18.51,18.22,0.6463,0.3757,21278.0,2.117,1.0,40.0,81.79,9.87,35.1

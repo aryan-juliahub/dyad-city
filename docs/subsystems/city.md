@@ -30,8 +30,10 @@ P_{surplus} = P_{pv} - P_{pros},\qquad
 P_{pros} = f_{pros} P_{base}
 ```
 
-- $P_{base}$ is `PowerDemandProfile` with $E_{annual}(1-s_{hvac})$,
-  so the HVAC energy (`hvac_share` = 0.15) is not counted twice.
+- $P_{base}$ is `PowerDemandProfile` with $E_{annual} - N_{hh}\,e_{hvac}$,
+  where $e_{hvac}$ = 666.3 kWh/yr is one household's HVAC electricity in a
+  typical year (`BuildingsYearTest`), so the HVAC energy is not counted
+  twice. `hvac_share` is still accepted but no longer used.
 - $P_{hvac}$ is `BuildingStock.P_elec`.
 - The community battery sits behind the prosumers' meters. It sees PV
   minus the prosumers' own base demand. Its output `P_grid` (+ = export)
@@ -128,8 +130,9 @@ the doc strings):
 
 | Check | Winter week (day 15, Mon-Mon) | Summer (day 200, Tue-Wed) |
 |---|---|---|
-| Base electricity, exact from E_annual | 168.70 TJ | 49.62 TJ |
-| Net electricity, base + HVAC - PV (hand estimate, 3 %) | 207.9 TJ (model 207.2) | 53.3 TJ (model 53.4) |
+| Base electricity, exact from E_annual less housing-stock HVAC | 187.33 TJ | 55.10 TJ |
+| Net electricity, base + HVAC - PV (hand estimate, 3 %) | 228.1 TJ (model 228.1) | 54.7 TJ (model 54.7) |
+| People present at 13:00, Monday / Saturday | 867,333.5 / 661,543.4 | |
 | Water served = sum of Q_daily x days | 1,073,569 m³ | 306,734 m³ |
 | Waste generated = residents x 1.42766 kg x days | 5,454,477 kg | 1,558,422 kg |
 | People conserved: sum of N - sum of gateway C | 545,796 | 545,796 |

@@ -2,19 +2,27 @@
 Lisbon over one mid-January week, Monday 00:00 to Monday 00:00.
 
 Expected values, worked out by hand from data/lisbon.json:
-- base electricity: sum of E_annual (2,874,699 MWh) x 0.85 x 168 h / 8760 h,
-  exact over a whole week because PowerDemandProfile is normalised to a
-  weekly mean of 1;
+- base electricity: (sum of E_annual 2,874,699 MWh - 242,143 households x
+  666.3 kWh of housing-stock HVAC) x 168 h / 8760 h = 187.33 TJ, exact over
+  a whole week because PowerDemandProfile is normalised to a weekly mean
+  of 1;
 - net electricity: base + HVAC - PV. HVAC from the buildings demo
-  (274 W per household in mid-January x 242,143 households = 66.3 MW,
-  40.1 TJ a week); PV from 17 MWp x 2.23 kWh/m^2/day (PVGIS January)
-  x 0.96 inverter x 1.03 cold-cell gain = 0.26 GWh. About 207.9 TJ;
+  (285.1 W per household in mid-January x 242,143 households = 69.0 MW,
+  41.8 TJ a week); PV from 17 MWp x 2.23 kWh/m^2/day (PVGIS January)
+  x 0.96 inverter x 1.03 cold-cell gain = 0.26 GWh. About 228.1 TJ;
 - water: every parish fully served, so 7 x 153,367 m^3;
 - waste: 7 x 545,796 residents x 1.42766 kg;
-- at 13:00 the commuters are in: people present = 545,796 residents +
-  322,405 gateway commuters x (w(13 h) - w(0)) = 867,327.8, and the
-  summed daytime targets residents - 237,390 out-commuters x w + 559,800
-  jobs x w = 867,351.1 agree with it to 0.003 % (w = 0.997347);
+- the commuting activity is a = s(t) w(t): w the working-hours profile,
+  s = 1 - 0.64 x weekend, so 1 on weekdays, 0.36 at weekends and 0.68 at
+  Monday 00:00, the midpoint of the weekend ramp. Gateways hold
+  322,405 x (a(t) - a(0)) commuters, with a(0) = 0.68 w(0) = 3.7e-5;
+- Monday 13:00: a = 0.997347, people present = 545,796 + 322,405 x
+  (a - a(0)) = 867,333.5; the summed targets residents + (559,800 jobs -
+  237,390 out-commuters) x a = 867,351.1 agree with it to 0.002 %;
+- Saturday 13:00: a = 0.36 x 0.997347 = 0.359050, so 661,543.4 present and
+  661,557.5 targeted: weekend in-commuting is 36 % of a weekday's. The
+  integrated gateway flow drifts about 20 people over five commute cycles
+  at reltol 1e-6, hence the wider tolerance;
 - people, water, waste and energy balances close; no bus leaves
   10 kV +- 10 % and no parish falls below its 20 m service head.
 """
@@ -29,8 +37,20 @@ metadata {
         "atol": {"city.people_present": 0.5, "city.people_total": 0.1},
         "expect": {
           "final": {
-            "city.people_present": 867327.8,
+            "city.people_present": 867333.5,
             "city.people_target": 867351.1,
+            "city.people_total": 545796.0
+          }
+        }
+      },
+      "saturday_noon": {
+        "stop": 478800,
+        "rtol": {"city.people_target": 1e-4},
+        "atol": {"city.people_present": 30.0, "city.people_total": 0.1},
+        "expect": {
+          "final": {
+            "city.people_present": 661543.4,
+            "city.people_target": 661557.5,
             "city.people_total": 545796.0
           }
         }
@@ -48,8 +68,8 @@ metadata {
         },
         "expect": {
           "final": {
-            "city.E_base": 1.6870151e14,
-            "city.E_net": 2.079e14,
+            "city.E_base": 1.8733329e14,
+            "city.E_net": 2.281e14,
             "city.V_served": 1073569.0,
             "city.waste_generated": 5454476.7,
             "city.people_total": 545796.0,
@@ -70,12 +90,13 @@ end
 Lisbon over two mid-July days (day 200), Tuesday and Wednesday.
 
 Expected values, worked out by hand from data/lisbon.json:
-- base electricity: sum of E_annual x 0.85 / 8760 h x 48 h / (1 - 0.1 x
-  0.285277), the weekday level of PowerDemandProfile;
+- base electricity: (sum of E_annual - households x 666.3 kWh) / 8760 h
+  x 48 h / (1 - 0.1 x 0.285277), the weekday level of PowerDemandProfile:
+  55.10 TJ;
 - net electricity: base + HVAC - PV. HVAC from the buildings demo
-  (107.8 W per household in mid-July = 26.1 MW, 4.51 TJ); PV from
-  17 MWp x 7.62 kWh/m^2/day x 0.96 x 0.91 hot-cell derating x 2 days =
-  0.23 GWh. About 53.3 TJ;
+  (10.0 W per household in mid-July, only the 17.2 % of homes with air
+  conditioning cool: 2.4 MW, 0.42 TJ); PV from 17 MWp x 7.62 kWh/m^2/day
+  x 0.96 x 0.91 hot-cell derating x 2 days = 0.23 GWh. About 54.7 TJ;
 - water, waste, people and the balances as in the winter week.
 """
 test component LisbonSummerDayTest
@@ -96,8 +117,8 @@ metadata {
         },
         "expect": {
           "final": {
-            "city.E_base": 4.9615859e13,
-            "city.E_net": 5.33e13,
+            "city.E_base": 5.5095546e13,
+            "city.E_net": 5.47e13,
             "city.V_served": 306734.0,
             "city.waste_generated": 1558421.9,
             "city.people_total": 545796.0,
@@ -135,10 +156,13 @@ end
 
 """
 A mid-July week, Monday to Monday, 8 K hotter than the climatological mean:
-afternoon highs near 36 C and nights that stay above 26 C.
+afternoon highs near 36 C and nights that stay above 26 C. Only the 17 % of
+homes with air conditioning can cool; the rest overheat, which the
+comfort degree-hours report. Homes start at the cooling set point, so the
+heatwave, not the initial state, drives what follows.
 """
 component LisbonHeatwave
-  city = Lisbon(day_of_year = 200.0, t_week = 0.0, T_in0 = 299.15, climate(T_mean = 298.61))
+  city = Lisbon(day_of_year = 200.0, t_week = 0.0, T_in0 = 298.65, climate(T_mean = 298.61))
 end
 
 """Lisbon through a heatwave week: how far evening cooling pushes the peak."""
@@ -149,10 +173,12 @@ end
 
 """
 A mid-January week, Monday to Monday, 6 K colder than the climatological mean:
-daily lows near 3 C.
+daily lows near 3 C. Heat pumps lose COP as it gets colder and the
+electric heaters in homes without one run longer. Homes start at the
+heating set point, so the cold, not the initial state, drives the load.
 """
 component LisbonColdSnap
-  city = Lisbon(day_of_year = 15.0, t_week = 0.0, T_in0 = 290.15, climate(T_mean = 284.61))
+  city = Lisbon(day_of_year = 15.0, t_week = 0.0, T_in0 = 291.65, climate(T_mean = 284.61))
 end
 
 """Lisbon through a cold-snap week: heating load and the winter peak."""

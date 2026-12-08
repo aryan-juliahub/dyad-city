@@ -8,7 +8,10 @@
    LisbonHeatwave(; name, __overrides)
 
 A mid-July week, Monday to Monday, 8 K hotter than the climatological mean:
-afternoon highs near 36 C and nights that stay above 26 C.
+afternoon highs near 36 C and nights that stay above 26 C. Only the 17 % of
+homes with air conditioning can cool; the rest overheat, which the
+comfort degree-hours report. Homes start at the cooling set point, so the
+heatwave, not the initial state, drives what follows.
 """
 @component function LisbonHeatwave(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -59,7 +62,7 @@ afternoon highs near 36 C and nights that stay above 26 C.
   city_dict = Dict{String, Any}()
   city_dict["climate.T_mean"] = ModelingToolkit.default_to_parentscope(298.61)
   merge!(city_dict, city_overrides)
-  push!(__systems, @named city = DyadCity.Lisbon(; day_of_year=Float64(200.0), t_week=Float64(0.0), T_in0=299.15, __overrides = city_dict))
+  push!(__systems, @named city = DyadCity.Lisbon(; day_of_year=Float64(200.0), t_week=Float64(0.0), T_in0=298.65, __overrides = city_dict))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

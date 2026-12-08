@@ -12,6 +12,7 @@ end
 include("BuildingStock_experiment.jl")
 include("BuildingsJanuaryTest_experiment.jl")
 include("BuildingsJulyTest_experiment.jl")
+include("BuildingsYearTest_experiment.jl")
 include("LisbonClimate_experiment.jl")
 include("LisbonColdSnap_experiment.jl")
 include("LisbonHeatwave_experiment.jl")

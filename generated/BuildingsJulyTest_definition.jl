@@ -8,7 +8,16 @@
    BuildingsJulyTest(; name, t_avg, __overrides)
 
 Campo de Ourique (10,370 households) over two mid-July days. Same
-integrators as the January demo; cooling dominates.
+integrators as the January demo; only the 17.2 % of homes with air
+conditioning can cool.
+
+Expected HVAC power, by energy balance: the air-conditioned homes sit near
+25.0 degC (set point 25.5 degC less the controller offset), so their
+cooling load is Q_int + A_sol G_mean - UA (25.0 - 23.07) = 300 + 476 - 347 =
+430 W, less what night window opening removes. At COP_cool about 4.5 that is
+at most 0.172 x 430 / 4.5 = 16 W per household of the stock; the simulation
+gives 10.0 W. The homes without air conditioning float at about 25.3 degC
+mean, so the stock mean is 25.27 degC.
 
 ## Parameters:
 

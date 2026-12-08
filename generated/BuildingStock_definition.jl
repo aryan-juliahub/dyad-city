@@ -5,17 +5,31 @@
 
 
 @doc Markdown.doc"""
-   BuildingStock(; name, households, UA_per_household, C_per_household, T_heat_set, T_cool_set, COP, K_per_household, Q_heat_max, Q_cool_max, Q_int, A_sol, T_in0, eps, __overrides)
+   BuildingStock(; name, households, UA_per_household, C_per_household, T_heat_set, T_cool_set, COP, K_per_household, Q_heat_max, Q_cool_max, f_ac, f_heat_elec, Q_int, A_sol, UA_vent, T_vent, dT_hx, dT_lift_min, T_comfort_min, T_comfort_max, T_in0, eps, __overrides)
 
-Aggregate housing stock of one parish: indoor temperature and HVAC power.
+Aggregate housing stock of one parish: indoor temperatures, comfort and HVAC power.
 
-All households share one lumped heat capacity, lose heat to the outdoor air
-through a conductance, and gain heat from occupants, appliances and sun
-through windows. Heat pumps and air conditioners act as proportional
-controllers on the indoor temperature with a smooth saturation at full
-capacity. Electrical demand is thermal output divided by `COP`. Solar gains
-come from the irradiance input `G`, so one `LisbonClimate` can drive both
-inputs of every stock in a city.
+Households are split by equipment, using the INE/DGEG/ADENE household energy
+survey ICESD 2020. A share `f_ac` owns reversible split air conditioners
+(heat pumps) that both heat and cool; the rest has no cooling and heats with
+portable heaters, of which a share `f_heat_elec` of the heat is electric.
+Each group is one lumped heat capacity losing heat to the outdoor air
+through a conductance, with gains from occupants, appliances and sun, and a
+proportional controller with smooth saturation at the installed capacity.
+When a home is warmer than both 24 degC and the outdoor air, windows are
+opened (`UA_vent`).
+
+Heat-pump COP follows the outdoor temperature as a fixed fraction of the
+Carnot COP across the lift between indoor and outdoor air plus `dT_hx` on
+each heat exchanger, scaled so the COP equals `COP` at the EN 14511 rating
+points (7 degC outdoor / 20 degC indoor heating, 35 degC / 27 degC cooling).
+Heat that the equipment cannot deliver shows as indoor temperature drift:
+`DH` accumulates household-mean degree-hours outside the comfort band.
+
+Homes start at `T_in0`, moved to where their controller already delivers
+the load at time 0 when `T_in0` lies inside the band the equipment holds,
+so HVAC demand starts at its operating level instead of ramping up from
+zero.
 
 ## Parameters:
 
@@ -24,14 +38,22 @@ inputs of every stock in a city.
 | `households`         | Number of households                         | --  |   10100.0 |
 | `UA_per_household`         | Envelope plus ventilation conductance per household (W/K), old poorly insulated stock                         | W/K  |   180.0 |
 | `C_per_household`         | Effective heat capacity per household (J/K); C/UA is about 1.5 days                         | J/K  |   2.4e7 |
-| `T_heat_set`         | Heating set point (K), 19.5 degC                         | K  |   292.65 |
+| `T_heat_set`         | Heating set point (K), 18.5 degC                         | K  |   291.65 |
 | `T_cool_set`         | Cooling set point (K), 25.5 degC                         | K  |   298.65 |
-| `COP`         | Coefficient of performance of heat pumps and air conditioners (1)                         | --  |   3.0 |
-| `K_per_household`         | Controller gain per household (W/K)                         | W/K  |   1000.0 |
-| `Q_heat_max`         | Heating capacity per household (W)                         | W  |   1500.0 |
-| `Q_cool_max`         | Cooling capacity per household (W)                         | W  |   1500.0 |
+| `COP`         | Heat-pump COP at the EN 14511 rating points, stock average of older split units (1)                         | --  |   3.0 |
+| `K_per_household`         | Controller gain per household (W/K)                         | W/K  |   5000.0 |
+| `Q_heat_max`         | Heating capacity per household without a heat pump (W): ICESD 2020 electric heaters, 1.6 per user home x 2 kW, over the homes without one                         | W  |   2040.0 |
+| `Q_cool_max`         | Heat-pump capacity per air-conditioned household (W): ICESD 2020, 2.0 units per home x 3.5 kW                         | W  |   7000.0 |
+| `f_ac`         | Share of households with air conditioning (1): ICESD 2020, 32.7 % cool x (45.4 % reversible + 7.3 % cooling-only units)                         | 1  |   0.172 |
+| `f_heat_elec`         | Electric share of the heat delivered in homes without a heat pump (1): ICESD 2020 electricity over non-biomass heating energy                         | 1  |   0.405 |
 | `Q_int`         | Occupant and appliance heat gain per household (W)                         | W  |   300.0 |
 | `A_sol`         | Effective solar aperture per household (m^2): window area times SHGC times shading                         | m2  |   1.5 |
+| `UA_vent`         | Extra conductance with windows open (W/K), about 2 air changes per hour                         | W/K  |   170.0 |
+| `T_vent`         | Indoor temperature above which residents open windows when it is cooler outside (K)                         | K  |   297.15 |
+| `dT_hx`         | Temperature approach of each heat-pump heat exchanger (K)                         | K  |   10.0 |
+| `dT_lift_min`         | Smallest temperature lift the heat-pump COP is evaluated at (K)                         | K  |   15.0 |
+| `T_comfort_min`         | Lower edge of the comfort band (K), 18 degC                         | K  |   291.15 |
+| `T_comfort_max`         | Upper edge of the comfort band (K), 26 degC                         | K  |   299.15 |
 | `T_in0`         | Initial indoor temperature (K)                         | K  |   291.65 |
 | `eps`         | Smoothing width of the saturation, in units of full capacity (1)                         | --  |   0.01 |
 
@@ -46,12 +68,23 @@ inputs of every stock in a city.
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
-| `u_heat`         | Heating demand as a fraction of capacity, before saturation (1)                         | --  |
+| `T_ac`         | Indoor temperature of the air-conditioned homes (K)                         | K  |
+| `T_noac`         | Indoor temperature of the homes without air conditioning (K)                         | K  |
+| `u_heat`         | Heat-pump heating demand as a fraction of capacity, before saturation (1)                         | --  |
 | `u_cool`         | Cooling demand as a fraction of capacity, before saturation (1)                         | --  |
-| `Q_heat`         | Heat delivered by heating (W)                         | W  |
+| `u_heat_noac`         | Heater demand in homes without a heat pump as a fraction of capacity, before saturation (1)                         | --  |
+| `Q_hp`         | Heat delivered by heat pumps (W)                         | W  |
+| `Q_heat_noac`         | Heat delivered in homes without a heat pump, all fuels (W)                         | W  |
+| `Q_heat`         | Heat delivered by all heating (W)                         | W  |
 | `Q_cool`         | Heat removed by cooling (W)                         | W  |
+| `COP_heat`         | Heat-pump COP in heating at the current outdoor temperature (1)                         | --  |
+| `COP_cool`         | Heat-pump COP in cooling at the current outdoor temperature (1)                         | --  |
+| `dT_discomfort`         | Household-mean distance below or above the comfort band (K)                         | K  |
+| `DH`         | Household-mean degree-hours outside the comfort band since the start (K.h)                         | K.h  |
+| `T_heat_floor`         | Indoor temperature at which heating would just cover the current heat loss (K)                         | K  |
+| `T_cool_ceiling`         | Indoor temperature at which cooling would just cover the current heat gain (K)                         | K  |
 """
-@component function BuildingStock(; name = nothing, var"households"=Float64(10100.0), var"UA_per_household"=Float64(180.0), var"C_per_household"=Float64(24000000.0), var"T_heat_set"=292.65, var"T_cool_set"=298.65, var"COP"=Float64(3.0), var"K_per_household"=Float64(1000.0), var"Q_heat_max"=Float64(1500.0), var"Q_cool_max"=Float64(1500.0), var"Q_int"=Float64(300.0), var"A_sol"=1.5, var"T_in0"=291.65, var"eps"=0.01, __overrides = Dict{String, Any}())
+@component function BuildingStock(; name = nothing, var"households"=Float64(10100.0), var"UA_per_household"=Float64(180.0), var"C_per_household"=Float64(24000000.0), var"T_heat_set"=291.65, var"T_cool_set"=298.65, var"COP"=Float64(3.0), var"K_per_household"=Float64(5000.0), var"Q_heat_max"=Float64(2040.0), var"Q_cool_max"=Float64(7000.0), var"f_ac"=0.172, var"f_heat_elec"=0.405, var"Q_int"=Float64(300.0), var"A_sol"=1.5, var"UA_vent"=Float64(170.0), var"T_vent"=297.15, var"dT_hx"=Float64(10.0), var"dT_lift_min"=Float64(15.0), var"T_comfort_min"=291.15, var"T_comfort_max"=299.15, var"T_in0"=291.65, var"eps"=0.01, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -79,8 +112,16 @@ inputs of every stock in a city.
   haskey(__overrides, "K_per_household") && (K_per_household = pop!(__overrides, "K_per_household"))
   haskey(__overrides, "Q_heat_max") && (Q_heat_max = pop!(__overrides, "Q_heat_max"))
   haskey(__overrides, "Q_cool_max") && (Q_cool_max = pop!(__overrides, "Q_cool_max"))
+  haskey(__overrides, "f_ac") && (f_ac = pop!(__overrides, "f_ac"))
+  haskey(__overrides, "f_heat_elec") && (f_heat_elec = pop!(__overrides, "f_heat_elec"))
   haskey(__overrides, "Q_int") && (Q_int = pop!(__overrides, "Q_int"))
   haskey(__overrides, "A_sol") && (A_sol = pop!(__overrides, "A_sol"))
+  haskey(__overrides, "UA_vent") && (UA_vent = pop!(__overrides, "UA_vent"))
+  haskey(__overrides, "T_vent") && (T_vent = pop!(__overrides, "T_vent"))
+  haskey(__overrides, "dT_hx") && (dT_hx = pop!(__overrides, "dT_hx"))
+  haskey(__overrides, "dT_lift_min") && (dT_lift_min = pop!(__overrides, "dT_lift_min"))
+  haskey(__overrides, "T_comfort_min") && (T_comfort_min = pop!(__overrides, "T_comfort_min"))
+  haskey(__overrides, "T_comfort_max") && (T_comfort_max = pop!(__overrides, "T_comfort_max"))
   haskey(__overrides, "T_in0") && (T_in0 = pop!(__overrides, "T_in0"))
   haskey(__overrides, "eps") && (eps = pop!(__overrides, "eps"))
 
@@ -93,6 +134,8 @@ inputs of every stock in a city.
   ### Path Parameters (non-final)
 
   ### Final Parameters (declarations)
+  append!(__params, @parameters (eta_heat::Real), [description = "Carnot fraction of the heat pumps in heating (1)", misc = "final"])
+  append!(__params, @parameters (eta_cool::Real), [description = "Carnot fraction of the heat pumps in cooling (1)", misc = "final"])
 
   ### Deferred assignment (default values that depend on final parameters)
 
@@ -107,29 +150,53 @@ inputs of every stock in a city.
   append!(__params, @parameters (C_per_household::Real), [description = "Effective heat capacity per household (J/K); C/UA is about 1.5 days"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, C_per_household, __local__C_per_household)
   __local__T_heat_set = T_heat_set
-  append!(__params, @parameters (T_heat_set::Real), [description = "Heating set point (K), 19.5 degC", bounds = (0, Inf)])
+  append!(__params, @parameters (T_heat_set::Real), [description = "Heating set point (K), 18.5 degC", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, T_heat_set, __local__T_heat_set)
   __local__T_cool_set = T_cool_set
   append!(__params, @parameters (T_cool_set::Real), [description = "Cooling set point (K), 25.5 degC", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, T_cool_set, __local__T_cool_set)
   __local__COP = COP
-  append!(__params, @parameters (COP::Real), [description = "Coefficient of performance of heat pumps and air conditioners (1)"])
+  append!(__params, @parameters (COP::Real), [description = "Heat-pump COP at the EN 14511 rating points, stock average of older split units (1)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, COP, __local__COP)
   __local__K_per_household = K_per_household
   append!(__params, @parameters (K_per_household::Real), [description = "Controller gain per household (W/K)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, K_per_household, __local__K_per_household)
   __local__Q_heat_max = Q_heat_max
-  append!(__params, @parameters (Q_heat_max::Real), [description = "Heating capacity per household (W)"])
+  append!(__params, @parameters (Q_heat_max::Real), [description = "Heating capacity per household without a heat pump (W): ICESD 2020 electric heaters, 1.6 per user home x 2 kW, over the homes without one"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, Q_heat_max, __local__Q_heat_max)
   __local__Q_cool_max = Q_cool_max
-  append!(__params, @parameters (Q_cool_max::Real), [description = "Cooling capacity per household (W)"])
+  append!(__params, @parameters (Q_cool_max::Real), [description = "Heat-pump capacity per air-conditioned household (W): ICESD 2020, 2.0 units per home x 3.5 kW"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, Q_cool_max, __local__Q_cool_max)
+  __local__f_ac = f_ac
+  append!(__params, @parameters (f_ac::Real), [description = "Share of households with air conditioning (1): ICESD 2020, 32.7 % cool x (45.4 % reversible + 7.3 % cooling-only units)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, f_ac, __local__f_ac)
+  __local__f_heat_elec = f_heat_elec
+  append!(__params, @parameters (f_heat_elec::Real), [description = "Electric share of the heat delivered in homes without a heat pump (1): ICESD 2020 electricity over non-biomass heating energy"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, f_heat_elec, __local__f_heat_elec)
   __local__Q_int = Q_int
   append!(__params, @parameters (Q_int::Real), [description = "Occupant and appliance heat gain per household (W)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, Q_int, __local__Q_int)
   __local__A_sol = A_sol
   append!(__params, @parameters (A_sol::Real), [description = "Effective solar aperture per household (m^2): window area times SHGC times shading"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, A_sol, __local__A_sol)
+  __local__UA_vent = UA_vent
+  append!(__params, @parameters (UA_vent::Real), [description = "Extra conductance with windows open (W/K), about 2 air changes per hour"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, UA_vent, __local__UA_vent)
+  __local__T_vent = T_vent
+  append!(__params, @parameters (T_vent::Real), [description = "Indoor temperature above which residents open windows when it is cooler outside (K)", bounds = (0, Inf)])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, T_vent, __local__T_vent)
+  __local__dT_hx = dT_hx
+  append!(__params, @parameters (dT_hx::Real), [description = "Temperature approach of each heat-pump heat exchanger (K)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, dT_hx, __local__dT_hx)
+  __local__dT_lift_min = dT_lift_min
+  append!(__params, @parameters (dT_lift_min::Real), [description = "Smallest temperature lift the heat-pump COP is evaluated at (K)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, dT_lift_min, __local__dT_lift_min)
+  __local__T_comfort_min = T_comfort_min
+  append!(__params, @parameters (T_comfort_min::Real), [description = "Lower edge of the comfort band (K), 18 degC", bounds = (0, Inf)])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, T_comfort_min, __local__T_comfort_min)
+  __local__T_comfort_max = T_comfort_max
+  append!(__params, @parameters (T_comfort_max::Real), [description = "Upper edge of the comfort band (K), 26 degC", bounds = (0, Inf)])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, T_comfort_max, __local__T_comfort_max)
   __local__T_in0 = T_in0
   append!(__params, @parameters (T_in0::Real), [description = "Initial indoor temperature (K)", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, T_in0, __local__T_in0)
@@ -138,6 +205,8 @@ inputs of every stock in a city.
   __dyad_seed_parameter!(__initial_conditions, __bindings, eps, __local__eps)
 
   ### Final Parameters (assignments)
+  __bindings[eta_heat] = COP * (293.15 + dT_hx - (280.15 - dT_hx)) / (293.15 + dT_hx)
+  __bindings[eta_cool] = COP * (308.15 + dT_hx - (300.15 - dT_hx)) / (300.15 - dT_hx)
 
   ### Final Path Parameters
   append!(__vars, @variables (T_amb(t)::Real), [input = true])
@@ -146,71 +215,120 @@ inputs of every stock in a city.
   append!(__vars, @variables (T_in(t)::Real), [output = true])
 
   ### Variables (declarations)
-  append!(__vars, @variables (u_heat(t)::Real), [description = "Heating demand as a fraction of capacity, before saturation (1)"])
+  append!(__vars, @variables (T_ac(t)::Real), [description = "Indoor temperature of the air-conditioned homes (K)"])
+  append!(__vars, @variables (T_noac(t)::Real), [description = "Indoor temperature of the homes without air conditioning (K)"])
+  append!(__vars, @variables (u_heat(t)::Real), [description = "Heat-pump heating demand as a fraction of capacity, before saturation (1)"])
   append!(__vars, @variables (u_cool(t)::Real), [description = "Cooling demand as a fraction of capacity, before saturation (1)"])
-  append!(__vars, @variables (Q_heat(t)::Real), [description = "Heat delivered by heating (W)"])
+  append!(__vars, @variables (u_heat_noac(t)::Real), [description = "Heater demand in homes without a heat pump as a fraction of capacity, before saturation (1)"])
+  append!(__vars, @variables (Q_hp(t)::Real), [description = "Heat delivered by heat pumps (W)"])
+  append!(__vars, @variables (Q_heat_noac(t)::Real), [description = "Heat delivered in homes without a heat pump, all fuels (W)"])
+  append!(__vars, @variables (Q_heat(t)::Real), [description = "Heat delivered by all heating (W)"])
   append!(__vars, @variables (Q_cool(t)::Real), [description = "Heat removed by cooling (W)"])
+  append!(__vars, @variables (COP_heat(t)::Real), [description = "Heat-pump COP in heating at the current outdoor temperature (1)"])
+  append!(__vars, @variables (COP_cool(t)::Real), [description = "Heat-pump COP in cooling at the current outdoor temperature (1)"])
+  append!(__vars, @variables (dT_discomfort(t)::Real), [description = "Household-mean distance below or above the comfort band (K)"])
+  append!(__vars, @variables (DH(t)::Real), [description = "Household-mean degree-hours outside the comfort band since the start (K.h)"])
+  append!(__vars, @variables (T_heat_floor(t)::Real), [description = "Indoor temperature at which heating would just cover the current heat loss (K)"])
+  append!(__vars, @variables (T_cool_ceiling(t)::Real), [description = "Indoor temperature at which cooling would just cover the current heat gain (K)"])
 
   ### Variables (assignments)
+  __ovr_T_ac = pop!(__overrides, "T_ac", nothing); isnothing(__ovr_T_ac) || push!(__eqs, T_ac ~ __ovr_T_ac)
+  __ovr_T_ac__initial = pop!(__overrides, "T_ac.initial", nothing); isnothing(__ovr_T_ac__initial) || (__initial_conditions[T_ac] = __ovr_T_ac__initial)
+  __ovr_T_ac__guess = pop!(__overrides, "T_ac.guess", nothing)
+  __ovr_T_noac = pop!(__overrides, "T_noac", nothing); isnothing(__ovr_T_noac) || push!(__eqs, T_noac ~ __ovr_T_noac)
+  __ovr_T_noac__initial = pop!(__overrides, "T_noac.initial", nothing); isnothing(__ovr_T_noac__initial) || (__initial_conditions[T_noac] = __ovr_T_noac__initial)
+  __ovr_T_noac__guess = pop!(__overrides, "T_noac.guess", nothing)
   __ovr_u_heat = pop!(__overrides, "u_heat", nothing); isnothing(__ovr_u_heat) || push!(__eqs, u_heat ~ __ovr_u_heat)
   __ovr_u_heat__initial = pop!(__overrides, "u_heat.initial", nothing); isnothing(__ovr_u_heat__initial) || (__initial_conditions[u_heat] = __ovr_u_heat__initial)
   __ovr_u_heat__guess = pop!(__overrides, "u_heat.guess", nothing)
   __ovr_u_cool = pop!(__overrides, "u_cool", nothing); isnothing(__ovr_u_cool) || push!(__eqs, u_cool ~ __ovr_u_cool)
   __ovr_u_cool__initial = pop!(__overrides, "u_cool.initial", nothing); isnothing(__ovr_u_cool__initial) || (__initial_conditions[u_cool] = __ovr_u_cool__initial)
   __ovr_u_cool__guess = pop!(__overrides, "u_cool.guess", nothing)
+  __ovr_u_heat_noac = pop!(__overrides, "u_heat_noac", nothing); isnothing(__ovr_u_heat_noac) || push!(__eqs, u_heat_noac ~ __ovr_u_heat_noac)
+  __ovr_u_heat_noac__initial = pop!(__overrides, "u_heat_noac.initial", nothing); isnothing(__ovr_u_heat_noac__initial) || (__initial_conditions[u_heat_noac] = __ovr_u_heat_noac__initial)
+  __ovr_u_heat_noac__guess = pop!(__overrides, "u_heat_noac.guess", nothing)
+  __ovr_Q_hp = pop!(__overrides, "Q_hp", nothing); isnothing(__ovr_Q_hp) || push!(__eqs, Q_hp ~ __ovr_Q_hp)
+  __ovr_Q_hp__initial = pop!(__overrides, "Q_hp.initial", nothing); isnothing(__ovr_Q_hp__initial) || (__initial_conditions[Q_hp] = __ovr_Q_hp__initial)
+  __ovr_Q_hp__guess = pop!(__overrides, "Q_hp.guess", nothing)
+  __ovr_Q_heat_noac = pop!(__overrides, "Q_heat_noac", nothing); isnothing(__ovr_Q_heat_noac) || push!(__eqs, Q_heat_noac ~ __ovr_Q_heat_noac)
+  __ovr_Q_heat_noac__initial = pop!(__overrides, "Q_heat_noac.initial", nothing); isnothing(__ovr_Q_heat_noac__initial) || (__initial_conditions[Q_heat_noac] = __ovr_Q_heat_noac__initial)
+  __ovr_Q_heat_noac__guess = pop!(__overrides, "Q_heat_noac.guess", nothing)
   __ovr_Q_heat = pop!(__overrides, "Q_heat", nothing); isnothing(__ovr_Q_heat) || push!(__eqs, Q_heat ~ __ovr_Q_heat)
   __ovr_Q_heat__initial = pop!(__overrides, "Q_heat.initial", nothing); isnothing(__ovr_Q_heat__initial) || (__initial_conditions[Q_heat] = __ovr_Q_heat__initial)
   __ovr_Q_heat__guess = pop!(__overrides, "Q_heat.guess", nothing)
   __ovr_Q_cool = pop!(__overrides, "Q_cool", nothing); isnothing(__ovr_Q_cool) || push!(__eqs, Q_cool ~ __ovr_Q_cool)
   __ovr_Q_cool__initial = pop!(__overrides, "Q_cool.initial", nothing); isnothing(__ovr_Q_cool__initial) || (__initial_conditions[Q_cool] = __ovr_Q_cool__initial)
   __ovr_Q_cool__guess = pop!(__overrides, "Q_cool.guess", nothing)
+  __ovr_COP_heat = pop!(__overrides, "COP_heat", nothing); isnothing(__ovr_COP_heat) || push!(__eqs, COP_heat ~ __ovr_COP_heat)
+  __ovr_COP_heat__initial = pop!(__overrides, "COP_heat.initial", nothing); isnothing(__ovr_COP_heat__initial) || (__initial_conditions[COP_heat] = __ovr_COP_heat__initial)
+  __ovr_COP_heat__guess = pop!(__overrides, "COP_heat.guess", nothing)
+  __ovr_COP_cool = pop!(__overrides, "COP_cool", nothing); isnothing(__ovr_COP_cool) || push!(__eqs, COP_cool ~ __ovr_COP_cool)
+  __ovr_COP_cool__initial = pop!(__overrides, "COP_cool.initial", nothing); isnothing(__ovr_COP_cool__initial) || (__initial_conditions[COP_cool] = __ovr_COP_cool__initial)
+  __ovr_COP_cool__guess = pop!(__overrides, "COP_cool.guess", nothing)
+  __ovr_dT_discomfort = pop!(__overrides, "dT_discomfort", nothing); isnothing(__ovr_dT_discomfort) || push!(__eqs, dT_discomfort ~ __ovr_dT_discomfort)
+  __ovr_dT_discomfort__initial = pop!(__overrides, "dT_discomfort.initial", nothing); isnothing(__ovr_dT_discomfort__initial) || (__initial_conditions[dT_discomfort] = __ovr_dT_discomfort__initial)
+  __ovr_dT_discomfort__guess = pop!(__overrides, "dT_discomfort.guess", nothing)
+  __ovr_DH = pop!(__overrides, "DH", nothing); isnothing(__ovr_DH) || push!(__eqs, DH ~ __ovr_DH)
+  __ovr_DH__initial = pop!(__overrides, "DH.initial", nothing); isnothing(__ovr_DH__initial) || (__initial_conditions[DH] = __ovr_DH__initial)
+  __ovr_DH__guess = pop!(__overrides, "DH.guess", nothing)
+  __ovr_T_heat_floor = pop!(__overrides, "T_heat_floor", nothing); isnothing(__ovr_T_heat_floor) || push!(__eqs, T_heat_floor ~ __ovr_T_heat_floor)
+  __ovr_T_heat_floor__initial = pop!(__overrides, "T_heat_floor.initial", nothing); isnothing(__ovr_T_heat_floor__initial) || (__initial_conditions[T_heat_floor] = __ovr_T_heat_floor__initial)
+  __ovr_T_heat_floor__guess = pop!(__overrides, "T_heat_floor.guess", nothing)
+  __ovr_T_cool_ceiling = pop!(__overrides, "T_cool_ceiling", nothing); isnothing(__ovr_T_cool_ceiling) || push!(__eqs, T_cool_ceiling ~ __ovr_T_cool_ceiling)
+  __ovr_T_cool_ceiling__initial = pop!(__overrides, "T_cool_ceiling.initial", nothing); isnothing(__ovr_T_cool_ceiling__initial) || (__initial_conditions[T_cool_ceiling] = __ovr_T_cool_ceiling__initial)
+  __ovr_T_cool_ceiling__guess = pop!(__overrides, "T_cool_ceiling.guess", nothing)
 
   ### Constants
   __constants = Any[]
 
   ### Components
-  # Subcomponent mass of type ThermalComponents.Components.HeatCapacitor
-  mass_overrides = __pop_subcomponent_overrides!(__overrides, "mass")
-  push!(__systems, @named mass = ThermalComponents.Components.HeatCapacitor(; C=households * C_per_household, T0=T_in0, __overrides = mass_overrides))
-  # Subcomponent envelope of type ThermalComponents.Components.ThermalConductor
-  envelope_overrides = __pop_subcomponent_overrides!(__overrides, "envelope")
-  push!(__systems, @named envelope = ThermalComponents.Components.ThermalConductor(; G=households * UA_per_household, __overrides = envelope_overrides))
-  # Subcomponent outdoor of type ThermalComponents.Sources.PrescribedTemperature
-  outdoor_overrides = __pop_subcomponent_overrides!(__overrides, "outdoor")
-  push!(__systems, @named outdoor = ThermalComponents.Sources.PrescribedTemperature(; __overrides = outdoor_overrides))
-  # Subcomponent hvac of type ThermalComponents.Sources.PrescribedHeatFlow
-  hvac_overrides = __pop_subcomponent_overrides!(__overrides, "hvac")
-  push!(__systems, @named hvac = ThermalComponents.Sources.PrescribedHeatFlow(; __overrides = hvac_overrides))
-  # Subcomponent gains of type ThermalComponents.Sources.PrescribedHeatFlow
-  gains_overrides = __pop_subcomponent_overrides!(__overrides, "gains")
-  push!(__systems, @named gains = ThermalComponents.Sources.PrescribedHeatFlow(; __overrides = gains_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
+  isnothing(__ovr_T_ac__guess) || (__guesses[T_ac] = __ovr_T_ac__guess)
+  isnothing(__ovr_T_noac__guess) || (__guesses[T_noac] = __ovr_T_noac__guess)
   isnothing(__ovr_u_heat__guess) || (__guesses[u_heat] = __ovr_u_heat__guess)
   isnothing(__ovr_u_cool__guess) || (__guesses[u_cool] = __ovr_u_cool__guess)
+  isnothing(__ovr_u_heat_noac__guess) || (__guesses[u_heat_noac] = __ovr_u_heat_noac__guess)
+  isnothing(__ovr_Q_hp__guess) || (__guesses[Q_hp] = __ovr_Q_hp__guess)
+  isnothing(__ovr_Q_heat_noac__guess) || (__guesses[Q_heat_noac] = __ovr_Q_heat_noac__guess)
   isnothing(__ovr_Q_heat__guess) || (__guesses[Q_heat] = __ovr_Q_heat__guess)
   isnothing(__ovr_Q_cool__guess) || (__guesses[Q_cool] = __ovr_Q_cool__guess)
+  isnothing(__ovr_COP_heat__guess) || (__guesses[COP_heat] = __ovr_COP_heat__guess)
+  isnothing(__ovr_COP_cool__guess) || (__guesses[COP_cool] = __ovr_COP_cool__guess)
+  isnothing(__ovr_dT_discomfort__guess) || (__guesses[dT_discomfort] = __ovr_dT_discomfort__guess)
+  isnothing(__ovr_DH__guess) || (__guesses[DH] = __ovr_DH__guess)
+  isnothing(__ovr_T_heat_floor__guess) || (__guesses[T_heat_floor] = __ovr_T_heat_floor__guess)
+  isnothing(__ovr_T_cool_ceiling__guess) || (__guesses[T_cool_ceiling] = __ovr_T_cool_ceiling__guess)
 
   ### Initialization Equations
+  push!(__initialization_eqs, T_ac ~ ifelse(T_in0 <= T_heat_set, min(T_in0, T_heat_floor), ifelse(T_in0 >= T_cool_set, max(T_in0, T_cool_ceiling), T_in0)))
+  push!(__initialization_eqs, T_noac ~ ifelse(T_in0 <= T_heat_set, min(T_in0, T_heat_floor), T_in0))
+  push!(__initialization_eqs, DH ~ 0)
 
   ### Assertions
   __assertions = []
 
   ### Equations
-  push!(__eqs, gains.Q_flow ~ households * (Q_int + A_sol * G))
-  push!(__eqs, u_heat ~ K_per_household * (T_heat_set - mass.T) / Q_heat_max)
-  push!(__eqs, u_cool ~ K_per_household * (mass.T - T_cool_set) / Q_cool_max)
-  push!(__eqs, Q_heat ~ households * Q_heat_max * 0.5 * (u_heat + sqrt(u_heat ^ 2 + eps ^ 2) - (u_heat - 1) - sqrt((u_heat - 1) ^ 2 + eps ^ 2)))
-  push!(__eqs, Q_cool ~ households * Q_cool_max * 0.5 * (u_cool + sqrt(u_cool ^ 2 + eps ^ 2) - (u_cool - 1) - sqrt((u_cool - 1) ^ 2 + eps ^ 2)))
-  push!(__eqs, hvac.Q_flow ~ Q_heat - Q_cool)
-  push!(__eqs, P_elec ~ (Q_heat + Q_cool) / COP)
-  push!(__eqs, T_in ~ mass.T)
-  push!(__eqs, connect(T_amb, outdoor.T))
-  push!(__eqs, connect(mass.port, envelope.port_a, hvac.port, gains.port))
-  push!(__eqs, connect(envelope.port_b, outdoor.port))
+  push!(__eqs, u_heat ~ K_per_household * (T_heat_set - T_ac) / Q_cool_max)
+  push!(__eqs, u_cool ~ K_per_household * (T_ac - T_cool_set) / Q_cool_max)
+  push!(__eqs, u_heat_noac ~ K_per_household * (T_heat_set - T_noac) / Q_heat_max)
+  push!(__eqs, Q_hp ~ households * f_ac * Q_cool_max * 0.5 * (u_heat + sqrt(u_heat ^ 2 + eps ^ 2) - (u_heat - 1) - sqrt((u_heat - 1) ^ 2 + eps ^ 2)))
+  push!(__eqs, Q_cool ~ households * f_ac * Q_cool_max * 0.5 * (u_cool + sqrt(u_cool ^ 2 + eps ^ 2) - (u_cool - 1) - sqrt((u_cool - 1) ^ 2 + eps ^ 2)))
+  push!(__eqs, Q_heat_noac ~ households * (1 - f_ac) * Q_heat_max * 0.5 * (u_heat_noac + sqrt(u_heat_noac ^ 2 + eps ^ 2) - (u_heat_noac - 1) - sqrt((u_heat_noac - 1) ^ 2 + eps ^ 2)))
+  push!(__eqs, Q_heat ~ Q_hp + Q_heat_noac)
+  push!(__eqs, C_per_household * ModelingToolkit.D_nounits(T_ac) ~ (UA_per_household + UA_vent * 0.25 * (1 + tanh(T_ac - T_amb)) * (1 + tanh(T_ac - T_vent))) * (T_amb - T_ac) + Q_int + A_sol * G + (Q_hp - Q_cool) / (households * f_ac))
+  push!(__eqs, C_per_household * ModelingToolkit.D_nounits(T_noac) ~ (UA_per_household + UA_vent * 0.25 * (1 + tanh(T_noac - T_amb)) * (1 + tanh(T_noac - T_vent))) * (T_amb - T_noac) + Q_int + A_sol * G + Q_heat_noac / (households * (1 - f_ac)))
+  push!(__eqs, COP_heat ~ eta_heat * (T_heat_set + dT_hx) / (0.5 * (T_heat_set - T_amb + 2 * dT_hx + dT_lift_min + sqrt((T_heat_set - T_amb + 2 * dT_hx - dT_lift_min) ^ 2 + 1))))
+  push!(__eqs, COP_cool ~ eta_cool * (T_cool_set - dT_hx) / (0.5 * (T_amb - T_cool_set + 2 * dT_hx + dT_lift_min + sqrt((T_amb - T_cool_set + 2 * dT_hx - dT_lift_min) ^ 2 + 1))))
+  push!(__eqs, P_elec ~ Q_hp / COP_heat + Q_cool / COP_cool + f_heat_elec * Q_heat_noac)
+  push!(__eqs, T_in ~ f_ac * T_ac + (1 - f_ac) * T_noac)
+  push!(__eqs, dT_discomfort ~ f_ac * (0.5 * (T_comfort_min - T_ac + sqrt((T_comfort_min - T_ac) ^ 2 + 0.0001)) + 0.5 * (T_ac - T_comfort_max + sqrt((T_ac - T_comfort_max) ^ 2 + 0.0001))) + (1 - f_ac) * (0.5 * (T_comfort_min - T_noac + sqrt((T_comfort_min - T_noac) ^ 2 + 0.0001)) + 0.5 * (T_noac - T_comfort_max + sqrt((T_noac - T_comfort_max) ^ 2 + 0.0001))))
+  push!(__eqs, ModelingToolkit.D_nounits(DH) ~ dT_discomfort / 3600)
+  push!(__eqs, T_heat_floor ~ T_heat_set - 0.5 * (UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G + sqrt((UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G) ^ 2 + 1)) / K_per_household)
+  push!(__eqs, T_cool_ceiling ~ T_cool_set + 0.5 * (Q_int + A_sol * G - UA_per_household * (T_cool_set - T_amb) + sqrt((Q_int + A_sol * G - UA_per_household * (T_cool_set - T_amb)) ^ 2 + 1)) / K_per_household)
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

@@ -127,19 +127,27 @@ export LisbonWinterWeek__System
   # Lisbon over one mid-January week, Monday 00:00 to Monday 00:00.
   # 
   # Expected values, worked out by hand from data/lisbon.json:
-  # - base electricity: sum of E_annual (2,874,699 MWh) x 0.85 x 168 h / 8760 h,
-  #   exact over a whole week because PowerDemandProfile is normalised to a
-  #   weekly mean of 1;
+  # - base electricity: (sum of E_annual 2,874,699 MWh - 242,143 households x
+  #   666.3 kWh of housing-stock HVAC) x 168 h / 8760 h = 187.33 TJ, exact over
+  #   a whole week because PowerDemandProfile is normalised to a weekly mean
+  #   of 1;
   # - net electricity: base + HVAC - PV. HVAC from the buildings demo
-  #   (274 W per household in mid-January x 242,143 households = 66.3 MW,
-  #   40.1 TJ a week); PV from 17 MWp x 2.23 kWh/m^2/day (PVGIS January)
-  #   x 0.96 inverter x 1.03 cold-cell gain = 0.26 GWh. About 207.9 TJ;
+  #   (285.1 W per household in mid-January x 242,143 households = 69.0 MW,
+  #   41.8 TJ a week); PV from 17 MWp x 2.23 kWh/m^2/day (PVGIS January)
+  #   x 0.96 inverter x 1.03 cold-cell gain = 0.26 GWh. About 228.1 TJ;
   # - water: every parish fully served, so 7 x 153,367 m^3;
   # - waste: 7 x 545,796 residents x 1.42766 kg;
-  # - at 13:00 the commuters are in: people present = 545,796 residents +
-  #   322,405 gateway commuters x (w(13 h) - w(0)) = 867,327.8, and the
-  #   summed daytime targets residents - 237,390 out-commuters x w + 559,800
-  #   jobs x w = 867,351.1 agree with it to 0.003 % (w = 0.997347);
+  # - the commuting activity is a = s(t) w(t): w the working-hours profile,
+  #   s = 1 - 0.64 x weekend, so 1 on weekdays, 0.36 at weekends and 0.68 at
+  #   Monday 00:00, the midpoint of the weekend ramp. Gateways hold
+  #   322,405 x (a(t) - a(0)) commuters, with a(0) = 0.68 w(0) = 3.7e-5;
+  # - Monday 13:00: a = 0.997347, people present = 545,796 + 322,405 x
+  #   (a - a(0)) = 867,333.5; the summed targets residents + (559,800 jobs -
+  #   237,390 out-commuters) x a = 867,351.1 agree with it to 0.002 %;
+  # - Saturday 13:00: a = 0.36 x 0.997347 = 0.359050, so 661,543.4 present and
+  #   661,557.5 targeted: weekend in-commuting is 36 % of a weekday's. The
+  #   integrated gateway flow drifts about 20 people over five commute cycles
+  #   at reltol 1e-6, hence the wider tolerance;
   # - people, water, waste and energy balances close; no bus leaves
   #   10 kV +- 10 % and no parish falls below its 20 m service head.
   var"model"::Union{Nothing, System} = DyadCity.LisbonWinterWeekTest(; name=:LisbonWinterWeekTest)

@@ -5,14 +5,16 @@
 
 
 @doc Markdown.doc"""
-   Parish(; name, population, households, E_annual, hvac_share, peak_ratio, t_week, T_in0, P_peak, pv_yield, f_prosumer, E_batt, P_batt, Q_daily, z, h_min, residents, jobs, f_out, capacity, kg_per_capita_day, C_bus, V0, A_store, h0_water, __overrides)
+   Parish(; name, population, households, E_annual, hvac_share, e_hvac_household, peak_ratio, t_week, T_in0, P_peak, pv_yield, f_prosumer, E_batt, P_batt, Q_daily, z, h_min, residents, jobs, f_out, capacity, kg_per_capita_day, C_bus, V0, A_store, h0_water, __overrides)
 
 One Lisbon freguesia: its electricity, water, people and waste in one block.
 
-Power: the non-HVAC base demand (`E_annual` scaled by `1 - hvac_share`, so
-heating and cooling are not counted twice) plus the HVAC demand of the
-housing stock, minus rooftop PV, plus what the community battery draws,
-is the net load on the 10 kV bus. The battery sits behind the prosumers'
+Power: the non-HVAC base demand (`E_annual` less the housing stock's own
+annual HVAC energy `households * e_hvac_household`, so heating and cooling
+are not counted twice) plus the HVAC demand of the housing stock, minus
+rooftop PV, plus what the community battery draws, is the net load on the
+10 kV bus. Heating and cooling of offices and shops stay in the base
+profile. The battery sits behind the prosumers'
 meters: it sees PV minus the prosumers' own share of the base demand
 (`f_prosumer`) and charges on surplus, discharges on deficit.
 Water, people and waste go straight to the parish's network ports.
@@ -22,7 +24,8 @@ bus voltage and node head is a state: `bus` (capacitance `C_bus`) on the
 10 kV terminal and `storage` (area `A_store`) on the water node. The
 resulting time constants are seconds to minutes, far below anything the
 city analyses resolve, and they remove all algebraic loops from the
-meshed networks.
+meshed networks. The bus starts in steady state (no charging current), so
+the substations carry the load from the first instant.
 
 ## Parameters:
 
@@ -31,13 +34,14 @@ meshed networks.
 | `population`         | Resident population (people), INE Censos 2021                         | --  |   22700.0 |
 | `households`         | Private households (1), INE Censos 2021                         | --  |   10100.0 |
 | `E_annual`         | Annual electricity consumption including HVAC (Wh/yr)                         | W.h  |   120e9 |
-| `hvac_share`         | Share of E_annual used for space heating and cooling (1)                         | 1  |   0.15 |
+| `hvac_share`         | Unused, kept so existing callers still compile: the HVAC energy removed from E_annual is households * e_hvac_household (1)                         | 1  |   0.15 |
+| `e_hvac_household`         | Annual HVAC electricity per household of the default BuildingStock in a typical Lisbon year (Wh/yr); BuildingsYearTest checks it                         | W.h  |   666.3e3 |
 | `peak_ratio`         | Weekday evening peak of the base demand over its annual mean (1)                         | 1  |   1.6 |
 | `t_week`         | Time since Monday 00:00 at simulation time 0 (s)                         | s  |   0.0 |
 | `T_in0`         | Initial indoor temperature of the housing stock (K)                         | K  |   291.65 |
 | `P_peak`         | Installed rooftop PV at STC (Wp)                         | W  |   708e3 |
 | `pv_yield`         | Annual PV yield used to size the prosumer load (h, i.e. Wh/Wp/yr)                         | h  |   1450.0 |
-| `f_prosumer`         | Share of the base demand behind PV meters; prosumers consume their annual PV yield (1)                         | 1  |   P_peak * pv...vac_share)) |
+| `f_prosumer`         | Share of the base demand behind PV meters; prosumers consume their annual PV yield (1)                         | 1  |   P_peak * pv..._household) |
 | `E_batt`         | Community battery usable capacity (Wh)                         | W*h  |   1.4e6 |
 | `P_batt`         | Community battery charge and discharge rating (W)                         | W  |   350e3 |
 | `Q_daily`         | Mean daily water demand (m^3/day)                         | m3/d  |   6400.0 |
@@ -49,7 +53,7 @@ meshed networks.
 | `capacity`         | Physical capacity for the crowding index (people)                         | --  |   2 * (residents + jobs) |
 | `kg_per_capita_day`         | Mean waste generated per resident (kg/person/day)                         | kg  |   1.4277 |
 | `C_bus`         | Lumped capacitance of the parish 10 kV bus (F); numerical, keeps bus voltage a state                         | F  |   0.05 |
-| `V0`         | Initial bus voltage (V)                         | V  |   9900.0 |
+| `V0`         | Guess for the initial bus voltage (V); the actual start is the steady state                         | V  |   9900.0 |
 | `A_store`         | Plan area of the lumped local storage at the parish water node (m^2)                         | m2  |   50.0 |
 | `h0_water`         | Initial hydraulic head at the parish water node (m)                         | m  |   z + h_min + 20 |
 
@@ -87,7 +91,7 @@ component. ([`WastePort`](@ref))
 | `fill`         | Street bin fill fraction (1)                         | 1  |
 | `p_water`         | Pressure head at the parish (m)                         | m  |
 """
-@component function Parish(; name = nothing, var"population"=Float64(22700.0), var"households"=Float64(10100.0), var"E_annual"=Float64(120000000000.0), var"hvac_share"=0.15, var"peak_ratio"=1.6, var"t_week"=Float64(0.0), var"T_in0"=291.65, var"P_peak"=Float64(708000.0), var"pv_yield"=Float64(1450.0), var"E_batt"=Float64(1400000.0), var"P_batt"=Float64(350000.0), var"Q_daily"=Float64(6400.0), var"z"=Float64(50.0), var"h_min"=Float64(20.0), var"jobs"=Float64(15000.0), var"f_out"=0.5, var"kg_per_capita_day"=1.4277, var"C_bus"=0.05, var"V0"=Float64(9900.0), var"A_store"=Float64(50.0), var"residents"=nothing, var"f_prosumer"=nothing, var"h0_water"=nothing, var"capacity"=nothing, __overrides = Dict{String, Any}())
+@component function Parish(; name = nothing, var"population"=Float64(22700.0), var"households"=Float64(10100.0), var"E_annual"=Float64(120000000000.0), var"hvac_share"=0.15, var"e_hvac_household"=Float64(666300.0), var"peak_ratio"=1.6, var"t_week"=Float64(0.0), var"T_in0"=291.65, var"P_peak"=Float64(708000.0), var"pv_yield"=Float64(1450.0), var"E_batt"=Float64(1400000.0), var"P_batt"=Float64(350000.0), var"Q_daily"=Float64(6400.0), var"z"=Float64(50.0), var"h_min"=Float64(20.0), var"jobs"=Float64(15000.0), var"f_out"=0.5, var"kg_per_capita_day"=1.4277, var"C_bus"=0.05, var"V0"=Float64(9900.0), var"A_store"=Float64(50.0), var"residents"=nothing, var"f_prosumer"=nothing, var"h0_water"=nothing, var"capacity"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -110,6 +114,7 @@ component. ([`WastePort`](@ref))
   haskey(__overrides, "households") && (households = pop!(__overrides, "households"))
   haskey(__overrides, "E_annual") && (E_annual = pop!(__overrides, "E_annual"))
   haskey(__overrides, "hvac_share") && (hvac_share = pop!(__overrides, "hvac_share"))
+  haskey(__overrides, "e_hvac_household") && (e_hvac_household = pop!(__overrides, "e_hvac_household"))
   haskey(__overrides, "peak_ratio") && (peak_ratio = pop!(__overrides, "peak_ratio"))
   haskey(__overrides, "t_week") && (t_week = pop!(__overrides, "t_week"))
   haskey(__overrides, "T_in0") && (T_in0 = pop!(__overrides, "T_in0"))
@@ -133,7 +138,7 @@ component. ([`WastePort`](@ref))
 
   ### Deferred keyword defaults (defaults referencing other keyword arguments)
   isnothing(residents) && (residents = population)
-  isnothing(f_prosumer) && (f_prosumer = P_peak * pv_yield / (E_annual * (1 - hvac_share)))
+  isnothing(f_prosumer) && (f_prosumer = P_peak * pv_yield / (E_annual - households * e_hvac_household))
   isnothing(h0_water) && (h0_water = z + h_min + 20)
   isnothing(capacity) && (capacity = 2 * (residents + jobs))
 
@@ -160,8 +165,11 @@ component. ([`WastePort`](@ref))
   append!(__params, @parameters (E_annual::Real), [description = "Annual electricity consumption including HVAC (Wh/yr)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, E_annual, __local__E_annual)
   __local__hvac_share = hvac_share
-  append!(__params, @parameters (hvac_share::Real), [description = "Share of E_annual used for space heating and cooling (1)"])
+  append!(__params, @parameters (hvac_share::Real), [description = "Unused, kept so existing callers still compile: the HVAC energy removed from E_annual is households * e_hvac_household (1)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, hvac_share, __local__hvac_share)
+  __local__e_hvac_household = e_hvac_household
+  append!(__params, @parameters (e_hvac_household::Real), [description = "Annual HVAC electricity per household of the default BuildingStock in a typical Lisbon year (Wh/yr); BuildingsYearTest checks it"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, e_hvac_household, __local__e_hvac_household)
   __local__peak_ratio = peak_ratio
   append!(__params, @parameters (peak_ratio::Real), [description = "Weekday evening peak of the base demand over its annual mean (1)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, peak_ratio, __local__peak_ratio)
@@ -214,7 +222,7 @@ component. ([`WastePort`](@ref))
   append!(__params, @parameters (C_bus::Real), [description = "Lumped capacitance of the parish 10 kV bus (F); numerical, keeps bus voltage a state", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, C_bus, __local__C_bus)
   __local__V0 = V0
-  append!(__params, @parameters (V0::Real), [description = "Initial bus voltage (V)"])
+  append!(__params, @parameters (V0::Real), [description = "Guess for the initial bus voltage (V); the actual start is the steady state"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, V0, __local__V0)
   __local__A_store = A_store
   append!(__params, @parameters (A_store::Real), [description = "Plan area of the lumped local storage at the parish water node (m^2)"])
@@ -280,7 +288,7 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named waste = DyadCity.WastePort())
   # Subcomponent demand of type DyadCity.PowerDemandProfile
   demand_overrides = __pop_subcomponent_overrides!(__overrides, "demand")
-  push!(__systems, @named demand = DyadCity.PowerDemandProfile(; E_annual=E_annual * (1 - hvac_share), peak_ratio=peak_ratio, t_start=t_week, __overrides = demand_overrides))
+  push!(__systems, @named demand = DyadCity.PowerDemandProfile(; E_annual=E_annual - households * e_hvac_household, peak_ratio=peak_ratio, t_start=t_week, __overrides = demand_overrides))
   # Subcomponent stock of type DyadCity.BuildingStock
   stock_overrides = __pop_subcomponent_overrides!(__overrides, "stock")
   push!(__systems, @named stock = DyadCity.BuildingStock(; households=households, T_in0=T_in0, __overrides = stock_overrides))
@@ -304,7 +312,7 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named tap = DyadCity.WaterParishDemand(; Q_daily=Q_daily, z=z, h_min=h_min, __overrides = tap_overrides))
   # Subcomponent district of type DyadCity.MobilityDistrict
   district_overrides = __pop_subcomponent_overrides!(__overrides, "district")
-  push!(__systems, @named district = DyadCity.MobilityDistrict(; residents=residents, jobs=jobs, f_out=f_out, capacity=capacity, __overrides = district_overrides))
+  push!(__systems, @named district = DyadCity.MobilityDistrict(; residents=residents, jobs=jobs, f_out=f_out, capacity=capacity, t_week=t_week, __overrides = district_overrides))
   # Subcomponent bins of type DyadCity.WasteGeneration
   bins_overrides = __pop_subcomponent_overrides!(__overrides, "bins")
   push!(__systems, @named bins = DyadCity.WasteGeneration(; population=population, kg_per_capita_day=kg_per_capita_day, __overrides = bins_overrides))
@@ -314,6 +322,7 @@ component. ([`WastePort`](@ref))
 
   ### Guesses
   __guesses[p_water] = (h_min + 20)
+  __guesses[bus.v] = (V0)
   isnothing(__ovr_P_base__guess) || (__guesses[P_base] = __ovr_P_base__guess)
   isnothing(__ovr_P_hvac__guess) || (__guesses[P_hvac] = __ovr_P_hvac__guess)
   isnothing(__ovr_P_pv__guess) || (__guesses[P_pv] = __ovr_P_pv__guess)
@@ -325,7 +334,7 @@ component. ([`WastePort`](@ref))
   isnothing(__ovr_p_water__guess) || (__guesses[p_water] = __ovr_p_water__guess)
 
   ### Initialization Equations
-  push!(__initialization_eqs, bus.v ~ V0)
+  push!(__initialization_eqs, bus.i ~ 0)
 
   ### Assertions
   __assertions = []

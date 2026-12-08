@@ -8,7 +8,9 @@
    LisbonColdSnap(; name, __overrides)
 
 A mid-January week, Monday to Monday, 6 K colder than the climatological mean:
-daily lows near 3 C.
+daily lows near 3 C. Heat pumps lose COP as it gets colder and the
+electric heaters in homes without one run longer. Homes start at the
+heating set point, so the cold, not the initial state, drives the load.
 """
 @component function LisbonColdSnap(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -59,7 +61,7 @@ daily lows near 3 C.
   city_dict = Dict{String, Any}()
   city_dict["climate.T_mean"] = ModelingToolkit.default_to_parentscope(284.61)
   merge!(city_dict, city_overrides)
-  push!(__systems, @named city = DyadCity.Lisbon(; day_of_year=Float64(15.0), t_week=Float64(0.0), T_in0=290.15, __overrides = city_dict))
+  push!(__systems, @named city = DyadCity.Lisbon(; day_of_year=Float64(15.0), t_week=Float64(0.0), T_in0=291.65, __overrides = city_dict))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

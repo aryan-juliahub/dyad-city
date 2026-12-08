@@ -118,18 +118,18 @@ are:
 
 | Artifact | What it holds |
 |---|---|
-| `KPITable` | Peaks with their time and place, energy totals, PV share, lowest voltage and pressure head, crowding, waste, and the people, water, waste and energy conservation residuals |
+| `KPITable` | Peaks with their time and place, energy totals, PV share, comfort degree-hours and indoor extremes, lowest voltage and pressure head, crowding, weekday and weekend people at 13:00, waste, and the people, water, waste and energy conservation residuals |
 | `MunicipalitySummary`, `ParishSummary` | One row per municipality (plus a total for a region) and per parish |
 | `CityTimeseries` | City totals every 15 minutes |
 | `PowerPlot`, `MobilityPlot`, `WaterPlot`, `WastePlot` | Demand stack and substation loads; crowding heatmap and commuters; reservoirs and the lowest-pressure parishes; waste held and processed |
 
 | Analysis | Scenario | Peak substation load | Other result |
 |---|---|---|---|
-| `LisbonWinterWeek` | Mid-January week | 493 MW, Mon 20:15 | 867,330 people at 13:00; lowest head 30.0 m (Benfica) |
-| `LisbonSummerDay` | Mid-July Tuesday and Wednesday | 503 MW, Tue 20:00 | Rooftop PV peaks at 12.3 MW, 1.5 % of demand |
-| `LisbonHeatwaveWeek` | July week, 8 K above normal | 567 MW, Thu 20:00 | Cooling saturates at 121 MW |
-| `LisbonColdSnapWeek` | January week, 6 K below normal | 571 MW, Tue 20:00 | Heating saturates at 121 MW |
-| `LisbonSubstationOutageWeek` | January week, Alto São João substation out (N-1) | 495 MW, Mon 20:15 | Avenida carries 113 MW; losses rise from 0.44 % to 0.73 %; lowest bus 9.58 kV (Beato) |
+| `LisbonWinterWeek` | Mid-January week | 555 MW, Thu 20:15 | Heating peaks at 132 MW; 867,326 people at 13:00 on weekdays, 661,524 at weekends |
+| `LisbonSummerDay` | Mid-July Tuesday and Wednesday | 498 MW, Tue 20:00 | Cooling peaks at 15 MW (17 % of homes have air conditioning) |
+| `LisbonHeatwaveWeek` | July week, 8 K above normal | 519 MW, Thu 20:00 | Cooling peaks at 47 MW; homes without air conditioning reach 34 °C, 826 degree-hours outside 18–26 °C per household |
+| `LisbonColdSnapWeek` | January week, 6 K below normal | 657 MW, Thu 20:15 | Heating peaks at 203 MW, homes held near 18 °C (10 degree-hours per household) |
+| `LisbonSubstationOutageWeek` | January week, Alto São João substation out (N-1) | 557 MW, Thu 20:15 | Avenida carries 128 MW; losses rise from 0.50 % to 0.83 %; lowest bus 9.52 kV (Beato) |
 
 The subsystem demos (`SmokeWaterTransient`, `PowerDemoThreeParishesTransient`, ...)
 extend `FocusedTransient`, whose solution plot shows only the variables named in its
@@ -259,8 +259,11 @@ and they are labelled as such in [`data/lisbon.json`](data/lisbon.json):
   transformers or protection.
 - Water mains are linear (head loss ∝ flow). There are no pumps or valves, and the network is
   aggregated to one node per parish.
-- Each parish's housing stock is one lumped RC thermal model with proportional heating and
-  cooling. Offices and other non-domestic buildings are in the base load profile.
+- Each parish's housing stock is two lumped RC thermal models, homes with and without air
+  conditioning, with equipment shares and capacities from the ICESD 2020 household energy
+  survey and a heat-pump COP that follows the outdoor temperature. Offices and other
+  non-domestic buildings, including their heating and cooling, are in the base load profile.
+- Weekend commuting is 36 % of a weekday's (INE IMob 2017); there are no holidays.
 - People move between parishes through a congestion potential. There are no individual
   trips, modes or timetables.
 - Every network node carries a small capacitor (power) or tank (water). They exist for
@@ -268,6 +271,8 @@ and they are labelled as such in [`data/lisbon.json`](data/lisbon.json):
   of the meshed networks. Their time constants are seconds to minutes.
 - Demand profiles are smooth, periodic and deterministic. There is no weather variability,
   holidays or events.
+- The headline table and figures above come from `scripts/run_lisbon.jl` and predate the
+  ICESD-based housing stock and weekend commuting; the analysis table is current.
 
 These are aggregate scenarios for exploring how the subsystems interact. They are not
 validated forecasts of Lisbon's networks.
