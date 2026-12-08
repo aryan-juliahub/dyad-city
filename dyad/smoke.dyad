@@ -48,7 +48,7 @@ metadata {
 end
 
 analysis SmokeWaterTransient
-  extends TransientAnalysis(stop = 20)
+  extends FocusedTransient(stop = 20, plot_vars = "Tank level (m): tank1.level, tank2.level")
   model = SmokeWater()
 end
 
@@ -102,7 +102,7 @@ metadata {
 end
 
 analysis SmokeMobilityTransient
-  extends TransientAnalysis(stop = 200)
+  extends FocusedTransient(stop = 200, plot_vars = "People in each district: d1.N, d2.N")
   model = SmokeMobility()
 end
 

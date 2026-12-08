@@ -198,7 +198,7 @@ metadata {
 end
 
 analysis BuildingsDemoJanuary
-  extends TransientAnalysis(stop = 172800)
+  extends FocusedTransient(stop = 172800, plot_vars = "Temperature (K): climate.T_amb, stock.T_in; Electric heating/cooling (W): stock.P_elec")
   model = BuildingsJanuaryTest()
 end
 
@@ -270,6 +270,6 @@ metadata {
 end
 
 analysis BuildingsDemoJuly
-  extends TransientAnalysis(stop = 172800)
+  extends FocusedTransient(stop = 172800, plot_vars = "Temperature (K): climate.T_amb, stock.T_in; Electric heating/cooling (W): stock.P_elec")
   model = BuildingsJulyTest()
 end

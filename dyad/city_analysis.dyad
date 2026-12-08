@@ -1,0 +1,56 @@
+"""
+A transient run of a whole city, reported as city indicators instead of raw states.
+
+Runs the model like `TransientAnalysis`, then finds the parishes, substations,
+reservoirs, gateways and waste plant in the model by their component types and
+samples them every `sample_dt` seconds. Artifacts: a city overview plot
+(`SimulationSolutionPlot`), focused power, mobility, water and waste plots, a
+KPI table, a per-parish summary and the sampled city time series.
+"""
+partial analysis CityAnalysis
+  extends Analysis
+  "ODE solver"
+  parameter alg::ODEAlg = ODEAlg.Auto()
+  "Start time (s)"
+  parameter start::Time = 0
+  "Stop time (s)"
+  parameter stop::Time
+  "Absolute solver tolerance"
+  parameter abstol::Real = 1e-6
+  "Relative solver tolerance"
+  parameter reltol::Real = 1e-6
+  "Maximum solver step, 0 for no limit (s)"
+  parameter dtmax::Time = 0
+  "Sampling interval of the reported time series (s)"
+  parameter sample_dt::Time = 900
+  "Lowest acceptable service pressure head, for the KPI table (m)"
+  parameter h_service::Length = 20
+  model::EmptyComponent = EmptyComponent()
+end
+
+"""
+A transient run whose solution plot shows only the variables you name.
+
+`plot_vars` lists them as panels separated by `;`, each `Title: var, var` with
+dotted paths into the model, for example
+`"Level (m): tank1.level, tank2.level; Flow: pipe.a.q"`. Every other artifact
+is the same as `TransientAnalysis`.
+"""
+partial analysis FocusedTransient
+  extends Analysis
+  "ODE solver"
+  parameter alg::ODEAlg = ODEAlg.Auto()
+  "Start time (s)"
+  parameter start::Time = 0
+  "Stop time (s)"
+  parameter stop::Time
+  "Absolute solver tolerance"
+  parameter abstol::Real = 1e-6
+  "Relative solver tolerance"
+  parameter reltol::Real = 1e-6
+  "Maximum solver step, 0 for no limit (s)"
+  parameter dtmax::Time = 0
+  "Variables to plot: panels separated by ';', each 'Title: var, var'"
+  parameter plot_vars::String = ""
+  model::EmptyComponent = EmptyComponent()
+end

@@ -5,18 +5,18 @@
 
 
 @doc Markdown.doc"""
-   Amadora(; name, day_of_year, t_week, T_in0, hvac_share, V_nom, V_band, V_hv, R_gsp, out_modelled, inflow_gw_odivelas, inflow_gwx_lisbon, inflow_gwx_sintra, inflow_gwx_cascais, inflow_gwx_oeiras, __overrides)
+   Amadora(; name, day_of_year, t_week, T_in0, hvac_share, V_nom, V_band, V_hv, R_gsp, out_modelled, inflow_gw_odivelas, inflow_gw_loures, inflow_gw_other_municipalities, inflow_gwx_lisbon, inflow_gwx_sintra, inflow_gwx_cascais, inflow_gwx_oeiras, __overrides)
 
-Amadora (synthetic fixture): all 6 freguesias wired into four city networks.
+Amadora: all 6 freguesias wired into four city networks.
 
-One `LisbonClimate` drives every parish. Power: 2 primary substations feed
-their host parishes, and a `PowerFeeder` along each of the 8 adjacency edges
+One `LisbonClimate` drives every parish. Power: 4 primary substations feed
+their host parishes, and a `PowerFeeder` along each of the 9 adjacency edges
 meshes the 10 kV distribution. The substations hang off one REN grid supply point
 (`gsp`, stiff unless `R_gsp > 0`), whose `p` pin is the municipality's HV bus.
 Water: bulk sources fill 2 zone
 reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
-on every adjacency edge distribute it. Mobility: a road on every edge, 2
-rail/metro links and 5 commuter gateways (inflows set by `inflow_<gateway>`).
+on every adjacency edge distribute it. Mobility: a road on every edge, 3
+rail/metro links and 7 commuter gateways (inflows set by `inflow_<gateway>`).
 Waste: one overnight collection route per parish to the shared plant Valorsul, Sao Joao da Talha (Loures),
 which lives outside this component: connect `waste_plant` to it.
 City-level balance variables (people, water, waste, energy) and integrated voltage
@@ -35,11 +35,13 @@ and pressure violations are computed for the tests.
 | `V_hv`         | Open-circuit voltage of the REN grid supply point (V)                         | V  |   60000.0 |
 | `R_gsp`         | Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff                         | Ω  |   0.0 |
 | `out_modelled`         | Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)                         | --  |   0.0 |
-| `inflow_gw_odivelas`         | Commuters entering through Odivelas (fixture) (people/day, negative = net outflow)                         | --  |   3000.0 |
-| `inflow_gwx_lisbon`         | Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)                         | --  |   15000.0 |
-| `inflow_gwx_sintra`         | Commuters entering through commuters from Sintra (modelled in the region) (people/day, negative = net outflow)                         | --  |   7791.0 |
+| `inflow_gw_odivelas`         | Commuters entering through Odivelas (Pontinha e Famoes border; IC16 / Estrada Militar) (people/day, negative = net outflow)                         | --  |   2182.0 |
+| `inflow_gw_loures`         | Commuters entering through Loures (via CRIL IC17 / Odivelas) (people/day, negative = net outflow)                         | --  |   1462.0 |
+| `inflow_gw_other_municipalities`         | Commuters entering through Rest of Portugal (Mafra, Vila Franca, Setubal peninsula, ...) via IC16 / CRIL (people/day, negative = net outflow)                         | --  |   5697.0 |
+| `inflow_gwx_lisbon`         | Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)                         | --  |   4754.0 |
+| `inflow_gwx_sintra`         | Commuters entering through commuters from Sintra (modelled in the region) (people/day, negative = net outflow)                         | --  |   8062.0 |
 | `inflow_gwx_cascais`         | Commuters entering through commuters from Cascais (modelled in the region) (people/day, negative = net outflow)                         | --  |   1382.0 |
-| `inflow_gwx_oeiras`         | Commuters entering through commuters from Oeiras (modelled in the region) (people/day, negative = net outflow)                         | --  |   4000.0 |
+| `inflow_gwx_oeiras`         | Commuters entering through commuters from Oeiras (modelled in the region) (people/day, negative = net outflow)                         | --  |   2580.0 |
 
 ## Connectors
 
@@ -75,7 +77,7 @@ component. ([`WastePort`](@ref))
 | `M_exported`         | Waste delivered to the shared plant since the start (kg)                         | kg  |
 | `waste_balance`         | Waste generated minus waste in bins and delivered to the shared plant (kg)                         | kg  |
 """
-@component function Amadora(; name = nothing, var"day_of_year"=Float64(15.0), var"t_week"=Float64(0.0), var"T_in0"=291.65, var"hvac_share"=0.15, var"V_nom"=Float64(10000.0), var"V_band"=0.1, var"V_hv"=Float64(60000.0), var"R_gsp"=Float64(0.0), var"out_modelled"=Float64(0.0), var"inflow_gw_odivelas"=Float64(3000.0), var"inflow_gwx_lisbon"=Float64(15000.0), var"inflow_gwx_sintra"=Float64(7791.0), var"inflow_gwx_cascais"=Float64(1382.0), var"inflow_gwx_oeiras"=Float64(4000.0), __overrides = Dict{String, Any}())
+@component function Amadora(; name = nothing, var"day_of_year"=Float64(15.0), var"t_week"=Float64(0.0), var"T_in0"=291.65, var"hvac_share"=0.15, var"V_nom"=Float64(10000.0), var"V_band"=0.1, var"V_hv"=Float64(60000.0), var"R_gsp"=Float64(0.0), var"out_modelled"=Float64(0.0), var"inflow_gw_odivelas"=Float64(2182.0), var"inflow_gw_loures"=Float64(1462.0), var"inflow_gw_other_municipalities"=Float64(5697.0), var"inflow_gwx_lisbon"=Float64(4754.0), var"inflow_gwx_sintra"=Float64(8062.0), var"inflow_gwx_cascais"=Float64(1382.0), var"inflow_gwx_oeiras"=Float64(2580.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -104,6 +106,8 @@ component. ([`WastePort`](@ref))
   haskey(__overrides, "R_gsp") && (R_gsp = pop!(__overrides, "R_gsp"))
   haskey(__overrides, "out_modelled") && (out_modelled = pop!(__overrides, "out_modelled"))
   haskey(__overrides, "inflow_gw_odivelas") && (inflow_gw_odivelas = pop!(__overrides, "inflow_gw_odivelas"))
+  haskey(__overrides, "inflow_gw_loures") && (inflow_gw_loures = pop!(__overrides, "inflow_gw_loures"))
+  haskey(__overrides, "inflow_gw_other_municipalities") && (inflow_gw_other_municipalities = pop!(__overrides, "inflow_gw_other_municipalities"))
   haskey(__overrides, "inflow_gwx_lisbon") && (inflow_gwx_lisbon = pop!(__overrides, "inflow_gwx_lisbon"))
   haskey(__overrides, "inflow_gwx_sintra") && (inflow_gwx_sintra = pop!(__overrides, "inflow_gwx_sintra"))
   haskey(__overrides, "inflow_gwx_cascais") && (inflow_gwx_cascais = pop!(__overrides, "inflow_gwx_cascais"))
@@ -150,8 +154,14 @@ component. ([`WastePort`](@ref))
   append!(__params, @parameters (out_modelled::Real), [description = "Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, out_modelled, __local__out_modelled)
   __local__inflow_gw_odivelas = inflow_gw_odivelas
-  append!(__params, @parameters (inflow_gw_odivelas::Real), [description = "Commuters entering through Odivelas (fixture) (people/day, negative = net outflow)"])
+  append!(__params, @parameters (inflow_gw_odivelas::Real), [description = "Commuters entering through Odivelas (Pontinha e Famoes border; IC16 / Estrada Militar) (people/day, negative = net outflow)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_odivelas, __local__inflow_gw_odivelas)
+  __local__inflow_gw_loures = inflow_gw_loures
+  append!(__params, @parameters (inflow_gw_loures::Real), [description = "Commuters entering through Loures (via CRIL IC17 / Odivelas) (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_loures, __local__inflow_gw_loures)
+  __local__inflow_gw_other_municipalities = inflow_gw_other_municipalities
+  append!(__params, @parameters (inflow_gw_other_municipalities::Real), [description = "Commuters entering through Rest of Portugal (Mafra, Vila Franca, Setubal peninsula, ...) via IC16 / CRIL (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_other_municipalities, __local__inflow_gw_other_municipalities)
   __local__inflow_gwx_lisbon = inflow_gwx_lisbon
   append!(__params, @parameters (inflow_gwx_lisbon::Real), [description = "Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gwx_lisbon, __local__inflow_gwx_lisbon)
@@ -271,150 +281,180 @@ component. ([`WastePort`](@ref))
   # Subcomponent gsp of type DyadCity.PowerSubstation
   gsp_overrides = __pop_subcomponent_overrides!(__overrides, "gsp")
   push!(__systems, @named gsp = DyadCity.PowerSubstation(; V_nom=V_hv, R_int=R_gsp, __overrides = gsp_overrides))
-  # Subcomponent encosta_do_sol of type DyadCity.Parish
-  encosta_do_sol_overrides = __pop_subcomponent_overrides!(__overrides, "encosta_do_sol")
-  push!(__systems, @named encosta_do_sol = DyadCity.Parish(; population=Float64(30000), households=Float64(12000), E_annual=Float64(90000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(750000.0), E_batt=Float64(1500000.0), P_batt=Float64(375000.0), Q_daily=Float64(6000), z=Float64(140.0), h0_water=177.71, jobs=Float64(10000.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.3, __overrides = encosta_do_sol_overrides))
-  # Subcomponent falagueira_venda_nova of type DyadCity.Parish
-  falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "falagueira_venda_nova")
-  push!(__systems, @named falagueira_venda_nova = DyadCity.Parish(; population=Float64(25000), households=Float64(10000), E_annual=Float64(75000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(625000.0), E_batt=Float64(1250000.0), P_batt=Float64(312500.0), Q_daily=Float64(5000), z=Float64(120.0), h0_water=178.74, jobs=Float64(9000.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.3, __overrides = falagueira_venda_nova_overrides))
-  # Subcomponent venteira of type DyadCity.Parish
-  venteira_overrides = __pop_subcomponent_overrides!(__overrides, "venteira")
-  push!(__systems, @named venteira = DyadCity.Parish(; population=Float64(25000), households=Float64(10000), E_annual=Float64(75000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(625000.0), E_batt=Float64(1250000.0), P_batt=Float64(312500.0), Q_daily=Float64(5000), z=Float64(130.0), h0_water=178.45, jobs=Float64(14173.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.3, __overrides = venteira_overrides))
-  # Subcomponent mina_de_agua of type DyadCity.Parish
-  mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "mina_de_agua")
-  push!(__systems, @named mina_de_agua = DyadCity.Parish(; population=Float64(40000), households=Float64(16000), E_annual=Float64(120000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1000000.0), E_batt=Float64(2000000.0), P_batt=Float64(500000.0), Q_daily=Float64(8000), z=Float64(170.0), h0_water=218.19, jobs=Float64(11000.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.3, __overrides = mina_de_agua_overrides))
   # Subcomponent aguas_livres of type DyadCity.Parish
   aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "aguas_livres")
-  push!(__systems, @named aguas_livres = DyadCity.Parish(; population=Float64(35000), households=Float64(14000), E_annual=Float64(105000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(875000.0), E_batt=Float64(1750000.0), P_batt=Float64(437500.0), Q_daily=Float64(7000), z=Float64(110.0), h0_water=178.14, jobs=Float64(11000.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.3, __overrides = aguas_livres_overrides))
+  push!(__systems, @named aguas_livres = DyadCity.Parish(; population=Float64(37607), households=Float64(16689), E_annual=Float64(101565000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1722301), E_batt=Float64(3444603), P_batt=Float64(861151), Q_daily=Float64(6223), z=132.1, h0_water=167.94, jobs=Float64(10880.0), f_out=0.1438 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = aguas_livres_overrides))
   # Subcomponent alfragide of type DyadCity.Parish
   alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "alfragide")
-  push!(__systems, @named alfragide = DyadCity.Parish(; population=Float64(15000), households=Float64(6000), E_annual=Float64(45000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(375000.0), E_batt=Float64(750000.0), P_batt=Float64(187500.0), Q_daily=Float64(3000), z=Float64(120.0), h0_water=177.97, jobs=Float64(10000.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.3, __overrides = alfragide_overrides))
-  # Subcomponent se_am_b of type DyadCity.PowerHVSubstation
-  se_am_b_overrides = __pop_subcomponent_overrides!(__overrides, "se_am_b")
-  push!(__systems, @named se_am_b = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_am_b_overrides))
-  # Subcomponent pf_se_am_b of type DyadCity.PowerFeeder
-  pf_se_am_b_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_am_b")
-  push!(__systems, @named pf_se_am_b = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_am_b_overrides))
-  # Subcomponent se_am_d of type DyadCity.PowerHVSubstation
-  se_am_d_overrides = __pop_subcomponent_overrides!(__overrides, "se_am_d")
-  push!(__systems, @named se_am_d = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_am_d_overrides))
-  # Subcomponent pf_se_am_d of type DyadCity.PowerFeeder
-  pf_se_am_d_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_am_d")
-  push!(__systems, @named pf_se_am_d = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_am_d_overrides))
-  # Subcomponent pf_encosta_do_sol_falagueira_venda_nova of type DyadCity.PowerFeeder
-  pf_encosta_do_sol_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "pf_encosta_do_sol_falagueira_venda_nova")
-  push!(__systems, @named pf_encosta_do_sol_falagueira_venda_nova = DyadCity.PowerFeeder(; length=Float64(1736.0), n_parallel=Float64(12.0), __overrides = pf_encosta_do_sol_falagueira_venda_nova_overrides))
-  # Subcomponent pf_encosta_do_sol_mina_de_agua of type DyadCity.PowerFeeder
-  pf_encosta_do_sol_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "pf_encosta_do_sol_mina_de_agua")
-  push!(__systems, @named pf_encosta_do_sol_mina_de_agua = DyadCity.PowerFeeder(; length=Float64(4414.0), n_parallel=Float64(12.0), __overrides = pf_encosta_do_sol_mina_de_agua_overrides))
-  # Subcomponent pf_falagueira_venda_nova_venteira of type DyadCity.PowerFeeder
-  pf_falagueira_venda_nova_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "pf_falagueira_venda_nova_venteira")
-  push!(__systems, @named pf_falagueira_venda_nova_venteira = DyadCity.PowerFeeder(; length=Float64(1634.0), n_parallel=Float64(12.0), __overrides = pf_falagueira_venda_nova_venteira_overrides))
-  # Subcomponent pf_falagueira_venda_nova_aguas_livres of type DyadCity.PowerFeeder
-  pf_falagueira_venda_nova_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "pf_falagueira_venda_nova_aguas_livres")
-  push!(__systems, @named pf_falagueira_venda_nova_aguas_livres = DyadCity.PowerFeeder(; length=Float64(1301.0), n_parallel=Float64(12.0), __overrides = pf_falagueira_venda_nova_aguas_livres_overrides))
-  # Subcomponent pf_venteira_mina_de_agua of type DyadCity.PowerFeeder
-  pf_venteira_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "pf_venteira_mina_de_agua")
-  push!(__systems, @named pf_venteira_mina_de_agua = DyadCity.PowerFeeder(; length=Float64(3103.0), n_parallel=Float64(12.0), __overrides = pf_venteira_mina_de_agua_overrides))
-  # Subcomponent pf_venteira_aguas_livres of type DyadCity.PowerFeeder
-  pf_venteira_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "pf_venteira_aguas_livres")
-  push!(__systems, @named pf_venteira_aguas_livres = DyadCity.PowerFeeder(; length=Float64(1575.0), n_parallel=Float64(12.0), __overrides = pf_venteira_aguas_livres_overrides))
-  # Subcomponent pf_venteira_alfragide of type DyadCity.PowerFeeder
-  pf_venteira_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "pf_venteira_alfragide")
-  push!(__systems, @named pf_venteira_alfragide = DyadCity.PowerFeeder(; length=Float64(3116.0), n_parallel=Float64(12.0), __overrides = pf_venteira_alfragide_overrides))
+  push!(__systems, @named alfragide = DyadCity.Parish(; population=Float64(16837), households=Float64(6639), E_annual=Float64(44258000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(685143), E_batt=Float64(1370287), P_batt=Float64(342572), Q_daily=Float64(2786), z=123.6, h0_water=168.42, jobs=Float64(5460.0), f_out=0.1475 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = alfragide_overrides))
+  # Subcomponent encosta_do_sol of type DyadCity.Parish
+  encosta_do_sol_overrides = __pop_subcomponent_overrides!(__overrides, "encosta_do_sol")
+  push!(__systems, @named encosta_do_sol = DyadCity.Parish(; population=Float64(27093), households=Float64(11247), E_annual=Float64(71940000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1160688), E_batt=Float64(2321376), P_batt=Float64(580344), Q_daily=Float64(4483), z=98.4, h0_water=168.59, jobs=Float64(7320.0), f_out=0.141 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = encosta_do_sol_overrides))
+  # Subcomponent falagueira_venda_nova of type DyadCity.Parish
+  falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "falagueira_venda_nova")
+  push!(__systems, @named falagueira_venda_nova = DyadCity.Parish(; population=Float64(20788), households=Float64(9377), E_annual=Float64(57261000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(967705), E_batt=Float64(1935409), P_batt=Float64(483852), Q_daily=Float64(3440), z=Float64(107.0), h0_water=168.97, jobs=Float64(5350.0), f_out=0.1364 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = falagueira_venda_nova_overrides))
+  # Subcomponent mina_de_agua of type DyadCity.Parish
+  mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "mina_de_agua")
+  push!(__systems, @named mina_de_agua = DyadCity.Parish(; population=Float64(42961), households=Float64(17429), E_annual=Float64(114853000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1798669), E_batt=Float64(3597339), P_batt=Float64(899335), Q_daily=Float64(7109), z=194.5, h0_water=228.4, jobs=Float64(13250.0), f_out=0.153 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = mina_de_agua_overrides))
+  # Subcomponent venteira of type DyadCity.Parish
+  venteira_overrides = __pop_subcomponent_overrides!(__overrides, "venteira")
+  push!(__systems, @named venteira = DyadCity.Parish(; population=Float64(26168), households=Float64(12158), E_annual=Float64(73704000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1254703), E_batt=Float64(2509406), P_batt=Float64(627352), Q_daily=Float64(4330), z=151.1, h0_water=223.92, jobs=Float64(8780.0), f_out=0.1452 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = venteira_overrides))
+  # Subcomponent se_venda_nova of type DyadCity.PowerHVSubstation
+  se_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "se_venda_nova")
+  push!(__systems, @named se_venda_nova = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_venda_nova_overrides))
+  # Subcomponent pf_se_venda_nova of type DyadCity.PowerFeeder
+  pf_se_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_venda_nova")
+  push!(__systems, @named pf_se_venda_nova = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_venda_nova_overrides))
+  # Subcomponent se_casal_de_sao_bras of type DyadCity.PowerHVSubstation
+  se_casal_de_sao_bras_overrides = __pop_subcomponent_overrides!(__overrides, "se_casal_de_sao_bras")
+  push!(__systems, @named se_casal_de_sao_bras = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_casal_de_sao_bras_overrides))
+  # Subcomponent pf_se_casal_de_sao_bras of type DyadCity.PowerFeeder
+  pf_se_casal_de_sao_bras_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_casal_de_sao_bras")
+  push!(__systems, @named pf_se_casal_de_sao_bras = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_casal_de_sao_bras_overrides))
+  # Subcomponent se_venteira of type DyadCity.PowerHVSubstation
+  se_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "se_venteira")
+  push!(__systems, @named se_venteira = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_venteira_overrides))
+  # Subcomponent pf_se_venteira of type DyadCity.PowerFeeder
+  pf_se_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_venteira")
+  push!(__systems, @named pf_se_venteira = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_venteira_overrides))
+  # Subcomponent se_reboleira of type DyadCity.PowerHVSubstation
+  se_reboleira_overrides = __pop_subcomponent_overrides!(__overrides, "se_reboleira")
+  push!(__systems, @named se_reboleira = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_reboleira_overrides))
+  # Subcomponent pf_se_reboleira of type DyadCity.PowerFeeder
+  pf_se_reboleira_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_reboleira")
+  push!(__systems, @named pf_se_reboleira = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_reboleira_overrides))
   # Subcomponent pf_aguas_livres_alfragide of type DyadCity.PowerFeeder
   pf_aguas_livres_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "pf_aguas_livres_alfragide")
-  push!(__systems, @named pf_aguas_livres_alfragide = DyadCity.PowerFeeder(; length=Float64(1933.0), n_parallel=Float64(12.0), __overrides = pf_aguas_livres_alfragide_overrides))
-  # Subcomponent src_simas of type DyadCity.WaterSource
-  src_simas_overrides = __pop_subcomponent_overrides!(__overrides, "src_simas")
-  push!(__systems, @named src_simas = DyadCity.WaterSource(; h_source=Float64(260.0), __overrides = src_simas_overrides))
-  # Subcomponent res_am_low of type DyadCity.WaterReservoir
-  res_am_low_overrides = __pop_subcomponent_overrides!(__overrides, "res_am_low")
-  push!(__systems, @named res_am_low = DyadCity.WaterReservoir(; area=Float64(9000.0), h0=Float64(4.0), z_base=Float64(175.0), __overrides = res_am_low_overrides))
-  # Subcomponent aq_res_am_low of type DyadCity.WaterMain
-  aq_res_am_low_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_am_low")
-  push!(__systems, @named aq_res_am_low = DyadCity.WaterMain(; R=290.3742, __overrides = aq_res_am_low_overrides))
-  # Subcomponent res_am_high of type DyadCity.WaterReservoir
-  res_am_high_overrides = __pop_subcomponent_overrides!(__overrides, "res_am_high")
-  push!(__systems, @named res_am_high = DyadCity.WaterReservoir(; area=Float64(3000.0), h0=Float64(4.0), z_base=Float64(215.0), __overrides = res_am_high_overrides))
-  # Subcomponent aq_res_am_high of type DyadCity.WaterMain
-  aq_res_am_high_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_am_high")
-  push!(__systems, @named aq_res_am_high = DyadCity.WaterMain(; R=357.8657, __overrides = aq_res_am_high_overrides))
-  # Subcomponent wm_res_am_low_encosta_do_sol of type DyadCity.WaterMain
-  wm_res_am_low_encosta_do_sol_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_am_low_encosta_do_sol")
-  push!(__systems, @named wm_res_am_low_encosta_do_sol = DyadCity.WaterMain(; R=21.67017, __overrides = wm_res_am_low_encosta_do_sol_overrides))
-  # Subcomponent wm_res_am_low_falagueira_venda_nova of type DyadCity.WaterMain
-  wm_res_am_low_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_am_low_falagueira_venda_nova")
-  push!(__systems, @named wm_res_am_low_falagueira_venda_nova = DyadCity.WaterMain(; R=4.449113, __overrides = wm_res_am_low_falagueira_venda_nova_overrides))
-  # Subcomponent wm_res_am_low_venteira of type DyadCity.WaterMain
-  wm_res_am_low_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_am_low_venteira")
-  push!(__systems, @named wm_res_am_low_venteira = DyadCity.WaterMain(; R=12.0783, __overrides = wm_res_am_low_venteira_overrides))
-  # Subcomponent wm_res_am_low_aguas_livres of type DyadCity.WaterMain
-  wm_res_am_low_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_am_low_aguas_livres")
-  push!(__systems, @named wm_res_am_low_aguas_livres = DyadCity.WaterMain(; R=10.66896, __overrides = wm_res_am_low_aguas_livres_overrides))
-  # Subcomponent wm_res_am_low_alfragide of type DyadCity.WaterMain
-  wm_res_am_low_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_am_low_alfragide")
-  push!(__systems, @named wm_res_am_low_alfragide = DyadCity.WaterMain(; R=29.9685, __overrides = wm_res_am_low_alfragide_overrides))
-  # Subcomponent wm_res_am_high_mina_de_agua of type DyadCity.WaterMain
-  wm_res_am_high_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_am_high_mina_de_agua")
-  push!(__systems, @named wm_res_am_high_mina_de_agua = DyadCity.WaterMain(; R=7.110424, __overrides = wm_res_am_high_mina_de_agua_overrides))
-  # Subcomponent wm_encosta_do_sol_falagueira_venda_nova of type DyadCity.WaterMain
-  wm_encosta_do_sol_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "wm_encosta_do_sol_falagueira_venda_nova")
-  push!(__systems, @named wm_encosta_do_sol_falagueira_venda_nova = DyadCity.WaterMain(; R=1735.721, __overrides = wm_encosta_do_sol_falagueira_venda_nova_overrides))
-  # Subcomponent wm_encosta_do_sol_mina_de_agua of type DyadCity.WaterMain
-  wm_encosta_do_sol_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "wm_encosta_do_sol_mina_de_agua")
-  push!(__systems, @named wm_encosta_do_sol_mina_de_agua = DyadCity.WaterMain(; R=4413.631, __overrides = wm_encosta_do_sol_mina_de_agua_overrides))
-  # Subcomponent wm_falagueira_venda_nova_venteira of type DyadCity.WaterMain
-  wm_falagueira_venda_nova_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "wm_falagueira_venda_nova_venteira")
-  push!(__systems, @named wm_falagueira_venda_nova_venteira = DyadCity.WaterMain(; R=1634.005, __overrides = wm_falagueira_venda_nova_venteira_overrides))
-  # Subcomponent wm_falagueira_venda_nova_aguas_livres of type DyadCity.WaterMain
-  wm_falagueira_venda_nova_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "wm_falagueira_venda_nova_aguas_livres")
-  push!(__systems, @named wm_falagueira_venda_nova_aguas_livres = DyadCity.WaterMain(; R=1300.981, __overrides = wm_falagueira_venda_nova_aguas_livres_overrides))
-  # Subcomponent wm_venteira_mina_de_agua of type DyadCity.WaterMain
-  wm_venteira_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "wm_venteira_mina_de_agua")
-  push!(__systems, @named wm_venteira_mina_de_agua = DyadCity.WaterMain(; R=3103.025, __overrides = wm_venteira_mina_de_agua_overrides))
-  # Subcomponent wm_venteira_aguas_livres of type DyadCity.WaterMain
-  wm_venteira_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "wm_venteira_aguas_livres")
-  push!(__systems, @named wm_venteira_aguas_livres = DyadCity.WaterMain(; R=1575.494, __overrides = wm_venteira_aguas_livres_overrides))
-  # Subcomponent wm_venteira_alfragide of type DyadCity.WaterMain
-  wm_venteira_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "wm_venteira_alfragide")
-  push!(__systems, @named wm_venteira_alfragide = DyadCity.WaterMain(; R=3116.484, __overrides = wm_venteira_alfragide_overrides))
+  push!(__systems, @named pf_aguas_livres_alfragide = DyadCity.PowerFeeder(; length=Float64(1592.0), n_parallel=Float64(6.0), __overrides = pf_aguas_livres_alfragide_overrides))
+  # Subcomponent pf_aguas_livres_falagueira_venda_nova of type DyadCity.PowerFeeder
+  pf_aguas_livres_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "pf_aguas_livres_falagueira_venda_nova")
+  push!(__systems, @named pf_aguas_livres_falagueira_venda_nova = DyadCity.PowerFeeder(; length=Float64(1818.0), n_parallel=Float64(6.0), __overrides = pf_aguas_livres_falagueira_venda_nova_overrides))
+  # Subcomponent pf_aguas_livres_venteira of type DyadCity.PowerFeeder
+  pf_aguas_livres_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "pf_aguas_livres_venteira")
+  push!(__systems, @named pf_aguas_livres_venteira = DyadCity.PowerFeeder(; length=Float64(2539.0), n_parallel=Float64(6.0), __overrides = pf_aguas_livres_venteira_overrides))
+  # Subcomponent pf_alfragide_venteira of type DyadCity.PowerFeeder
+  pf_alfragide_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "pf_alfragide_venteira")
+  push!(__systems, @named pf_alfragide_venteira = DyadCity.PowerFeeder(; length=Float64(3324.0), n_parallel=Float64(6.0), __overrides = pf_alfragide_venteira_overrides))
+  # Subcomponent pf_encosta_do_sol_falagueira_venda_nova of type DyadCity.PowerFeeder
+  pf_encosta_do_sol_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "pf_encosta_do_sol_falagueira_venda_nova")
+  push!(__systems, @named pf_encosta_do_sol_falagueira_venda_nova = DyadCity.PowerFeeder(; length=Float64(1735.0), n_parallel=Float64(6.0), __overrides = pf_encosta_do_sol_falagueira_venda_nova_overrides))
+  # Subcomponent pf_encosta_do_sol_mina_de_agua of type DyadCity.PowerFeeder
+  pf_encosta_do_sol_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "pf_encosta_do_sol_mina_de_agua")
+  push!(__systems, @named pf_encosta_do_sol_mina_de_agua = DyadCity.PowerFeeder(; length=Float64(2824.0), n_parallel=Float64(6.0), __overrides = pf_encosta_do_sol_mina_de_agua_overrides))
+  # Subcomponent pf_falagueira_venda_nova_mina_de_agua of type DyadCity.PowerFeeder
+  pf_falagueira_venda_nova_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "pf_falagueira_venda_nova_mina_de_agua")
+  push!(__systems, @named pf_falagueira_venda_nova_mina_de_agua = DyadCity.PowerFeeder(; length=Float64(3419.0), n_parallel=Float64(6.0), __overrides = pf_falagueira_venda_nova_mina_de_agua_overrides))
+  # Subcomponent pf_falagueira_venda_nova_venteira of type DyadCity.PowerFeeder
+  pf_falagueira_venda_nova_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "pf_falagueira_venda_nova_venteira")
+  push!(__systems, @named pf_falagueira_venda_nova_venteira = DyadCity.PowerFeeder(; length=Float64(3040.0), n_parallel=Float64(6.0), __overrides = pf_falagueira_venda_nova_venteira_overrides))
+  # Subcomponent pf_mina_de_agua_venteira of type DyadCity.PowerFeeder
+  pf_mina_de_agua_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "pf_mina_de_agua_venteira")
+  push!(__systems, @named pf_mina_de_agua_venteira = DyadCity.PowerFeeder(; length=Float64(4492.0), n_parallel=Float64(6.0), __overrides = pf_mina_de_agua_venteira_overrides))
+  # Subcomponent src_epal_amadora of type DyadCity.WaterSource
+  src_epal_amadora_overrides = __pop_subcomponent_overrides!(__overrides, "src_epal_amadora")
+  push!(__systems, @named src_epal_amadora = DyadCity.WaterSource(; h_source=Float64(260.0), __overrides = src_epal_amadora_overrides))
+  # Subcomponent res_amadora_serra_da_mira of type DyadCity.WaterReservoir
+  res_amadora_serra_da_mira_overrides = __pop_subcomponent_overrides!(__overrides, "res_amadora_serra_da_mira")
+  push!(__systems, @named res_amadora_serra_da_mira = DyadCity.WaterReservoir(; area=Float64(5393), h0=Float64(4.0), z_base=Float64(225.0), __overrides = res_amadora_serra_da_mira_overrides))
+  # Subcomponent aq_res_amadora_serra_da_mira of type DyadCity.WaterMain
+  aq_res_amadora_serra_da_mira_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_amadora_serra_da_mira")
+  push!(__systems, @named aq_res_amadora_serra_da_mira = DyadCity.WaterMain(; R=136.0981, __overrides = aq_res_amadora_serra_da_mira_overrides))
+  # Subcomponent res_amadora_baixa of type DyadCity.WaterReservoir
+  res_amadora_baixa_overrides = __pop_subcomponent_overrides!(__overrides, "res_amadora_baixa")
+  push!(__systems, @named res_amadora_baixa = DyadCity.WaterReservoir(; area=Float64(7983), h0=Float64(4.0), z_base=Float64(165.0), __overrides = res_amadora_baixa_overrides))
+  # Subcomponent aq_res_amadora_baixa of type DyadCity.WaterMain
+  aq_res_amadora_baixa_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_amadora_baixa")
+  push!(__systems, @named aq_res_amadora_baixa = DyadCity.WaterMain(; R=904.6516, __overrides = aq_res_amadora_baixa_overrides))
+  # Subcomponent wm_res_amadora_serra_da_mira_mina_de_agua of type DyadCity.WaterMain
+  wm_res_amadora_serra_da_mira_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_amadora_serra_da_mira_mina_de_agua")
+  push!(__systems, @named wm_res_amadora_serra_da_mira_mina_de_agua = DyadCity.WaterMain(; R=4.953996, __overrides = wm_res_amadora_serra_da_mira_mina_de_agua_overrides))
+  # Subcomponent wm_res_amadora_serra_da_mira_venteira of type DyadCity.WaterMain
+  wm_res_amadora_serra_da_mira_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_amadora_serra_da_mira_venteira")
+  push!(__systems, @named wm_res_amadora_serra_da_mira_venteira = DyadCity.WaterMain(; R=47.90763, __overrides = wm_res_amadora_serra_da_mira_venteira_overrides))
+  # Subcomponent wm_res_amadora_baixa_aguas_livres of type DyadCity.WaterMain
+  wm_res_amadora_baixa_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_amadora_baixa_aguas_livres")
+  push!(__systems, @named wm_res_amadora_baixa_aguas_livres = DyadCity.WaterMain(; R=21.52275, __overrides = wm_res_amadora_baixa_aguas_livres_overrides))
+  # Subcomponent wm_res_amadora_baixa_alfragide of type DyadCity.WaterMain
+  wm_res_amadora_baixa_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_amadora_baixa_alfragide")
+  push!(__systems, @named wm_res_amadora_baixa_alfragide = DyadCity.WaterMain(; R=36.57262, __overrides = wm_res_amadora_baixa_alfragide_overrides))
+  # Subcomponent wm_res_amadora_baixa_encosta_do_sol of type DyadCity.WaterMain
+  wm_res_amadora_baixa_encosta_do_sol_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_amadora_baixa_encosta_do_sol")
+  push!(__systems, @named wm_res_amadora_baixa_encosta_do_sol = DyadCity.WaterMain(; R=13.58844, __overrides = wm_res_amadora_baixa_encosta_do_sol_overrides))
+  # Subcomponent wm_res_amadora_baixa_falagueira_venda_nova of type DyadCity.WaterMain
+  wm_res_amadora_baixa_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_amadora_baixa_falagueira_venda_nova")
+  push!(__systems, @named wm_res_amadora_baixa_falagueira_venda_nova = DyadCity.WaterMain(; R=5.671296, __overrides = wm_res_amadora_baixa_falagueira_venda_nova_overrides))
   # Subcomponent wm_aguas_livres_alfragide of type DyadCity.WaterMain
   wm_aguas_livres_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "wm_aguas_livres_alfragide")
-  push!(__systems, @named wm_aguas_livres_alfragide = DyadCity.WaterMain(; R=1932.554, __overrides = wm_aguas_livres_alfragide_overrides))
+  push!(__systems, @named wm_aguas_livres_alfragide = DyadCity.WaterMain(; R=1591.774, __overrides = wm_aguas_livres_alfragide_overrides))
+  # Subcomponent wm_aguas_livres_falagueira_venda_nova of type DyadCity.WaterMain
+  wm_aguas_livres_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "wm_aguas_livres_falagueira_venda_nova")
+  push!(__systems, @named wm_aguas_livres_falagueira_venda_nova = DyadCity.WaterMain(; R=1818.087, __overrides = wm_aguas_livres_falagueira_venda_nova_overrides))
+  # Subcomponent wm_aguas_livres_venteira of type DyadCity.WaterMain
+  wm_aguas_livres_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "wm_aguas_livres_venteira")
+  push!(__systems, @named wm_aguas_livres_venteira = DyadCity.WaterMain(; R=2538.731, __overrides = wm_aguas_livres_venteira_overrides))
+  # Subcomponent wm_alfragide_venteira of type DyadCity.WaterMain
+  wm_alfragide_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "wm_alfragide_venteira")
+  push!(__systems, @named wm_alfragide_venteira = DyadCity.WaterMain(; R=3324.175, __overrides = wm_alfragide_venteira_overrides))
+  # Subcomponent wm_encosta_do_sol_falagueira_venda_nova of type DyadCity.WaterMain
+  wm_encosta_do_sol_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "wm_encosta_do_sol_falagueira_venda_nova")
+  push!(__systems, @named wm_encosta_do_sol_falagueira_venda_nova = DyadCity.WaterMain(; R=1735.291, __overrides = wm_encosta_do_sol_falagueira_venda_nova_overrides))
+  # Subcomponent wm_encosta_do_sol_mina_de_agua of type DyadCity.WaterMain
+  wm_encosta_do_sol_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "wm_encosta_do_sol_mina_de_agua")
+  push!(__systems, @named wm_encosta_do_sol_mina_de_agua = DyadCity.WaterMain(; R=2824.035, __overrides = wm_encosta_do_sol_mina_de_agua_overrides))
+  # Subcomponent wm_falagueira_venda_nova_mina_de_agua of type DyadCity.WaterMain
+  wm_falagueira_venda_nova_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "wm_falagueira_venda_nova_mina_de_agua")
+  push!(__systems, @named wm_falagueira_venda_nova_mina_de_agua = DyadCity.WaterMain(; R=3419.274, __overrides = wm_falagueira_venda_nova_mina_de_agua_overrides))
+  # Subcomponent wm_falagueira_venda_nova_venteira of type DyadCity.WaterMain
+  wm_falagueira_venda_nova_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "wm_falagueira_venda_nova_venteira")
+  push!(__systems, @named wm_falagueira_venda_nova_venteira = DyadCity.WaterMain(; R=3040.463, __overrides = wm_falagueira_venda_nova_venteira_overrides))
+  # Subcomponent wm_mina_de_agua_venteira of type DyadCity.WaterMain
+  wm_mina_de_agua_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "wm_mina_de_agua_venteira")
+  push!(__systems, @named wm_mina_de_agua_venteira = DyadCity.WaterMain(; R=4492.37, __overrides = wm_mina_de_agua_venteira_overrides))
+  # Subcomponent road_aguas_livres_alfragide of type DyadCity.MobilityRoad
+  road_aguas_livres_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "road_aguas_livres_alfragide")
+  push!(__systems, @named road_aguas_livres_alfragide = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_aguas_livres_alfragide_overrides))
+  # Subcomponent road_aguas_livres_falagueira_venda_nova of type DyadCity.MobilityRoad
+  road_aguas_livres_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "road_aguas_livres_falagueira_venda_nova")
+  push!(__systems, @named road_aguas_livres_falagueira_venda_nova = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_aguas_livres_falagueira_venda_nova_overrides))
+  # Subcomponent road_aguas_livres_venteira of type DyadCity.MobilityRoad
+  road_aguas_livres_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "road_aguas_livres_venteira")
+  push!(__systems, @named road_aguas_livres_venteira = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_aguas_livres_venteira_overrides))
+  # Subcomponent road_alfragide_venteira of type DyadCity.MobilityRoad
+  road_alfragide_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "road_alfragide_venteira")
+  push!(__systems, @named road_alfragide_venteira = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_alfragide_venteira_overrides))
   # Subcomponent road_encosta_do_sol_falagueira_venda_nova of type DyadCity.MobilityRoad
   road_encosta_do_sol_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "road_encosta_do_sol_falagueira_venda_nova")
   push!(__systems, @named road_encosta_do_sol_falagueira_venda_nova = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_encosta_do_sol_falagueira_venda_nova_overrides))
   # Subcomponent road_encosta_do_sol_mina_de_agua of type DyadCity.MobilityRoad
   road_encosta_do_sol_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "road_encosta_do_sol_mina_de_agua")
   push!(__systems, @named road_encosta_do_sol_mina_de_agua = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_encosta_do_sol_mina_de_agua_overrides))
+  # Subcomponent road_falagueira_venda_nova_mina_de_agua of type DyadCity.MobilityRoad
+  road_falagueira_venda_nova_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "road_falagueira_venda_nova_mina_de_agua")
+  push!(__systems, @named road_falagueira_venda_nova_mina_de_agua = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_falagueira_venda_nova_mina_de_agua_overrides))
   # Subcomponent road_falagueira_venda_nova_venteira of type DyadCity.MobilityRoad
   road_falagueira_venda_nova_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "road_falagueira_venda_nova_venteira")
   push!(__systems, @named road_falagueira_venda_nova_venteira = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_falagueira_venda_nova_venteira_overrides))
-  # Subcomponent road_falagueira_venda_nova_aguas_livres of type DyadCity.MobilityRoad
-  road_falagueira_venda_nova_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "road_falagueira_venda_nova_aguas_livres")
-  push!(__systems, @named road_falagueira_venda_nova_aguas_livres = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_falagueira_venda_nova_aguas_livres_overrides))
-  # Subcomponent road_venteira_mina_de_agua of type DyadCity.MobilityRoad
-  road_venteira_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "road_venteira_mina_de_agua")
-  push!(__systems, @named road_venteira_mina_de_agua = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_venteira_mina_de_agua_overrides))
-  # Subcomponent road_venteira_aguas_livres of type DyadCity.MobilityRoad
-  road_venteira_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "road_venteira_aguas_livres")
-  push!(__systems, @named road_venteira_aguas_livres = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_venteira_aguas_livres_overrides))
-  # Subcomponent road_venteira_alfragide of type DyadCity.MobilityRoad
-  road_venteira_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "road_venteira_alfragide")
-  push!(__systems, @named road_venteira_alfragide = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_venteira_alfragide_overrides))
-  # Subcomponent road_aguas_livres_alfragide of type DyadCity.MobilityRoad
-  road_aguas_livres_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "road_aguas_livres_alfragide")
-  push!(__systems, @named road_aguas_livres_alfragide = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_aguas_livres_alfragide_overrides))
-  # Subcomponent metro_azul_amadora_encosta_do_sol_falagueira_venda_nova of type DyadCity.MobilityMetroLink
-  metro_azul_amadora_encosta_do_sol_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "metro_azul_amadora_encosta_do_sol_falagueira_venda_nova")
-  push!(__systems, @named metro_azul_amadora_encosta_do_sol_falagueira_venda_nova = DyadCity.MobilityMetroLink(; k=Float64(300.0), __overrides = metro_azul_amadora_encosta_do_sol_falagueira_venda_nova_overrides))
-  # Subcomponent metro_azul_amadora_falagueira_venda_nova_aguas_livres of type DyadCity.MobilityMetroLink
-  metro_azul_amadora_falagueira_venda_nova_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "metro_azul_amadora_falagueira_venda_nova_aguas_livres")
-  push!(__systems, @named metro_azul_amadora_falagueira_venda_nova_aguas_livres = DyadCity.MobilityMetroLink(; k=Float64(300.0), __overrides = metro_azul_amadora_falagueira_venda_nova_aguas_livres_overrides))
+  # Subcomponent road_mina_de_agua_venteira of type DyadCity.MobilityRoad
+  road_mina_de_agua_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "road_mina_de_agua_venteira")
+  push!(__systems, @named road_mina_de_agua_venteira = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_mina_de_agua_venteira_overrides))
+  # Subcomponent metro_azul_falagueira_venda_nova_encosta_do_sol of type DyadCity.MobilityMetroLink
+  metro_azul_falagueira_venda_nova_encosta_do_sol_overrides = __pop_subcomponent_overrides!(__overrides, "metro_azul_falagueira_venda_nova_encosta_do_sol")
+  push!(__systems, @named metro_azul_falagueira_venda_nova_encosta_do_sol = DyadCity.MobilityMetroLink(; k=Float64(300.0), __overrides = metro_azul_falagueira_venda_nova_encosta_do_sol_overrides))
+  # Subcomponent metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova of type DyadCity.MobilityMetroLink
+  metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova")
+  push!(__systems, @named metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova = DyadCity.MobilityMetroLink(; k=Float64(300.0), __overrides = metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova_overrides))
+  # Subcomponent metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres of type DyadCity.MobilityMetroLink
+  metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres")
+  push!(__systems, @named metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres = DyadCity.MobilityMetroLink(; k=Float64(300.0), __overrides = metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres_overrides))
   # Subcomponent gw_odivelas of type DyadCity.MobilityGateway
   gw_odivelas_overrides = __pop_subcomponent_overrides!(__overrides, "gw_odivelas")
   push!(__systems, @named gw_odivelas = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_odivelas, __overrides = gw_odivelas_overrides))
+  # Subcomponent gw_loures of type DyadCity.MobilityGateway
+  gw_loures_overrides = __pop_subcomponent_overrides!(__overrides, "gw_loures")
+  push!(__systems, @named gw_loures = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_loures, __overrides = gw_loures_overrides))
+  # Subcomponent gw_other_municipalities of type DyadCity.MobilityGateway
+  gw_other_municipalities_overrides = __pop_subcomponent_overrides!(__overrides, "gw_other_municipalities")
+  push!(__systems, @named gw_other_municipalities = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_other_municipalities, __overrides = gw_other_municipalities_overrides))
   # Subcomponent gwx_lisbon of type DyadCity.MobilityGateway
   gwx_lisbon_overrides = __pop_subcomponent_overrides!(__overrides, "gwx_lisbon")
   push!(__systems, @named gwx_lisbon = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_lisbon, __overrides = gwx_lisbon_overrides))
@@ -427,24 +467,24 @@ component. ([`WastePort`](@ref))
   # Subcomponent gwx_oeiras of type DyadCity.MobilityGateway
   gwx_oeiras_overrides = __pop_subcomponent_overrides!(__overrides, "gwx_oeiras")
   push!(__systems, @named gwx_oeiras = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_oeiras, __overrides = gwx_oeiras_overrides))
-  # Subcomponent route_encosta_do_sol of type DyadCity.WasteCollectionRoute
-  route_encosta_do_sol_overrides = __pop_subcomponent_overrides!(__overrides, "route_encosta_do_sol")
-  push!(__systems, @named route_encosta_do_sol = DyadCity.WasteCollectionRoute(; k=13.2, __overrides = route_encosta_do_sol_overrides))
-  # Subcomponent route_falagueira_venda_nova of type DyadCity.WasteCollectionRoute
-  route_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "route_falagueira_venda_nova")
-  push!(__systems, @named route_falagueira_venda_nova = DyadCity.WasteCollectionRoute(; k=Float64(11.0), __overrides = route_falagueira_venda_nova_overrides))
-  # Subcomponent route_venteira of type DyadCity.WasteCollectionRoute
-  route_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "route_venteira")
-  push!(__systems, @named route_venteira = DyadCity.WasteCollectionRoute(; k=Float64(11.0), __overrides = route_venteira_overrides))
-  # Subcomponent route_mina_de_agua of type DyadCity.WasteCollectionRoute
-  route_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "route_mina_de_agua")
-  push!(__systems, @named route_mina_de_agua = DyadCity.WasteCollectionRoute(; k=17.6, __overrides = route_mina_de_agua_overrides))
   # Subcomponent route_aguas_livres of type DyadCity.WasteCollectionRoute
   route_aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "route_aguas_livres")
-  push!(__systems, @named route_aguas_livres = DyadCity.WasteCollectionRoute(; k=15.4, __overrides = route_aguas_livres_overrides))
+  push!(__systems, @named route_aguas_livres = DyadCity.WasteCollectionRoute(; k=16.5, __overrides = route_aguas_livres_overrides))
   # Subcomponent route_alfragide of type DyadCity.WasteCollectionRoute
   route_alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "route_alfragide")
-  push!(__systems, @named route_alfragide = DyadCity.WasteCollectionRoute(; k=6.6, __overrides = route_alfragide_overrides))
+  push!(__systems, @named route_alfragide = DyadCity.WasteCollectionRoute(; k=7.41, __overrides = route_alfragide_overrides))
+  # Subcomponent route_encosta_do_sol of type DyadCity.WasteCollectionRoute
+  route_encosta_do_sol_overrides = __pop_subcomponent_overrides!(__overrides, "route_encosta_do_sol")
+  push!(__systems, @named route_encosta_do_sol = DyadCity.WasteCollectionRoute(; k=11.9, __overrides = route_encosta_do_sol_overrides))
+  # Subcomponent route_falagueira_venda_nova of type DyadCity.WasteCollectionRoute
+  route_falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "route_falagueira_venda_nova")
+  push!(__systems, @named route_falagueira_venda_nova = DyadCity.WasteCollectionRoute(; k=9.15, __overrides = route_falagueira_venda_nova_overrides))
+  # Subcomponent route_mina_de_agua of type DyadCity.WasteCollectionRoute
+  route_mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "route_mina_de_agua")
+  push!(__systems, @named route_mina_de_agua = DyadCity.WasteCollectionRoute(; k=18.9, __overrides = route_mina_de_agua_overrides))
+  # Subcomponent route_venteira of type DyadCity.WasteCollectionRoute
+  route_venteira_overrides = __pop_subcomponent_overrides!(__overrides, "route_venteira")
+  push!(__systems, @named route_venteira = DyadCity.WasteCollectionRoute(; k=11.5, __overrides = route_venteira_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -484,61 +524,63 @@ component. ([`WastePort`](@ref))
   __assertions = []
 
   ### Equations
-  push!(__eqs, ModelingToolkit.D_nounits(E_base) ~ encosta_do_sol.P_base + falagueira_venda_nova.P_base + venteira.P_base + mina_de_agua.P_base + aguas_livres.P_base + alfragide.P_base)
-  push!(__eqs, ModelingToolkit.D_nounits(E_hvac) ~ encosta_do_sol.P_hvac + falagueira_venda_nova.P_hvac + venteira.P_hvac + mina_de_agua.P_hvac + aguas_livres.P_hvac + alfragide.P_hvac)
-  push!(__eqs, ModelingToolkit.D_nounits(E_net) ~ encosta_do_sol.P_net + falagueira_venda_nova.P_net + venteira.P_net + mina_de_agua.P_net + aguas_livres.P_net + alfragide.P_net)
-  push!(__eqs, E_pv ~ encosta_do_sol.pv.E + falagueira_venda_nova.pv.E + venteira.pv.E + mina_de_agua.pv.E + aguas_livres.pv.E + alfragide.pv.E)
-  push!(__eqs, E_batt ~ encosta_do_sol.battery.E + falagueira_venda_nova.battery.E + venteira.battery.E + mina_de_agua.battery.E + aguas_livres.battery.E + alfragide.battery.E)
-  push!(__eqs, P_net ~ encosta_do_sol.P_net + falagueira_venda_nova.P_net + venteira.P_net + mina_de_agua.P_net + aguas_livres.P_net + alfragide.P_net)
-  push!(__eqs, P_pv ~ encosta_do_sol.P_pv + falagueira_venda_nova.P_pv + venteira.P_pv + mina_de_agua.P_pv + aguas_livres.P_pv + alfragide.P_pv)
-  push!(__eqs, P_substations ~ se_am_b.P + se_am_d.P)
+  push!(__eqs, ModelingToolkit.D_nounits(E_base) ~ aguas_livres.P_base + alfragide.P_base + encosta_do_sol.P_base + falagueira_venda_nova.P_base + mina_de_agua.P_base + venteira.P_base)
+  push!(__eqs, ModelingToolkit.D_nounits(E_hvac) ~ aguas_livres.P_hvac + alfragide.P_hvac + encosta_do_sol.P_hvac + falagueira_venda_nova.P_hvac + mina_de_agua.P_hvac + venteira.P_hvac)
+  push!(__eqs, ModelingToolkit.D_nounits(E_net) ~ aguas_livres.P_net + alfragide.P_net + encosta_do_sol.P_net + falagueira_venda_nova.P_net + mina_de_agua.P_net + venteira.P_net)
+  push!(__eqs, E_pv ~ aguas_livres.pv.E + alfragide.pv.E + encosta_do_sol.pv.E + falagueira_venda_nova.pv.E + mina_de_agua.pv.E + venteira.pv.E)
+  push!(__eqs, E_batt ~ aguas_livres.battery.E + alfragide.battery.E + encosta_do_sol.battery.E + falagueira_venda_nova.battery.E + mina_de_agua.battery.E + venteira.battery.E)
+  push!(__eqs, P_net ~ aguas_livres.P_net + alfragide.P_net + encosta_do_sol.P_net + falagueira_venda_nova.P_net + mina_de_agua.P_net + venteira.P_net)
+  push!(__eqs, P_pv ~ aguas_livres.P_pv + alfragide.P_pv + encosta_do_sol.P_pv + falagueira_venda_nova.P_pv + mina_de_agua.P_pv + venteira.P_pv)
+  push!(__eqs, P_substations ~ se_venda_nova.P + se_casal_de_sao_bras.P + se_venteira.P + se_reboleira.P)
   push!(__eqs, P_gsp ~ gsp.P)
-  push!(__eqs, P_loss ~ pf_se_am_b.P_loss + pf_se_am_d.P_loss + pf_encosta_do_sol_falagueira_venda_nova.P_loss + pf_encosta_do_sol_mina_de_agua.P_loss + pf_falagueira_venda_nova_venteira.P_loss + pf_falagueira_venda_nova_aguas_livres.P_loss + pf_venteira_mina_de_agua.P_loss + pf_venteira_aguas_livres.P_loss + pf_venteira_alfragide.P_loss + pf_aguas_livres_alfragide.P_loss)
-  push!(__eqs, E_balance ~ se_am_b.E + se_am_d.E - (encosta_do_sol.load.E + falagueira_venda_nova.load.E + venteira.load.E + mina_de_agua.load.E + aguas_livres.load.E + alfragide.load.E) - (pf_se_am_b.E_loss + pf_se_am_d.E_loss + pf_encosta_do_sol_falagueira_venda_nova.E_loss + pf_encosta_do_sol_mina_de_agua.E_loss + pf_falagueira_venda_nova_venteira.E_loss + pf_falagueira_venda_nova_aguas_livres.E_loss + pf_venteira_mina_de_agua.E_loss + pf_venteira_aguas_livres.E_loss + pf_venteira_alfragide.E_loss + pf_aguas_livres_alfragide.E_loss))
-  push!(__eqs, ModelingToolkit.D_nounits(V_violation) ~ max(0, (1 - V_band) * V_nom - encosta_do_sol.load.v) + max(0, encosta_do_sol.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - falagueira_venda_nova.load.v) + max(0, falagueira_venda_nova.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - venteira.load.v) + max(0, venteira.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - mina_de_agua.load.v) + max(0, mina_de_agua.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - aguas_livres.load.v) + max(0, aguas_livres.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - alfragide.load.v) + max(0, alfragide.load.v - (1 + V_band) * V_nom))
-  push!(__eqs, ModelingToolkit.D_nounits(p_violation) ~ max(0, encosta_do_sol.h_min - encosta_do_sol.p_water) + max(0, falagueira_venda_nova.h_min - falagueira_venda_nova.p_water) + max(0, venteira.h_min - venteira.p_water) + max(0, mina_de_agua.h_min - mina_de_agua.p_water) + max(0, aguas_livres.h_min - aguas_livres.p_water) + max(0, alfragide.h_min - alfragide.p_water))
-  push!(__eqs, V_served ~ encosta_do_sol.tap.V_served + falagueira_venda_nova.tap.V_served + venteira.tap.V_served + mina_de_agua.tap.V_served + aguas_livres.tap.V_served + alfragide.tap.V_served)
-  push!(__eqs, water_balance ~ src_simas.V_supplied - V_served - (res_am_low.V - res_am_low.area * res_am_low.h0 + res_am_high.V - res_am_high.area * res_am_high.h0 + encosta_do_sol.storage.V - encosta_do_sol.storage.area * encosta_do_sol.storage.h0 + falagueira_venda_nova.storage.V - falagueira_venda_nova.storage.area * falagueira_venda_nova.storage.h0 + venteira.storage.V - venteira.storage.area * venteira.storage.h0 + mina_de_agua.storage.V - mina_de_agua.storage.area * mina_de_agua.storage.h0 + aguas_livres.storage.V - aguas_livres.storage.area * aguas_livres.storage.h0 + alfragide.storage.V - alfragide.storage.area * alfragide.storage.h0))
-  push!(__eqs, people_present ~ encosta_do_sol.district.N + falagueira_venda_nova.district.N + venteira.district.N + mina_de_agua.district.N + aguas_livres.district.N + alfragide.district.N)
-  push!(__eqs, people_total ~ people_present - (gw_odivelas.C + gwx_lisbon.C + gwx_sintra.C + gwx_cascais.C + gwx_oeiras.C))
-  push!(__eqs, people_target ~ encosta_do_sol.district.N_target + falagueira_venda_nova.district.N_target + venteira.district.N_target + mina_de_agua.district.N_target + aguas_livres.district.N_target + alfragide.district.N_target)
-  push!(__eqs, waste_generated ~ encosta_do_sol.bins.M_generated + falagueira_venda_nova.bins.M_generated + venteira.bins.M_generated + mina_de_agua.bins.M_generated + aguas_livres.bins.M_generated + alfragide.bins.M_generated)
-  push!(__eqs, ModelingToolkit.D_nounits(M_exported) ~ -(route_encosta_do_sol.b.m + route_falagueira_venda_nova.b.m + route_venteira.b.m + route_mina_de_agua.b.m + route_aguas_livres.b.m + route_alfragide.b.m))
-  push!(__eqs, waste_balance ~ waste_generated - (encosta_do_sol.bins.M - encosta_do_sol.bins.M0 + falagueira_venda_nova.bins.M - falagueira_venda_nova.bins.M0 + venteira.bins.M - venteira.bins.M0 + mina_de_agua.bins.M - mina_de_agua.bins.M0 + aguas_livres.bins.M - aguas_livres.bins.M0 + alfragide.bins.M - alfragide.bins.M0) - M_exported)
-  push!(__eqs, connect(climate.T_amb, encosta_do_sol.T_amb, falagueira_venda_nova.T_amb, venteira.T_amb, mina_de_agua.T_amb, aguas_livres.T_amb, alfragide.T_amb))
-  push!(__eqs, connect(climate.G, encosta_do_sol.G, falagueira_venda_nova.G, venteira.G, mina_de_agua.G, aguas_livres.G, alfragide.G))
-  push!(__eqs, connect(se_am_b.p, pf_se_am_b.p))
-  push!(__eqs, connect(se_am_d.p, pf_se_am_d.p))
+  push!(__eqs, P_loss ~ pf_se_venda_nova.P_loss + pf_se_casal_de_sao_bras.P_loss + pf_se_venteira.P_loss + pf_se_reboleira.P_loss + pf_aguas_livres_alfragide.P_loss + pf_aguas_livres_falagueira_venda_nova.P_loss + pf_aguas_livres_venteira.P_loss + pf_alfragide_venteira.P_loss + pf_encosta_do_sol_falagueira_venda_nova.P_loss + pf_encosta_do_sol_mina_de_agua.P_loss + pf_falagueira_venda_nova_mina_de_agua.P_loss + pf_falagueira_venda_nova_venteira.P_loss + pf_mina_de_agua_venteira.P_loss)
+  push!(__eqs, E_balance ~ se_venda_nova.E + se_casal_de_sao_bras.E + se_venteira.E + se_reboleira.E - (aguas_livres.load.E + alfragide.load.E + encosta_do_sol.load.E + falagueira_venda_nova.load.E + mina_de_agua.load.E + venteira.load.E) - (pf_se_venda_nova.E_loss + pf_se_casal_de_sao_bras.E_loss + pf_se_venteira.E_loss + pf_se_reboleira.E_loss + pf_aguas_livres_alfragide.E_loss + pf_aguas_livres_falagueira_venda_nova.E_loss + pf_aguas_livres_venteira.E_loss + pf_alfragide_venteira.E_loss + pf_encosta_do_sol_falagueira_venda_nova.E_loss + pf_encosta_do_sol_mina_de_agua.E_loss + pf_falagueira_venda_nova_mina_de_agua.E_loss + pf_falagueira_venda_nova_venteira.E_loss + pf_mina_de_agua_venteira.E_loss))
+  push!(__eqs, ModelingToolkit.D_nounits(V_violation) ~ max(0, (1 - V_band) * V_nom - aguas_livres.load.v) + max(0, aguas_livres.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - alfragide.load.v) + max(0, alfragide.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - encosta_do_sol.load.v) + max(0, encosta_do_sol.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - falagueira_venda_nova.load.v) + max(0, falagueira_venda_nova.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - mina_de_agua.load.v) + max(0, mina_de_agua.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - venteira.load.v) + max(0, venteira.load.v - (1 + V_band) * V_nom))
+  push!(__eqs, ModelingToolkit.D_nounits(p_violation) ~ max(0, aguas_livres.h_min - aguas_livres.p_water) + max(0, alfragide.h_min - alfragide.p_water) + max(0, encosta_do_sol.h_min - encosta_do_sol.p_water) + max(0, falagueira_venda_nova.h_min - falagueira_venda_nova.p_water) + max(0, mina_de_agua.h_min - mina_de_agua.p_water) + max(0, venteira.h_min - venteira.p_water))
+  push!(__eqs, V_served ~ aguas_livres.tap.V_served + alfragide.tap.V_served + encosta_do_sol.tap.V_served + falagueira_venda_nova.tap.V_served + mina_de_agua.tap.V_served + venteira.tap.V_served)
+  push!(__eqs, water_balance ~ src_epal_amadora.V_supplied - V_served - (res_amadora_serra_da_mira.V - res_amadora_serra_da_mira.area * res_amadora_serra_da_mira.h0 + res_amadora_baixa.V - res_amadora_baixa.area * res_amadora_baixa.h0 + aguas_livres.storage.V - aguas_livres.storage.area * aguas_livres.storage.h0 + alfragide.storage.V - alfragide.storage.area * alfragide.storage.h0 + encosta_do_sol.storage.V - encosta_do_sol.storage.area * encosta_do_sol.storage.h0 + falagueira_venda_nova.storage.V - falagueira_venda_nova.storage.area * falagueira_venda_nova.storage.h0 + mina_de_agua.storage.V - mina_de_agua.storage.area * mina_de_agua.storage.h0 + venteira.storage.V - venteira.storage.area * venteira.storage.h0))
+  push!(__eqs, people_present ~ aguas_livres.district.N + alfragide.district.N + encosta_do_sol.district.N + falagueira_venda_nova.district.N + mina_de_agua.district.N + venteira.district.N)
+  push!(__eqs, people_total ~ people_present - (gw_odivelas.C + gw_loures.C + gw_other_municipalities.C + gwx_lisbon.C + gwx_sintra.C + gwx_cascais.C + gwx_oeiras.C))
+  push!(__eqs, people_target ~ aguas_livres.district.N_target + alfragide.district.N_target + encosta_do_sol.district.N_target + falagueira_venda_nova.district.N_target + mina_de_agua.district.N_target + venteira.district.N_target)
+  push!(__eqs, waste_generated ~ aguas_livres.bins.M_generated + alfragide.bins.M_generated + encosta_do_sol.bins.M_generated + falagueira_venda_nova.bins.M_generated + mina_de_agua.bins.M_generated + venteira.bins.M_generated)
+  push!(__eqs, ModelingToolkit.D_nounits(M_exported) ~ -(route_aguas_livres.b.m + route_alfragide.b.m + route_encosta_do_sol.b.m + route_falagueira_venda_nova.b.m + route_mina_de_agua.b.m + route_venteira.b.m))
+  push!(__eqs, waste_balance ~ waste_generated - (aguas_livres.bins.M - aguas_livres.bins.M0 + alfragide.bins.M - alfragide.bins.M0 + encosta_do_sol.bins.M - encosta_do_sol.bins.M0 + falagueira_venda_nova.bins.M - falagueira_venda_nova.bins.M0 + mina_de_agua.bins.M - mina_de_agua.bins.M0 + venteira.bins.M - venteira.bins.M0) - M_exported)
+  push!(__eqs, connect(climate.T_amb, aguas_livres.T_amb, alfragide.T_amb, encosta_do_sol.T_amb, falagueira_venda_nova.T_amb, mina_de_agua.T_amb, venteira.T_amb))
+  push!(__eqs, connect(climate.G, aguas_livres.G, alfragide.G, encosta_do_sol.G, falagueira_venda_nova.G, mina_de_agua.G, venteira.G))
+  push!(__eqs, connect(se_venda_nova.p, pf_se_venda_nova.p))
+  push!(__eqs, connect(se_casal_de_sao_bras.p, pf_se_casal_de_sao_bras.p))
+  push!(__eqs, connect(se_venteira.p, pf_se_venteira.p))
+  push!(__eqs, connect(se_reboleira.p, pf_se_reboleira.p))
+  push!(__eqs, connect(aguas_livres.p, pf_aguas_livres_alfragide.p, pf_aguas_livres_falagueira_venda_nova.p, pf_aguas_livres_venteira.p))
+  push!(__eqs, connect(alfragide.p, pf_aguas_livres_alfragide.n, pf_alfragide_venteira.p))
   push!(__eqs, connect(encosta_do_sol.p, pf_encosta_do_sol_falagueira_venda_nova.p, pf_encosta_do_sol_mina_de_agua.p))
-  push!(__eqs, connect(falagueira_venda_nova.p, pf_se_am_b.n, pf_encosta_do_sol_falagueira_venda_nova.n, pf_falagueira_venda_nova_venteira.p, pf_falagueira_venda_nova_aguas_livres.p))
-  push!(__eqs, connect(venteira.p, pf_falagueira_venda_nova_venteira.n, pf_venteira_mina_de_agua.p, pf_venteira_aguas_livres.p, pf_venteira_alfragide.p))
-  push!(__eqs, connect(mina_de_agua.p, pf_se_am_d.n, pf_encosta_do_sol_mina_de_agua.n, pf_venteira_mina_de_agua.n))
-  push!(__eqs, connect(aguas_livres.p, pf_falagueira_venda_nova_aguas_livres.n, pf_venteira_aguas_livres.n, pf_aguas_livres_alfragide.p))
-  push!(__eqs, connect(alfragide.p, pf_venteira_alfragide.n, pf_aguas_livres_alfragide.n))
-  push!(__eqs, connect(gsp.p, se_am_b.hv_p, se_am_d.hv_p))
-  push!(__eqs, connect(ground.g, gsp.n, se_am_b.hv_n, se_am_d.hv_n, se_am_b.n, se_am_d.n, encosta_do_sol.n, falagueira_venda_nova.n, venteira.n, mina_de_agua.n, aguas_livres.n, alfragide.n))
-  push!(__eqs, connect(src_simas.port, aq_res_am_low.a, aq_res_am_high.a))
-  push!(__eqs, connect(res_am_low.port, aq_res_am_low.b, wm_res_am_low_encosta_do_sol.a, wm_res_am_low_falagueira_venda_nova.a, wm_res_am_low_venteira.a, wm_res_am_low_aguas_livres.a, wm_res_am_low_alfragide.a))
-  push!(__eqs, connect(res_am_high.port, aq_res_am_high.b, wm_res_am_high_mina_de_agua.a))
-  push!(__eqs, connect(encosta_do_sol.water, wm_res_am_low_encosta_do_sol.b, wm_encosta_do_sol_falagueira_venda_nova.a, wm_encosta_do_sol_mina_de_agua.a))
-  push!(__eqs, connect(falagueira_venda_nova.water, wm_res_am_low_falagueira_venda_nova.b, wm_encosta_do_sol_falagueira_venda_nova.b, wm_falagueira_venda_nova_venteira.a, wm_falagueira_venda_nova_aguas_livres.a))
-  push!(__eqs, connect(venteira.water, wm_res_am_low_venteira.b, wm_falagueira_venda_nova_venteira.b, wm_venteira_mina_de_agua.a, wm_venteira_aguas_livres.a, wm_venteira_alfragide.a))
-  push!(__eqs, connect(mina_de_agua.water, wm_res_am_high_mina_de_agua.b, wm_encosta_do_sol_mina_de_agua.b, wm_venteira_mina_de_agua.b))
-  push!(__eqs, connect(aguas_livres.water, wm_res_am_low_aguas_livres.b, wm_falagueira_venda_nova_aguas_livres.b, wm_venteira_aguas_livres.b, wm_aguas_livres_alfragide.a))
-  push!(__eqs, connect(alfragide.water, wm_res_am_low_alfragide.b, wm_venteira_alfragide.b, wm_aguas_livres_alfragide.b))
-  push!(__eqs, connect(encosta_do_sol.people, road_encosta_do_sol_falagueira_venda_nova.a, road_encosta_do_sol_mina_de_agua.a, metro_azul_amadora_encosta_do_sol_falagueira_venda_nova.a, gw_odivelas.port, gwx_lisbon.port))
-  push!(__eqs, connect(falagueira_venda_nova.people, road_encosta_do_sol_falagueira_venda_nova.b, road_falagueira_venda_nova_venteira.a, road_falagueira_venda_nova_aguas_livres.a, metro_azul_amadora_encosta_do_sol_falagueira_venda_nova.b, metro_azul_amadora_falagueira_venda_nova_aguas_livres.a))
-  push!(__eqs, connect(venteira.people, road_falagueira_venda_nova_venteira.b, road_venteira_mina_de_agua.a, road_venteira_aguas_livres.a, road_venteira_alfragide.a, gwx_oeiras.port))
-  push!(__eqs, connect(mina_de_agua.people, road_encosta_do_sol_mina_de_agua.b, road_venteira_mina_de_agua.b, gwx_sintra.port, gwx_cascais.port))
-  push!(__eqs, connect(aguas_livres.people, road_falagueira_venda_nova_aguas_livres.b, road_venteira_aguas_livres.b, road_aguas_livres_alfragide.a, metro_azul_amadora_falagueira_venda_nova_aguas_livres.b))
-  push!(__eqs, connect(alfragide.people, road_venteira_alfragide.b, road_aguas_livres_alfragide.b))
-  push!(__eqs, connect(encosta_do_sol.waste, route_encosta_do_sol.a))
-  push!(__eqs, connect(falagueira_venda_nova.waste, route_falagueira_venda_nova.a))
-  push!(__eqs, connect(venteira.waste, route_venteira.a))
-  push!(__eqs, connect(mina_de_agua.waste, route_mina_de_agua.a))
+  push!(__eqs, connect(falagueira_venda_nova.p, pf_se_venda_nova.n, pf_aguas_livres_falagueira_venda_nova.n, pf_encosta_do_sol_falagueira_venda_nova.n, pf_falagueira_venda_nova_mina_de_agua.p, pf_falagueira_venda_nova_venteira.p))
+  push!(__eqs, connect(mina_de_agua.p, pf_se_casal_de_sao_bras.n, pf_encosta_do_sol_mina_de_agua.n, pf_falagueira_venda_nova_mina_de_agua.n, pf_mina_de_agua_venteira.p))
+  push!(__eqs, connect(venteira.p, pf_se_venteira.n, pf_se_reboleira.n, pf_aguas_livres_venteira.n, pf_alfragide_venteira.n, pf_falagueira_venda_nova_venteira.n, pf_mina_de_agua_venteira.n))
+  push!(__eqs, connect(gsp.p, se_venda_nova.hv_p, se_casal_de_sao_bras.hv_p, se_venteira.hv_p, se_reboleira.hv_p))
+  push!(__eqs, connect(ground.g, gsp.n, se_venda_nova.hv_n, se_casal_de_sao_bras.hv_n, se_venteira.hv_n, se_reboleira.hv_n, se_venda_nova.n, se_casal_de_sao_bras.n, se_venteira.n, se_reboleira.n, aguas_livres.n, alfragide.n, encosta_do_sol.n, falagueira_venda_nova.n, mina_de_agua.n, venteira.n))
+  push!(__eqs, connect(src_epal_amadora.port, aq_res_amadora_serra_da_mira.a, aq_res_amadora_baixa.a))
+  push!(__eqs, connect(res_amadora_serra_da_mira.port, aq_res_amadora_serra_da_mira.b, wm_res_amadora_serra_da_mira_mina_de_agua.a, wm_res_amadora_serra_da_mira_venteira.a))
+  push!(__eqs, connect(res_amadora_baixa.port, aq_res_amadora_baixa.b, wm_res_amadora_baixa_aguas_livres.a, wm_res_amadora_baixa_alfragide.a, wm_res_amadora_baixa_encosta_do_sol.a, wm_res_amadora_baixa_falagueira_venda_nova.a))
+  push!(__eqs, connect(aguas_livres.water, wm_res_amadora_baixa_aguas_livres.b, wm_aguas_livres_alfragide.a, wm_aguas_livres_falagueira_venda_nova.a, wm_aguas_livres_venteira.a))
+  push!(__eqs, connect(alfragide.water, wm_res_amadora_baixa_alfragide.b, wm_aguas_livres_alfragide.b, wm_alfragide_venteira.a))
+  push!(__eqs, connect(encosta_do_sol.water, wm_res_amadora_baixa_encosta_do_sol.b, wm_encosta_do_sol_falagueira_venda_nova.a, wm_encosta_do_sol_mina_de_agua.a))
+  push!(__eqs, connect(falagueira_venda_nova.water, wm_res_amadora_baixa_falagueira_venda_nova.b, wm_aguas_livres_falagueira_venda_nova.b, wm_encosta_do_sol_falagueira_venda_nova.b, wm_falagueira_venda_nova_mina_de_agua.a, wm_falagueira_venda_nova_venteira.a))
+  push!(__eqs, connect(mina_de_agua.water, wm_res_amadora_serra_da_mira_mina_de_agua.b, wm_encosta_do_sol_mina_de_agua.b, wm_falagueira_venda_nova_mina_de_agua.b, wm_mina_de_agua_venteira.a))
+  push!(__eqs, connect(venteira.water, wm_res_amadora_serra_da_mira_venteira.b, wm_aguas_livres_venteira.b, wm_alfragide_venteira.b, wm_falagueira_venda_nova_venteira.b, wm_mina_de_agua_venteira.b))
+  push!(__eqs, connect(aguas_livres.people, road_aguas_livres_alfragide.a, road_aguas_livres_falagueira_venda_nova.a, road_aguas_livres_venteira.a, metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres.b, gwx_lisbon.port))
+  push!(__eqs, connect(alfragide.people, road_aguas_livres_alfragide.b, road_alfragide_venteira.a))
+  push!(__eqs, connect(encosta_do_sol.people, road_encosta_do_sol_falagueira_venda_nova.a, road_encosta_do_sol_mina_de_agua.a, metro_azul_falagueira_venda_nova_encosta_do_sol.b, gw_odivelas.port, gw_loures.port))
+  push!(__eqs, connect(falagueira_venda_nova.people, road_aguas_livres_falagueira_venda_nova.b, road_encosta_do_sol_falagueira_venda_nova.b, road_falagueira_venda_nova_mina_de_agua.a, road_falagueira_venda_nova_venteira.a, metro_azul_falagueira_venda_nova_encosta_do_sol.a, metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova.b, metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres.a, gw_other_municipalities.port))
+  push!(__eqs, connect(mina_de_agua.people, road_encosta_do_sol_mina_de_agua.b, road_falagueira_venda_nova_mina_de_agua.b, road_mina_de_agua_venteira.a, gwx_sintra.port, gwx_cascais.port))
+  push!(__eqs, connect(venteira.people, road_aguas_livres_venteira.b, road_alfragide_venteira.b, road_falagueira_venda_nova_venteira.b, road_mina_de_agua_venteira.b, metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova.a, gwx_oeiras.port))
   push!(__eqs, connect(aguas_livres.waste, route_aguas_livres.a))
   push!(__eqs, connect(alfragide.waste, route_alfragide.a))
-  push!(__eqs, connect(route_encosta_do_sol.b, route_falagueira_venda_nova.b, route_venteira.b, route_mina_de_agua.b, route_aguas_livres.b, route_alfragide.b, waste_plant))
+  push!(__eqs, connect(encosta_do_sol.waste, route_encosta_do_sol.a))
+  push!(__eqs, connect(falagueira_venda_nova.waste, route_falagueira_venda_nova.a))
+  push!(__eqs, connect(mina_de_agua.waste, route_mina_de_agua.a))
+  push!(__eqs, connect(venteira.waste, route_venteira.a))
+  push!(__eqs, connect(route_aguas_livres.b, route_alfragide.b, route_encosta_do_sol.b, route_falagueira_venda_nova.b, route_mina_de_agua.b, route_venteira.b, waste_plant))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

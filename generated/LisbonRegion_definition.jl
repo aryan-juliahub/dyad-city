@@ -12,8 +12,8 @@ wired together.
 
 Power: each municipality's REN grid supply point gets a Thevenin resistance (2 % sag
 at its estimated peak) and
-7 60 kV interties join the supply points of neighbouring municipalities. Mobility: 7
-corridors and 20 boundary road links (all `MobilityCorridor`) carry the
+7 60 kV interties join the supply points of neighbouring municipalities. Mobility: 6
+corridors and 24 boundary road links (all `MobilityCorridor`) carry the
 commuters between modelled municipalities; the gateways they replace are zeroed or
 reduced, and gateways to unmodelled municipalities stay. Water stays per municipality.
 Waste: Tratolixo, Ecoparque de Trajouce (São Domingos de Rana) also serves sintra, cascais, oeiras; Valorsul, Sao Joao da Talha (Loures) also serves amadora (plant inside lisbon).
@@ -217,28 +217,28 @@ Region totals are the sums of the municipality totals; `E_balance` adds the HV l
   ### Components
   # Subcomponent lisbon of type DyadCity.Lisbon
   lisbon_overrides = __pop_subcomponent_overrides!(__overrides, "lisbon")
-  push!(__systems, @named lisbon = DyadCity.Lisbon(; day_of_year=day_of_year, t_week=t_week, T_in0=T_in0, R_gsp=0.137, out_modelled=Float64(30640.0), inflow_gw_a5_cascais=Float64(18398.0), inflow_gw_a8_oeste=Float64(15864.0), inflow_gw_ic19_sintra=Float64(0.0), __overrides = lisbon_overrides))
+  push!(__systems, @named lisbon = DyadCity.Lisbon(; day_of_year=day_of_year, t_week=t_week, T_in0=T_in0, R_gsp=0.137, out_modelled=Float64(20394.0), inflow_gw_a5_cascais=Float64(18398.0), inflow_gw_a8_oeste=Float64(21951.0), inflow_gw_ic19_sintra=Float64(0.0), __overrides = lisbon_overrides))
   # Subcomponent sintra of type DyadCity.Sintra
   sintra_overrides = __pop_subcomponent_overrides!(__overrides, "sintra")
-  push!(__systems, @named sintra = DyadCity.Sintra(; day_of_year=day_of_year, t_week=t_week, T_in0=T_in0, R_gsp=0.384, out_modelled=Float64(80767.0), inflow_gwx_amadora=Float64(0.0), inflow_gwx_cascais=Float64(0.0), inflow_gwx_lisbon=Float64(0.0), inflow_gwx_oeiras=Float64(0.0), __overrides = sintra_overrides))
+  push!(__systems, @named sintra = DyadCity.Sintra(; day_of_year=day_of_year, t_week=t_week, T_in0=T_in0, R_gsp=0.384, out_modelled=Float64(81038.0), inflow_gwx_amadora=Float64(0.0), inflow_gwx_cascais=Float64(0.0), inflow_gwx_lisbon=Float64(0.0), inflow_gwx_oeiras=Float64(0.0), __overrides = sintra_overrides))
   # Subcomponent cascais of type DyadCity.Cascais
   cascais_overrides = __pop_subcomponent_overrides!(__overrides, "cascais")
   push!(__systems, @named cascais = DyadCity.Cascais(; day_of_year=day_of_year, t_week=t_week, T_in0=T_in0, R_gsp=0.54, out_modelled=Float64(34082.0), inflow_gwx_amadora=Float64(0.0), inflow_gwx_lisbon=Float64(0.0), inflow_gwx_oeiras=Float64(0.0), inflow_gwx_sintra=Float64(0.0), __overrides = cascais_overrides))
   # Subcomponent oeiras of type DyadCity.Oeiras
   oeiras_overrides = __pop_subcomponent_overrides!(__overrides, "oeiras")
-  push!(__systems, @named oeiras = DyadCity.Oeiras(; day_of_year=day_of_year, t_week=t_week, T_in0=T_in0, R_gsp=0.619, out_modelled=Float64(36169.0), inflow_gwx_amadora=Float64(0.0), inflow_gwx_cascais=Float64(0.0), inflow_gwx_lisbon=Float64(0.0), inflow_gwx_sintra=Float64(0.0), __overrides = oeiras_overrides))
+  push!(__systems, @named oeiras = DyadCity.Oeiras(; day_of_year=day_of_year, t_week=t_week, T_in0=T_in0, R_gsp=0.619, out_modelled=Float64(34749.0), inflow_gwx_amadora=Float64(0.0), inflow_gwx_cascais=Float64(0.0), inflow_gwx_lisbon=Float64(0.0), inflow_gwx_sintra=Float64(0.0), __overrides = oeiras_overrides))
   # Subcomponent amadora of type DyadCity.Amadora
   amadora_overrides = __pop_subcomponent_overrides!(__overrides, "amadora")
-  push!(__systems, @named amadora = DyadCity.Amadora(; day_of_year=day_of_year, t_week=t_week, T_in0=T_in0, R_gsp=0.773, out_modelled=Float64(45638.0), inflow_gwx_cascais=Float64(0.0), inflow_gwx_lisbon=Float64(0.0), inflow_gwx_oeiras=Float64(0.0), inflow_gwx_sintra=Float64(0.0), __overrides = amadora_overrides))
+  push!(__systems, @named amadora = DyadCity.Amadora(; day_of_year=day_of_year, t_week=t_week, T_in0=T_in0, R_gsp=0.85, out_modelled=Float64(39551.0), inflow_gwx_cascais=Float64(0.0), inflow_gwx_lisbon=Float64(0.0), inflow_gwx_oeiras=Float64(0.0), inflow_gwx_sintra=Float64(0.0), __overrides = amadora_overrides))
   # Subcomponent tie_amadora_lisbon of type DyadCity.PowerTransmissionLine
   tie_amadora_lisbon_overrides = __pop_subcomponent_overrides!(__overrides, "tie_amadora_lisbon")
-  push!(__systems, @named tie_amadora_lisbon = DyadCity.PowerTransmissionLine(; length=Float64(8576.0), r_per_length=0.0001, n_parallel=Float64(4.0), __overrides = tie_amadora_lisbon_overrides))
+  push!(__systems, @named tie_amadora_lisbon = DyadCity.PowerTransmissionLine(; length=Float64(8762.0), r_per_length=0.0001, n_parallel=Float64(4.0), __overrides = tie_amadora_lisbon_overrides))
   # Subcomponent tie_amadora_oeiras of type DyadCity.PowerTransmissionLine
   tie_amadora_oeiras_overrides = __pop_subcomponent_overrides!(__overrides, "tie_amadora_oeiras")
-  push!(__systems, @named tie_amadora_oeiras = DyadCity.PowerTransmissionLine(; length=Float64(7162.0), r_per_length=0.0001, n_parallel=Float64(4.0), __overrides = tie_amadora_oeiras_overrides))
+  push!(__systems, @named tie_amadora_oeiras = DyadCity.PowerTransmissionLine(; length=Float64(6006.0), r_per_length=0.0001, n_parallel=Float64(4.0), __overrides = tie_amadora_oeiras_overrides))
   # Subcomponent tie_amadora_sintra of type DyadCity.PowerTransmissionLine
   tie_amadora_sintra_overrides = __pop_subcomponent_overrides!(__overrides, "tie_amadora_sintra")
-  push!(__systems, @named tie_amadora_sintra = DyadCity.PowerTransmissionLine(; length=Float64(12064.0), r_per_length=0.0001, n_parallel=Float64(4.0), __overrides = tie_amadora_sintra_overrides))
+  push!(__systems, @named tie_amadora_sintra = DyadCity.PowerTransmissionLine(; length=Float64(12096.0), r_per_length=0.0001, n_parallel=Float64(4.0), __overrides = tie_amadora_sintra_overrides))
   # Subcomponent tie_cascais_oeiras of type DyadCity.PowerTransmissionLine
   tie_cascais_oeiras_overrides = __pop_subcomponent_overrides!(__overrides, "tie_cascais_oeiras")
   push!(__systems, @named tie_cascais_oeiras = DyadCity.PowerTransmissionLine(; length=Float64(7250.0), r_per_length=0.0001, n_parallel=Float64(4.0), __overrides = tie_cascais_oeiras_overrides))
@@ -323,15 +323,24 @@ Region totals are the sums of the municipality totals; `E_balance` adds the HV l
   # Subcomponent corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide of type DyadCity.MobilityCorridor
   corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide_overrides = __pop_subcomponent_overrides!(__overrides, "corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide")
   push!(__systems, @named corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide = DyadCity.MobilityCorridor(; capacity=Float64(20000.0), __overrides = corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide_overrides))
-  # Subcomponent corr_amadora_encosta_do_sol_lisbon_carnide of type DyadCity.MobilityCorridor
-  corr_amadora_encosta_do_sol_lisbon_carnide_overrides = __pop_subcomponent_overrides!(__overrides, "corr_amadora_encosta_do_sol_lisbon_carnide")
-  push!(__systems, @named corr_amadora_encosta_do_sol_lisbon_carnide = DyadCity.MobilityCorridor(; capacity=Float64(10800.0), __overrides = corr_amadora_encosta_do_sol_lisbon_carnide_overrides))
+  # Subcomponent road_amadora_aguas_livres_lisbon_benfica of type DyadCity.MobilityCorridor
+  road_amadora_aguas_livres_lisbon_benfica_overrides = __pop_subcomponent_overrides!(__overrides, "road_amadora_aguas_livres_lisbon_benfica")
+  push!(__systems, @named road_amadora_aguas_livres_lisbon_benfica = DyadCity.MobilityCorridor(; capacity=Float64(7082.0), __overrides = road_amadora_aguas_livres_lisbon_benfica_overrides))
   # Subcomponent road_amadora_alfragide_lisbon_benfica of type DyadCity.MobilityCorridor
   road_amadora_alfragide_lisbon_benfica_overrides = __pop_subcomponent_overrides!(__overrides, "road_amadora_alfragide_lisbon_benfica")
   push!(__systems, @named road_amadora_alfragide_lisbon_benfica = DyadCity.MobilityCorridor(; capacity=Float64(5400.0), __overrides = road_amadora_alfragide_lisbon_benfica_overrides))
-  # Subcomponent corr_amadora_aguas_livres_lisbon_sao_domingos_de_benfica of type DyadCity.MobilityCorridor
-  corr_amadora_aguas_livres_lisbon_sao_domingos_de_benfica_overrides = __pop_subcomponent_overrides!(__overrides, "corr_amadora_aguas_livres_lisbon_sao_domingos_de_benfica")
-  push!(__systems, @named corr_amadora_aguas_livres_lisbon_sao_domingos_de_benfica = DyadCity.MobilityCorridor(; capacity=Float64(24000.0), __overrides = corr_amadora_aguas_livres_lisbon_sao_domingos_de_benfica_overrides))
+  # Subcomponent road_amadora_encosta_do_sol_lisbon_benfica of type DyadCity.MobilityCorridor
+  road_amadora_encosta_do_sol_lisbon_benfica_overrides = __pop_subcomponent_overrides!(__overrides, "road_amadora_encosta_do_sol_lisbon_benfica")
+  push!(__systems, @named road_amadora_encosta_do_sol_lisbon_benfica = DyadCity.MobilityCorridor(; capacity=Float64(5400.0), __overrides = road_amadora_encosta_do_sol_lisbon_benfica_overrides))
+  # Subcomponent road_amadora_encosta_do_sol_lisbon_carnide of type DyadCity.MobilityCorridor
+  road_amadora_encosta_do_sol_lisbon_carnide_overrides = __pop_subcomponent_overrides!(__overrides, "road_amadora_encosta_do_sol_lisbon_carnide")
+  push!(__systems, @named road_amadora_encosta_do_sol_lisbon_carnide = DyadCity.MobilityCorridor(; capacity=Float64(5400.0), __overrides = road_amadora_encosta_do_sol_lisbon_carnide_overrides))
+  # Subcomponent road_amadora_falagueira_venda_nova_lisbon_benfica of type DyadCity.MobilityCorridor
+  road_amadora_falagueira_venda_nova_lisbon_benfica_overrides = __pop_subcomponent_overrides!(__overrides, "road_amadora_falagueira_venda_nova_lisbon_benfica")
+  push!(__systems, @named road_amadora_falagueira_venda_nova_lisbon_benfica = DyadCity.MobilityCorridor(; capacity=Float64(5400.0), __overrides = road_amadora_falagueira_venda_nova_lisbon_benfica_overrides))
+  # Subcomponent corr_amadora_encosta_do_sol_lisbon_carnide of type DyadCity.MobilityCorridor
+  corr_amadora_encosta_do_sol_lisbon_carnide_overrides = __pop_subcomponent_overrides!(__overrides, "corr_amadora_encosta_do_sol_lisbon_carnide")
+  push!(__systems, @named corr_amadora_encosta_do_sol_lisbon_carnide = DyadCity.MobilityCorridor(; capacity=Float64(10800.0), __overrides = corr_amadora_encosta_do_sol_lisbon_carnide_overrides))
   # Subcomponent tratolixo_trajouce of type DyadCity.WasteTreatmentPlant
   tratolixo_trajouce_overrides = __pop_subcomponent_overrides!(__overrides, "tratolixo_trajouce")
   push!(__systems, @named tratolixo_trajouce = DyadCity.WasteTreatmentPlant(; capacity=14.9, __overrides = tratolixo_trajouce_overrides))
@@ -389,13 +398,13 @@ Region totals are the sums of the municipality totals; `E_balance` adds the HV l
   push!(__eqs, people_present ~ lisbon.people_present + sintra.people_present + cascais.people_present + oeiras.people_present + amadora.people_present)
   push!(__eqs, people_target ~ lisbon.people_target + sintra.people_target + cascais.people_target + oeiras.people_target + amadora.people_target)
   push!(__eqs, waste_generated ~ lisbon.waste_generated + sintra.waste_generated + cascais.waste_generated + oeiras.waste_generated + amadora.waste_generated)
-  push!(__eqs, people_in_lisbon ~ corr_sintra_queluz_e_belas_lisbon_benfica.transferred + corr_cascais_carcavelos_e_parede_lisbon_misericordia.transferred + corr_cascais_sao_domingos_de_rana_lisbon_campolide.transferred + road_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_belem.transferred + road_oeiras_carnaxide_e_queijas_lisbon_benfica.transferred + corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide.transferred + corr_amadora_encosta_do_sol_lisbon_carnide.transferred + road_amadora_alfragide_lisbon_benfica.transferred + corr_amadora_aguas_livres_lisbon_sao_domingos_de_benfica.transferred)
+  push!(__eqs, people_in_lisbon ~ corr_sintra_queluz_e_belas_lisbon_benfica.transferred + corr_cascais_carcavelos_e_parede_lisbon_misericordia.transferred + corr_cascais_sao_domingos_de_rana_lisbon_campolide.transferred + road_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_belem.transferred + road_oeiras_carnaxide_e_queijas_lisbon_benfica.transferred + corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide.transferred + road_amadora_aguas_livres_lisbon_benfica.transferred + road_amadora_alfragide_lisbon_benfica.transferred + road_amadora_encosta_do_sol_lisbon_benfica.transferred + road_amadora_encosta_do_sol_lisbon_carnide.transferred + road_amadora_falagueira_venda_nova_lisbon_benfica.transferred + corr_amadora_encosta_do_sol_lisbon_carnide.transferred)
   push!(__eqs, people_in_sintra ~ -road_sintra_casal_de_cambra_amadora_mina_de_agua.transferred - road_sintra_queluz_e_belas_amadora_mina_de_agua.transferred - road_sintra_queluz_e_belas_amadora_venteira.transferred - road_sintra_colares_cascais_alcabideche.transferred - road_sintra_rio_de_mouro_cascais_sao_domingos_de_rana.transferred - road_sintra_sintra_vila_cascais_alcabideche.transferred - road_sintra_sintra_vila_cascais_sao_domingos_de_rana.transferred - road_sintra_cacem_e_sao_marcos_oeiras_barcarena.transferred - road_sintra_massama_e_monte_abraao_oeiras_barcarena.transferred - road_sintra_queluz_e_belas_oeiras_barcarena.transferred - road_sintra_rio_de_mouro_oeiras_porto_salvo.transferred - corr_sintra_queluz_e_belas_amadora_mina_de_agua.transferred - corr_sintra_queluz_e_belas_lisbon_benfica.transferred)
   push!(__eqs, people_in_cascais ~ road_sintra_colares_cascais_alcabideche.transferred + road_sintra_rio_de_mouro_cascais_sao_domingos_de_rana.transferred + road_sintra_sintra_vila_cascais_alcabideche.transferred + road_sintra_sintra_vila_cascais_sao_domingos_de_rana.transferred - road_cascais_sao_domingos_de_rana_oeiras_porto_salvo.transferred - road_cascais_sao_domingos_de_rana_oeiras_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.transferred - road_cascais_carcavelos_e_parede_oeiras_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.transferred - corr_cascais_carcavelos_e_parede_lisbon_misericordia.transferred - corr_cascais_sao_domingos_de_rana_lisbon_campolide.transferred)
   push!(__eqs, people_in_oeiras ~ road_sintra_cacem_e_sao_marcos_oeiras_barcarena.transferred + road_sintra_massama_e_monte_abraao_oeiras_barcarena.transferred + road_sintra_queluz_e_belas_oeiras_barcarena.transferred + road_sintra_rio_de_mouro_oeiras_porto_salvo.transferred + road_cascais_sao_domingos_de_rana_oeiras_porto_salvo.transferred + road_cascais_sao_domingos_de_rana_oeiras_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.transferred + road_cascais_carcavelos_e_parede_oeiras_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.transferred - road_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_belem.transferred - road_oeiras_barcarena_amadora_venteira.transferred - road_oeiras_carnaxide_e_queijas_amadora_alfragide.transferred - road_oeiras_carnaxide_e_queijas_lisbon_benfica.transferred - road_oeiras_carnaxide_e_queijas_amadora_venteira.transferred - corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide.transferred)
-  push!(__eqs, people_in_amadora ~ road_sintra_casal_de_cambra_amadora_mina_de_agua.transferred + road_sintra_queluz_e_belas_amadora_mina_de_agua.transferred + road_sintra_queluz_e_belas_amadora_venteira.transferred + corr_sintra_queluz_e_belas_amadora_mina_de_agua.transferred + road_oeiras_barcarena_amadora_venteira.transferred + road_oeiras_carnaxide_e_queijas_amadora_alfragide.transferred + road_oeiras_carnaxide_e_queijas_amadora_venteira.transferred - corr_amadora_encosta_do_sol_lisbon_carnide.transferred - road_amadora_alfragide_lisbon_benfica.transferred - corr_amadora_aguas_livres_lisbon_sao_domingos_de_benfica.transferred)
+  push!(__eqs, people_in_amadora ~ road_sintra_casal_de_cambra_amadora_mina_de_agua.transferred + road_sintra_queluz_e_belas_amadora_mina_de_agua.transferred + road_sintra_queluz_e_belas_amadora_venteira.transferred + corr_sintra_queluz_e_belas_amadora_mina_de_agua.transferred + road_oeiras_barcarena_amadora_venteira.transferred + road_oeiras_carnaxide_e_queijas_amadora_alfragide.transferred + road_oeiras_carnaxide_e_queijas_amadora_venteira.transferred - road_amadora_aguas_livres_lisbon_benfica.transferred - road_amadora_alfragide_lisbon_benfica.transferred - road_amadora_encosta_do_sol_lisbon_benfica.transferred - road_amadora_encosta_do_sol_lisbon_carnide.transferred - road_amadora_falagueira_venda_nova_lisbon_benfica.transferred - corr_amadora_encosta_do_sol_lisbon_carnide.transferred)
   push!(__eqs, P_loss ~ lisbon.P_loss + sintra.P_loss + cascais.P_loss + oeiras.P_loss + amadora.P_loss + tie_amadora_lisbon.P_loss + tie_amadora_oeiras.P_loss + tie_amadora_sintra.P_loss + tie_cascais_oeiras.P_loss + tie_cascais_sintra.P_loss + tie_lisbon_oeiras.P_loss + tie_oeiras_sintra.P_loss)
-  push!(__eqs, E_balance ~ lisbon.E_balance + sintra.E_balance + cascais.E_balance + oeiras.E_balance + amadora.E_balance + (lisbon.gsp.E + sintra.gsp.E + cascais.gsp.E + oeiras.gsp.E + amadora.gsp.E) - (lisbon.se_alto_sao_joao.E_hv + lisbon.se_sete_rios.E_hv + lisbon.se_alcantara.E_hv + lisbon.se_lumiar.E_hv + lisbon.se_avenida.E_hv + lisbon.se_cabo_ruivo.E_hv + sintra.se_cacem.E_hv + sintra.se_mem_martins.E_hv + sintra.se_rio_de_mouro.E_hv + sintra.se_capa_rota.E_hv + sintra.se_queluz.E_hv + sintra.se_janas.E_hv + sintra.se_pero_pinheiro.E_hv + sintra.se_sabugo.E_hv + sintra.se_sao_marcos.E_hv + sintra.se_godigana.E_hv + sintra.se_ranholas.E_hv + cascais.se_estoril.E_hv + cascais.se_birre.E_hv + cascais.se_cascais.E_hv + cascais.se_alcoitao.E_hv + cascais.se_aboboda.E_hv + cascais.se_parede.E_hv + oeiras.se_miraflores.E_hv + oeiras.se_figueirinha.E_hv + oeiras.se_barcarena.E_hv + oeiras.se_leiao.E_hv + oeiras.se_carnaxide.E_hv + amadora.se_am_b.E_hv + amadora.se_am_d.E_hv) - (tie_amadora_lisbon.E_loss + tie_amadora_oeiras.E_loss + tie_amadora_sintra.E_loss + tie_cascais_oeiras.E_loss + tie_cascais_sintra.E_loss + tie_lisbon_oeiras.E_loss + tie_oeiras_sintra.E_loss))
+  push!(__eqs, E_balance ~ lisbon.E_balance + sintra.E_balance + cascais.E_balance + oeiras.E_balance + amadora.E_balance + (lisbon.gsp.E + sintra.gsp.E + cascais.gsp.E + oeiras.gsp.E + amadora.gsp.E) - (lisbon.se_alto_sao_joao.E_hv + lisbon.se_sete_rios.E_hv + lisbon.se_alcantara.E_hv + lisbon.se_lumiar.E_hv + lisbon.se_avenida.E_hv + lisbon.se_cabo_ruivo.E_hv + sintra.se_cacem.E_hv + sintra.se_mem_martins.E_hv + sintra.se_rio_de_mouro.E_hv + sintra.se_capa_rota.E_hv + sintra.se_queluz.E_hv + sintra.se_janas.E_hv + sintra.se_pero_pinheiro.E_hv + sintra.se_sabugo.E_hv + sintra.se_sao_marcos.E_hv + sintra.se_godigana.E_hv + sintra.se_ranholas.E_hv + cascais.se_estoril.E_hv + cascais.se_birre.E_hv + cascais.se_cascais.E_hv + cascais.se_alcoitao.E_hv + cascais.se_aboboda.E_hv + cascais.se_parede.E_hv + oeiras.se_miraflores.E_hv + oeiras.se_figueirinha.E_hv + oeiras.se_barcarena.E_hv + oeiras.se_leiao.E_hv + oeiras.se_carnaxide.E_hv + amadora.se_venda_nova.E_hv + amadora.se_casal_de_sao_bras.E_hv + amadora.se_venteira.E_hv + amadora.se_reboleira.E_hv) - (tie_amadora_lisbon.E_loss + tie_amadora_oeiras.E_loss + tie_amadora_sintra.E_loss + tie_cascais_oeiras.E_loss + tie_cascais_sintra.E_loss + tie_lisbon_oeiras.E_loss + tie_oeiras_sintra.E_loss))
   push!(__eqs, waste_balance ~ lisbon.waste_balance + sintra.waste_balance + cascais.waste_balance + oeiras.waste_balance + amadora.waste_balance + sintra.M_exported + cascais.M_exported + oeiras.M_exported + amadora.M_exported - ((tratolixo_trajouce.S - tratolixo_trajouce.S0) + tratolixo_trajouce.M_processed))
   push!(__eqs, connect(tie_amadora_lisbon.p, amadora.gsp.p))
   push!(__eqs, connect(tie_amadora_lisbon.n, lisbon.gsp.p))
@@ -459,12 +468,18 @@ Region totals are the sums of the municipality totals; `E_balance` adds the HV l
   push!(__eqs, connect(road_oeiras_carnaxide_e_queijas_amadora_venteira.b, amadora.venteira.people))
   push!(__eqs, connect(corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide.a, oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.people))
   push!(__eqs, connect(corr_oeiras_alges_linda_a_velha_e_cruz_quebrada_dafundo_lisbon_campolide.b, lisbon.campolide.people))
-  push!(__eqs, connect(corr_amadora_encosta_do_sol_lisbon_carnide.a, amadora.encosta_do_sol.people))
-  push!(__eqs, connect(corr_amadora_encosta_do_sol_lisbon_carnide.b, lisbon.carnide.people))
+  push!(__eqs, connect(road_amadora_aguas_livres_lisbon_benfica.a, amadora.aguas_livres.people))
+  push!(__eqs, connect(road_amadora_aguas_livres_lisbon_benfica.b, lisbon.benfica.people))
   push!(__eqs, connect(road_amadora_alfragide_lisbon_benfica.a, amadora.alfragide.people))
   push!(__eqs, connect(road_amadora_alfragide_lisbon_benfica.b, lisbon.benfica.people))
-  push!(__eqs, connect(corr_amadora_aguas_livres_lisbon_sao_domingos_de_benfica.a, amadora.aguas_livres.people))
-  push!(__eqs, connect(corr_amadora_aguas_livres_lisbon_sao_domingos_de_benfica.b, lisbon.sao_domingos_de_benfica.people))
+  push!(__eqs, connect(road_amadora_encosta_do_sol_lisbon_benfica.a, amadora.encosta_do_sol.people))
+  push!(__eqs, connect(road_amadora_encosta_do_sol_lisbon_benfica.b, lisbon.benfica.people))
+  push!(__eqs, connect(road_amadora_encosta_do_sol_lisbon_carnide.a, amadora.encosta_do_sol.people))
+  push!(__eqs, connect(road_amadora_encosta_do_sol_lisbon_carnide.b, lisbon.carnide.people))
+  push!(__eqs, connect(road_amadora_falagueira_venda_nova_lisbon_benfica.a, amadora.falagueira_venda_nova.people))
+  push!(__eqs, connect(road_amadora_falagueira_venda_nova_lisbon_benfica.b, lisbon.benfica.people))
+  push!(__eqs, connect(corr_amadora_encosta_do_sol_lisbon_carnide.a, amadora.encosta_do_sol.people))
+  push!(__eqs, connect(corr_amadora_encosta_do_sol_lisbon_carnide.b, lisbon.carnide.people))
   push!(__eqs, connect(tratolixo_trajouce.port, sintra.waste_plant, cascais.waste_plant, oeiras.waste_plant))
   push!(__eqs, connect(lisbon.valorsul.port, amadora.waste_plant))
 

@@ -11,24 +11,23 @@ The region (Lisbon + Sintra + Cascais + Oeiras + Amadora) over one
 mid-January week, Monday 00:00 to Monday 00:00.
 
 Expected values, worked out by hand from data/lisbon.json,
-data/sintra.json, data/cascais.json, data/oeiras.json and the Amadora
-file (still a synthetic fixture in test/fixtures/); the generator prints
-these sums:
+data/sintra.json, data/cascais.json, data/oeiras.json and
+data/amadora.json; the generator prints these sums:
 - base electricity: sum of E_annual (2,874,699 + 1,025,296 + 730,428
-  + 636,506 + 510,000 MWh) x 0.85 x 168 h / 8760 h, exact over a week;
+  + 636,506 + 463,581 MWh) x 0.85 x 168 h / 8760 h, exact over a week;
 - net electricity: base + HVAC - PV. Lisbon alone 207.9 TJ. The other
-  four: base 170.3 TJ; HVAC 380,732 households x 274 W x 604,800 s
-  = 63.1 TJ; PV 63.3 MWp x 2.23 kWh/m^2/day x 0.99 x 7 days = 3.5 TJ.
-  About 438 TJ;
-- water: every parish fully served, so 7 x 326,687 m^3;
-- waste: 7 x 2,122,458 kg (residents x per-capita rate, per municipality);
+  four: base 167.6 TJ; HVAC 386,271 households x 274 W x 604,800 s
+  = 64.0 TJ; PV 66.6 MWp x 2.23 kWh/m^2/day x 0.99 x 7 days = 3.7 TJ.
+  About 436 TJ;
+- water: every parish fully served, so 7 x 321,058 m^3;
+- waste: 7 x 2,093,976 kg (residents x per-capita rate, per municipality);
 - at 13:00 the commuters are in. In-commuters between the five come from
   the census matrix (destination's figure first): Lisbon's gateways lose
-  the 130,403 from the other four, and the region's gateways still bring
-  227,475 people a day from unmodelled municipalities, so people present
-  = 1,487,184 + 227,475 x (w(13 h) - w(0)) = 1,714,042.9; the summed
-  targets are 1,714,068.1. Lisbon gains 130,403 - 30,640 (its residents
-  working in the other four) = 99,763 people a day, 99,492.8 by 13:00;
+  the 124,316 from the other four, and the region's gateways still bring
+  239,903 people a day from unmodelled municipalities, so people present
+  = 1,488,638 + 239,903 x (w(13 h) - w(0)) = 1,727,891.2; the summed
+  targets are 1,727,918.6. Lisbon gains 124,316 - 20,394 (its residents
+  working in the other four) = 103,922 people a day, 103,640.5 by 13:00;
 - people, water, waste and energy balances close (the energy balance
   includes the HV interties); no bus leaves 10 kV +- 10 % and no parish
   falls below its 20 m service head.

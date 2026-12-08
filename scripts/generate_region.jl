@@ -5,7 +5,7 @@
 # Usage, from the repo root:
 #
 #   julia +1.13.2 --project=. scripts/generate_region.jl data/lisbon.json \
-#       data/sintra.json data/cascais.json data/oeiras.json test/fixtures/amadora.json
+#       data/sintra.json data/cascais.json data/oeiras.json data/amadora.json
 #
 #   Writes dyad/<municipality>.dyad for each file (component named by
 #   meta.component, else the capitalised municipality key) and

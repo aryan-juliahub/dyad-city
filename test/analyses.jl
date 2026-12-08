@@ -1,0 +1,45 @@
+using DyadCity, DyadInterface, DataFrames, Plots, Test
+
+@testset "Run Analysis lookup names" begin
+    for a in (:LisbonWinterWeek, :LisbonSummerDay, :LisbonHeatwaveWeek, :LisbonColdSnapWeek,
+              :LisbonSubstationOutageWeek, :ParishPairTransient, :SmokeWaterTransient,
+              :RegionWinterWeek, :RegionSummerDay, :RegionHeatwaveWeek)
+        @test isdefined(DyadCity, Symbol(a, :Spec))
+        @test getfield(DyadCity, Symbol(a, :Spec)) === getfield(DyadCity, Symbol(a, :__Spec))
+    end
+end
+
+@testset "CityAnalysis on ParishPairTransient" begin
+    sol = ParishPairTransient()
+    @test sol isa DyadCity.CityAnalysisSolution
+    @test sort(sol.data.parishes) == ["arroios", "smm"]
+    names = nameof.(AnalysisSolutionMetadata(sol).artifacts)
+    for a in (:SimulationSolutionPlot, :KPITable, :ParishSummary, :MunicipalitySummary,
+              :CityTimeseries, :PowerPlot, :MobilityPlot, :WaterPlot, :WastePlot)
+        @test a in names
+        x = artifacts(sol, a)
+        @test x isa (endswith(string(a), "Plot") ? Plots.Plot : DataFrame)
+    end
+    k = artifacts(sol, :KPITable)
+    kpi(name) = only(k[k.indicator .== name, :value])
+    @test kpi("Residents") ≈ 33302 + 10051
+    @test abs(kpi("Waste balance residual (generated - held - processed)")) < 1.0
+    @test kpi("Parishes below 20 m service head") == 0
+    @test 0 < kpi("PV share of gross demand") < 5
+    m = artifacts(sol, :MunicipalitySummary)
+    @test nrow(m) == 1 && m.residents[1] ≈ 33302 + 10051
+end
+
+@testset "FocusedTransient plots the chosen variables" begin
+    sol = SmokeWaterTransient()
+    p = artifacts(sol, :SimulationSolutionPlot)
+    @test p isa Plots.Plot
+    @test [s[:label] for s in p.series_list] == ["tank1.level", "tank2.level"]
+    @test artifacts(sol, :SimulationSolutionTable) isa DataFrame
+end
+
+@testset "Grid supply points are not counted as substations" begin
+    comps = Dict(:PowerSubstation => [[:lisbon, :gsp], [:demo, :se_a]],
+                 :PowerHVSubstation => [[:lisbon, :se_b]])
+    @test DyadCity.CityAnalyses.group_paths(comps, :PowerSubstation) == [[:demo, :se_a], [:lisbon, :se_b]]
+end
