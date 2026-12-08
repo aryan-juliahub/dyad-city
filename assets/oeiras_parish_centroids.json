@@ -1,0 +1,47 @@
+{
+ "alges_linda_a_velha_e_cruz_quebrada_dafundo": {
+  "centroid": [
+   38.70816,
+   -9.242273
+  ],
+  "area_km2": 7.177,
+  "name": "Algés, Linda-a-Velha e Cruz Quebrada-Dafundo",
+  "osm_relation": 6523779
+ },
+ "barcarena": {
+  "centroid": [
+   38.735209,
+   -9.280286
+  ],
+  "area_km2": 9.017,
+  "name": "Barcarena",
+  "osm_relation": 6523766
+ },
+ "carnaxide_e_queijas": {
+  "centroid": [
+   38.725235,
+   -9.243419
+  ],
+  "area_km2": 8.804,
+  "name": "Carnaxide e Queijas",
+  "osm_relation": 6523780
+ },
+ "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias": {
+  "centroid": [
+   38.699858,
+   -9.298377
+  ],
+  "area_km2": 13.519,
+  "name": "Oeiras e São Julião da Barra, Paço de Arcos e Caxias",
+  "osm_relation": 6523781
+ },
+ "porto_salvo": {
+  "centroid": [
+   38.724967,
+   -9.303613
+  ],
+  "area_km2": 7.334,
+  "name": "Porto Salvo",
+  "osm_relation": 6523767
+ }
+}

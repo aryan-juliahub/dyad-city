@@ -10,21 +10,23 @@
 `LisbonCoupled` on a mid-January Tuesday with every coupling input held at
 its default: people present = residents, vehicle charging 10 W per
 resident (5,457,960 W city-wide), and the trucks unloading the city's mean
-waste generation, 545,796 x 1.42766 kg / 86,400 s = 9.018647 kg/s.
+waste generation, 545,796 x 1.42766 kg / 86,400 s = 9.018645 kg/s.
 
 Expected values, worked out by hand from data/lisbon.json:
-- base electricity: sum of E_annual (2,874,699 MWh) x 0.85 / 8760 h x
-  24 h / (1 - 0.1 x 0.285277), the weekday level of PowerDemandProfile;
+- base electricity: (sum of E_annual 2,874,699 MWh - 242,143 households x
+  666.5 kWh - 559,800 jobs x 20 m^2 x 12.64 kWh) / 8760 h x 24 h /
+  (1 - 0.1 x 0.285277), the weekday level of PowerDemandProfile;
 - vehicle charging: 5,457,960 W x 86,400 s, exact;
-- net electricity: base + HVAC - PV + charging, with HVAC 66.3 MW and PV
-  0.26 GWh / 7 from the winter week. About 30.87 TJ;
+- net electricity: base + HVAC - PV + charging. Housing HVAC 285.1 W per
+  household from the buildings demo (5.96 TJ a day), services HVAC under
+  1 TJ, PV 0.26 GWh / 7 from the winter week. About 32.9 TJ;
 - water served: sum of Q_daily = 153,367 m^3;
 - people: constant inputs, so the districts hold 545,796 and nothing is
   handed over;
-- waste: 9.018647 kg/s x 86,400 s delivered; the bunker settles where
-  burning equals delivery, S = m_ext S_half / (capacity - m_ext) =
-  64,504.8 kg; its time constant there is 3.3 h, so after 24 h the
-  bunker is within 50 kg of it (e^-7.3 of the starting gap);
+- waste: 9.018645 kg/s x 86,400 s delivered. With Valorsul's 11.9732 kg/s
+  from outside the model, the bunker starts where burning equals
+  delivery, S = (m_ext + waste_ext) S_half / (capacity - m_ext -
+  waste_ext) = 179,559.1 kg, and stays there;
 - water, waste and energy balances close; no bus leaves 10 kV +- 10 %
   and no parish falls below its 20 m service head.
 """

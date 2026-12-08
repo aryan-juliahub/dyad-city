@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   MobilityDistrict(; name, residents, jobs, f_out, capacity, N0, t_start, t_end, beta, T_day, __overrides)
+   MobilityDistrict(; name, residents, jobs, f_out, capacity, N0, t_start, t_end, beta, T_day, t_week, f_weekend, __overrides)
 
 Parish as a stock of people present.
 
@@ -13,9 +13,16 @@ People move only through `port`, so `N` changes by exactly the port flow.
 The diurnal commute enters through the port potential: `port.rho` is the
 occupancy relative to the occupancy people want at this hour,
 `N_target`, which slides from `residents` at night to
-`residents*(1 - f_out) + jobs` during working hours. Links push people
-from parishes above their target to parishes below it. `crowding` is the
-plain congestion index N/capacity.
+`residents*(1 - f_out) + jobs` during weekday working hours. On Saturday
+and Sunday only `f_weekend` of that shift happens. Links push people from
+parishes above their target to parishes below it. `crowding` is the plain
+congestion index N/capacity.
+
+`f_weekend` = 0.36 is the weekend-to-weekday ratio of work trips per
+resident in the Lisbon metropolitan area (INE IMob 2017): mobile population
+70.9 % vs 85.1 %, work share of trips 15.6 % vs 36.1 %, at the same trips
+per mobile person. The weekend indicator is the one `PowerDemandProfile`
+uses, on the same week clock `t_week`.
 
 ## Parameters:
 
@@ -30,6 +37,8 @@ plain congestion index N/capacity.
 | `t_end`         | Time of day the working period is half over (s)                         | s  |   64800.0 |
 | `beta`         | Steepness of the commute ramps (1); 4 gives ramps about 2 h wide                         | --  |   4.0 |
 | `T_day`         | Length of a day (s)                         | s  |   86400.0 |
+| `t_week`         | Time since Monday 00:00 at simulation time 0 (s)                         | s  |   0.0 |
+| `f_weekend`         | Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017                         | 1  |   0.36 |
 
 ## Connectors
 
@@ -44,10 +53,12 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
 | ------------ | ----------------------------------- | ------ |
 | `N`         | People present (people)                         | --  |
 | `w`         | Working-hours profile, 0 at night and 1 at mid-day (1)                         | --  |
+| `weekend`         | Smooth weekend indicator: 1 on Saturday and Sunday, 0 on weekdays (1)                         | --  |
+| `a`         | Commuting activity: working-hours profile scaled down at weekends (1)                         | --  |
 | `N_target`         | Occupancy people aim for at this hour (people)                         | --  |
 | `crowding`         | Congestion index N/capacity (1)                         | 1  |
 """
-@component function MobilityDistrict(; name = nothing, var"residents"=Float64(22700.0), var"jobs"=Float64(15000.0), var"f_out"=0.5, var"capacity"=Float64(60000.0), var"t_start"=Float64(28800.0), var"t_end"=Float64(64800.0), var"beta"=Float64(4.0), var"T_day"=Float64(86400.0), var"N0"=nothing, __overrides = Dict{String, Any}())
+@component function MobilityDistrict(; name = nothing, var"residents"=Float64(22700.0), var"jobs"=Float64(15000.0), var"f_out"=0.5, var"capacity"=Float64(60000.0), var"t_start"=Float64(28800.0), var"t_end"=Float64(64800.0), var"beta"=Float64(4.0), var"T_day"=Float64(86400.0), var"t_week"=Float64(0.0), var"f_weekend"=0.36, var"N0"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -74,6 +85,8 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   haskey(__overrides, "t_end") && (t_end = pop!(__overrides, "t_end"))
   haskey(__overrides, "beta") && (beta = pop!(__overrides, "beta"))
   haskey(__overrides, "T_day") && (T_day = pop!(__overrides, "T_day"))
+  haskey(__overrides, "t_week") && (t_week = pop!(__overrides, "t_week"))
+  haskey(__overrides, "f_weekend") && (f_weekend = pop!(__overrides, "f_weekend"))
   haskey(__overrides, "N0") && (N0 = pop!(__overrides, "N0"))
 
   ### Deferred keyword defaults (defaults referencing other keyword arguments)
@@ -119,6 +132,12 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __local__T_day = T_day
   append!(__params, @parameters (T_day::Real), [description = "Length of a day (s)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, T_day, __local__T_day)
+  __local__t_week = t_week
+  append!(__params, @parameters (t_week::Real), [description = "Time since Monday 00:00 at simulation time 0 (s)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, t_week, __local__t_week)
+  __local__f_weekend = f_weekend
+  append!(__params, @parameters (f_weekend::Real), [description = "Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, f_weekend, __local__f_weekend)
 
   ### Final Parameters (assignments)
 
@@ -127,6 +146,8 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   ### Variables (declarations)
   append!(__vars, @variables (N(t)::Real), [description = "People present (people)"])
   append!(__vars, @variables (w(t)::Real), [description = "Working-hours profile, 0 at night and 1 at mid-day (1)"])
+  append!(__vars, @variables (weekend(t)::Real), [description = "Smooth weekend indicator: 1 on Saturday and Sunday, 0 on weekdays (1)"])
+  append!(__vars, @variables (a(t)::Real), [description = "Commuting activity: working-hours profile scaled down at weekends (1)"])
   append!(__vars, @variables (N_target(t)::Real), [description = "Occupancy people aim for at this hour (people)"])
   append!(__vars, @variables (crowding(t)::Real), [description = "Congestion index N/capacity (1)"])
 
@@ -137,6 +158,12 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __ovr_w = pop!(__overrides, "w", nothing); isnothing(__ovr_w) || push!(__eqs, w ~ __ovr_w)
   __ovr_w__initial = pop!(__overrides, "w.initial", nothing); isnothing(__ovr_w__initial) || (__initial_conditions[w] = __ovr_w__initial)
   __ovr_w__guess = pop!(__overrides, "w.guess", nothing)
+  __ovr_weekend = pop!(__overrides, "weekend", nothing); isnothing(__ovr_weekend) || push!(__eqs, weekend ~ __ovr_weekend)
+  __ovr_weekend__initial = pop!(__overrides, "weekend.initial", nothing); isnothing(__ovr_weekend__initial) || (__initial_conditions[weekend] = __ovr_weekend__initial)
+  __ovr_weekend__guess = pop!(__overrides, "weekend.guess", nothing)
+  __ovr_a = pop!(__overrides, "a", nothing); isnothing(__ovr_a) || push!(__eqs, a ~ __ovr_a)
+  __ovr_a__initial = pop!(__overrides, "a.initial", nothing); isnothing(__ovr_a__initial) || (__initial_conditions[a] = __ovr_a__initial)
+  __ovr_a__guess = pop!(__overrides, "a.guess", nothing)
   __ovr_N_target = pop!(__overrides, "N_target", nothing); isnothing(__ovr_N_target) || push!(__eqs, N_target ~ __ovr_N_target)
   __ovr_N_target__initial = pop!(__overrides, "N_target.initial", nothing); isnothing(__ovr_N_target__initial) || (__initial_conditions[N_target] = __ovr_N_target__initial)
   __ovr_N_target__guess = pop!(__overrides, "N_target.guess", nothing)
@@ -156,6 +183,8 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   ### Guesses
   isnothing(__ovr_N__guess) || (__guesses[N] = __ovr_N__guess)
   isnothing(__ovr_w__guess) || (__guesses[w] = __ovr_w__guess)
+  isnothing(__ovr_weekend__guess) || (__guesses[weekend] = __ovr_weekend__guess)
+  isnothing(__ovr_a__guess) || (__guesses[a] = __ovr_a__guess)
   isnothing(__ovr_N_target__guess) || (__guesses[N_target] = __ovr_N_target__guess)
   isnothing(__ovr_crowding__guess) || (__guesses[crowding] = __ovr_crowding__guess)
 
@@ -166,8 +195,10 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __assertions = []
 
   ### Equations
-  push!(__eqs, w ~ 0.5 * (1 + tanh(beta * (cos(2 * pi * (t - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day)))))
-  push!(__eqs, N_target ~ residents * (1 - f_out * w) + jobs * w)
+  push!(__eqs, w ~ 0.5 * (1 + tanh(beta * (cos(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day)))))
+  push!(__eqs, weekend ~ 0.5 * (1 + tanh((cos(2 * pi * (t + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05)))
+  push!(__eqs, a ~ (1 - (1 - f_weekend) * weekend) * w)
+  push!(__eqs, N_target ~ residents * (1 - f_out * a) + jobs * a)
   push!(__eqs, port.rho ~ N / N_target)
   push!(__eqs, crowding ~ N / capacity)
   push!(__eqs, ModelingToolkit.D_nounits(N) ~ port.n)

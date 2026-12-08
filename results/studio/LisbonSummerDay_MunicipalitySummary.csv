@@ -1,0 +1,2 @@
+municipality,parishes,residents,jobs,peak_P_net_MW,peak_P_net_when,E_net_GWh,E_hvac_GWh,E_hvac_services_GWh,peak_hvac_services_MW,pv_share_pct,peak_people,peak_people_when,max_people_per_resident,min_head_m,min_head_parish
+"Lisbon",24,545796.0,559800.0,483.8,"day 1 (Tue) 19:30",17.04,2.762,2.642,151.3,1.307,867328.0,"day 1 (Tue) 13:00",4.818,29.91,"Benfica"

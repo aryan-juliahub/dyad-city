@@ -17,17 +17,17 @@ defaults are the values `LisbonCoupled` is generated with.
 |---|---|---|---|
 | `<parish>.district.N_ext` (x 24) | people | People present in the parish, as counted by the agents | residents (545,796 city-wide) |
 | `<parish>.ev.P_ext` (x 24) | W | Extra demand on the parish 10 kV bus from charging agent vans and taxis | 10 W per resident (5.46 MW city-wide), a placeholder |
-| `trucks.m_ext` | kg/s | Waste the agent trucks unload at the Valorsul plant | 9.018647, the city's mean generation |
+| `trucks.m_ext` | kg/s | Waste the agent trucks unload at the Valorsul plant | 9.018645, the city's mean generation |
 
 **Readbacks (Dyad to agents).** States or observed variables, read with
 `getu`.
 
 | Variable | Unit | Meaning | What the agents do with it |
 |---|---|---|---|
-| `<parish>.v_bus` (x 24) | V | Parish 10 kV bus voltage (9.70-9.91 kV over a winter day) | Below a threshold: outage, Metro segments stop, traffic lights fail |
+| `<parish>.v_bus` (x 24) | V | Parish 10 kV bus voltage (9.68-9.90 kV over a winter day) | Below a threshold: outage, Metro segments stop, traffic lights fail |
 | `<parish>.P_net` (x 24) | W | Parish net load on the grid, charging included | Reporting, charging control |
 | `climate.T_amb` | K | Outdoor air temperature | Walk and cycle utility penalty in heat |
-| `valorsul.S` | kg | Waste in the plant bunker (fill = S / 1.2e7 kg) | Trucks are refused when the bunker is full |
+| `valorsul.S` | kg | Waste in the plant bunker (fill = S / 6.048e6 kg); it also receives 11.97 kg/s from municipalities outside the model | Trucks are refused when the bunker is full |
 
 `<parish>` is the parish id from `data/lisbon.json`, for example
 `ajuda`, `santa_maria_maior`. Other useful variables: `P_substations`,
@@ -37,10 +37,11 @@ defaults are the values `LisbonCoupled` is generated with.
 
 | Subsystem | `Lisbon` | `LisbonCoupled` |
 |---|---|---|
-| Power, water, buildings, solar, battery | `Parish` | `CoupledParish`, identical equations |
+| Power, water, buildings, services, solar, battery | `Parish` | `CoupledParish`, identical equations |
+| Services occupancy | people present over `MobilityDistrict`'s `N_target` | people present over `N_expected`, the same profile computed in the parish |
 | Parish net load | base + HVAC - PV + battery | the same, plus `ev.P_ext` |
 | People | `MobilityDistrict` stocks moved by 54 roads, 20 metro links, 6 gateways | `CoupledDistrict` stocks that follow `N_ext`; no roads, metro or gateways |
-| Waste | `WasteGeneration` bins, 24 night routes to Valorsul | `CoupledWasteInflow` (`trucks`) delivers `m_ext` to Valorsul; no bins, no routes |
+| Waste | `WasteGeneration` bins, 24 night routes to Valorsul; bunker starts on its daily orbit | `CoupledWasteInflow` (`trucks`) delivers `m_ext` to Valorsul; no bins, no routes; bunker starts at the steady stock for the default deliveries, 179,559.1 kg |
 
 ## `CoupledDistrict`: why a stock that follows `N_ext`
 
@@ -71,8 +72,10 @@ The simpler alternative, `N = N_ext` with no port flow, was rejected:
 a district that sets `rho` but ignores the flow would create or destroy
 people as soon as anything is connected to it.
 
-In `LisbonCoupled`, people present feed only the crowding index. No
-other subsystem depends on them yet.
+In `LisbonCoupled`, people present feed the crowding index and the
+occupancy of the services stock: `services.presence = N / N_expected`,
+as in `Parish`. More people than usual means more internal gains in the
+offices, so less heating and more cooling.
 
 ## Driver pattern
 
@@ -120,30 +123,35 @@ exchange time.
 ## Smoke test results
 
 `julia +1.13.2 --project=. scripts/cosim_smoke.jl` runs the loop for a
-day with DT = 300 s. The inputs follow dyad-city's own aggregate
-profiles: `N_ext` is `MobilityDistrict`'s `N_target(t)`, `m_ext` is the
-city's `WasteGeneration` rate averaged over each interval, and `P_ext` is
-0. Power in `LisbonCoupled` is then the same model as in `Lisbon`, so it
-must reproduce `LisbonWinterWeek`'s first day. Measured on this machine:
+day with DT = 300 s. The inputs come from `LisbonWinterWeek` itself:
+`N_ext` is each parish's people present at the middle of the interval,
+`m_ext` is the city's `WasteGeneration` rate averaged over each interval,
+and `P_ext` is 0. Power in `LisbonCoupled` is the same model as in
+`Lisbon`, so it must reproduce `LisbonWinterWeek`'s first day. Measured on
+this machine:
 
 | Check, at each of the 288 exchange times | Max error | Tolerance |
 |---|---|---|
-| Substation power, relative | 3.3e-5 | 1e-4 |
-| Parish `P_net`, relative, worst parish | 3.5e-5 | 1e-4 |
-| Bus voltage, worst parish | 9.2 mV | 0.1 V |
-| Waste delivered vs `LisbonWinterWeek` waste generated, relative | 1.1e-8 | 1e-6 |
-| +1 MW of `P_ext` in Ajuda: rise in its `P_net` | 1,000,054 W | 1 MW +- 100 W |
+| Substation power, relative | 1.6e-4 | 5e-4 |
+| Parish `P_net`, relative, worst parish | 1.6e-3 | 3e-3 |
+| Bus voltage, worst parish | 51 mV | 0.1 V |
+| Waste delivered vs `LisbonWinterWeek` waste generated, relative | 1.6e-8 | 1e-6 |
+| +1 MW of `P_ext` in Ajuda: rise in its `P_net` | 999,993 W | 1 MW +- 100 W |
 
-The errors are at the level of the solver tolerance (1e-6): the two runs
-take different steps. Timings:
+The services stock's HVAC depends on the people present, and in the
+coupled city they arrive held over each interval and through the
+hand-over's 30 s lag. During the morning commute that leaves a parish a
+few hundred people behind the reference, so its offices run slightly
+warmer or cooler: the worst `P_net` error is in Santo António around
+08:00. With `tau` = 1 s and DT = 60 s it drops to 2.4e-4. Timings:
 
 | Stage | Time |
 |---|---|
-| Setup, cold: build, `simplify_model`, `ODEProblem`, `init` | 32 s |
+| Setup, cold: build, `simplify_model`, `ODEProblem`, `init` | 40 s |
 | Building the accessors | 0.4 s |
-| One exchange's accessor calls (4 reads, 2 writes) | 0.25 ms |
-| One exchange step (300 s of city time), mean over the day | 17 ms |
-| A whole day (288 exchanges) | 5 s |
+| One exchange's accessor calls (4 reads, 2 writes) | 0.53 ms |
+| One exchange step (300 s of city time), mean over the day | 27 ms |
+| A whole day (288 exchanges) | 8 s |
 
 ## Tests
 
@@ -156,7 +164,7 @@ take different steps. Timings:
 
 The expected values are derived by hand in each test's doc string. The
 smoke test above is a script, not part of `Pkg.test()`: it runs the
-week-long reference and takes about 70 s.
+week-long reference and takes about 100 s.
 
 ## Regenerating
 
@@ -166,4 +174,6 @@ dyad compile .
 ```
 
 Without `--coupled` the generator writes `dyad/lisbon.dyad` exactly as
-before.
+before. The coupled branch lives in `generate_muni` in
+`scripts/generate_region.jl`, next to the one that writes `Lisbon`, so
+both use the same networks, water pre-solve and plant data.

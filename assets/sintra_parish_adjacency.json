@@ -1,0 +1,66 @@
+{
+  "agualva_e_mira_sintra": [
+    "cacem_e_sao_marcos",
+    "massama_e_monte_abraao",
+    "queluz_e_belas",
+    "rio_de_mouro"
+  ],
+  "algueirao_mem_martins": [
+    "almargem_do_bispo_pero_pinheiro_e_montelavar",
+    "queluz_e_belas",
+    "rio_de_mouro",
+    "sintra_vila"
+  ],
+  "almargem_do_bispo_pero_pinheiro_e_montelavar": [
+    "algueirao_mem_martins",
+    "casal_de_cambra",
+    "queluz_e_belas",
+    "sao_joao_das_lampas_e_terrugem",
+    "sintra_vila"
+  ],
+  "cacem_e_sao_marcos": [
+    "agualva_e_mira_sintra",
+    "massama_e_monte_abraao",
+    "rio_de_mouro"
+  ],
+  "casal_de_cambra": [
+    "almargem_do_bispo_pero_pinheiro_e_montelavar",
+    "queluz_e_belas"
+  ],
+  "colares": [
+    "sao_joao_das_lampas_e_terrugem",
+    "sintra_vila"
+  ],
+  "massama_e_monte_abraao": [
+    "agualva_e_mira_sintra",
+    "cacem_e_sao_marcos",
+    "queluz_e_belas"
+  ],
+  "queluz_e_belas": [
+    "agualva_e_mira_sintra",
+    "algueirao_mem_martins",
+    "almargem_do_bispo_pero_pinheiro_e_montelavar",
+    "casal_de_cambra",
+    "massama_e_monte_abraao",
+    "rio_de_mouro"
+  ],
+  "rio_de_mouro": [
+    "agualva_e_mira_sintra",
+    "algueirao_mem_martins",
+    "cacem_e_sao_marcos",
+    "queluz_e_belas",
+    "sintra_vila"
+  ],
+  "sao_joao_das_lampas_e_terrugem": [
+    "almargem_do_bispo_pero_pinheiro_e_montelavar",
+    "colares",
+    "sintra_vila"
+  ],
+  "sintra_vila": [
+    "algueirao_mem_martins",
+    "almargem_do_bispo_pero_pinheiro_e_montelavar",
+    "colares",
+    "rio_de_mouro",
+    "sao_joao_das_lampas_e_terrugem"
+  ]
+}

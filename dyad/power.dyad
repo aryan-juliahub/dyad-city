@@ -270,6 +270,6 @@ metadata {
 end
 
 analysis PowerDemoThreeParishesTransient
-  extends TransientAnalysis(stop = 604800)
+  extends FocusedTransient(stop = 604800, plot_vars = "Load (W): substation.P, arroios.P_served, avenidas_novas.P_served, belem.P_served; Bus voltage (V): arroios.v, avenidas_novas.v, belem.v")
   model = PowerDemoThreeParishes()
 end

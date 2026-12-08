@@ -1,0 +1,585 @@
+# GENERATED FILE - do not edit by hand.
+# Written by scripts/generate_region.jl from data/lisbon.json, data/sintra.json, data/cascais.json, data/oeiras.json, data/amadora.json;
+# rerun the generator after editing the data (see CONTRIBUTING.md).
+
+"""
+The region Lisbon + Sintra + Cascais + Oeiras + Amadora: one component per municipality,
+wired together.
+
+Power: each municipality's REN grid supply point gets a Thevenin resistance (2 % sag
+at its estimated peak) and
+7 60 kV interties join the supply points of neighbouring municipalities.
+Mobility: 20 `MobilityCommuterFlow`s, one per origin-destination pair, carry the
+INE Censos 2021 commuters between modelled municipalities: out of every origin parish
+by its out-commuters (per-parish census destinations where the data have them) and
+into every destination parish by its jobs. The gateways they replace are zeroed or
+reduced, and gateways to unmodelled municipalities stay. Water stays per municipality.
+Waste: Tratolixo, Ecoparque de Trajouce (São Domingos de Rana) also serves sintra, cascais, oeiras; Valorsul, Sao Joao da Talha (Loures) also serves amadora (plant inside lisbon).
+Region totals are the sums of the municipality totals; `E_balance` adds the HV level.
+"""
+component LisbonRegion
+  "Day of year at time = 0 (1 = 1 January)"
+  parameter day_of_year::Real = 15.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Initial indoor temperature of every housing stock (K)"
+  parameter T_in0::Temperature = 291.65
+  "Lisbon"
+  lisbon = Lisbon(day_of_year = day_of_year, t_week = t_week, T_in0 = T_in0, R_gsp = 0.137, out_modelled = 20394.0, waste_ext = 9.74502, waste_S0 = 574950.0, inflow_gw_a5_cascais = 18398.0, inflow_gw_a8_oeste = 21951.0, inflow_gw_ic19_sintra = 0.0, ajuda(bins(M0 = 7697.12)), alcantara(bins(M0 = 7451.31)), alvalade(bins(M0 = 17869.1)), areeiro(bins(M0 = 11378.6)), arroios(bins(M0 = 17862.4)), avenidas_novas(bins(M0 = 12541.4)), beato(bins(M0 = 6551.59)), belem(bins(M0 = 8897.42)), benfica(bins(M0 = 18976.2)), campo_de_ourique(bins(M0 = 11906.7)), campolide(bins(M0 = 7947.77)), carnide(bins(M0 = 9696.31)), estrela(bins(M0 = 10895.6)), lumiar(bins(M0 = 24902.5)), marvila(bins(M0 = 19088.2)), misericordia(bins(M0 = 5192.88)), olivais(bins(M0 = 17264.1)), parque_das_nacoes(bins(M0 = 12033.5)), penha_de_franca(bins(M0 = 15339.5)), santa_clara(bins(M0 = 12718.1)), santa_maria_maior(bins(M0 = 5407.0)), santo_antonio(bins(M0 = 5943.79)), sao_domingos_de_benfica(bins(M0 = 18317.2)), sao_vicente(bins(M0 = 7505.09)))
+  "Sintra"
+  sintra = Sintra(day_of_year = day_of_year, t_week = t_week, T_in0 = T_in0, R_gsp = 0.384, out_modelled = 81038.0, inflow_gwx_amadora = 0.0, inflow_gwx_cascais = 0.0, inflow_gwx_lisbon = 0.0, inflow_gwx_oeiras = 0.0)
+  "Cascais"
+  cascais = Cascais(day_of_year = day_of_year, t_week = t_week, T_in0 = T_in0, R_gsp = 0.54, out_modelled = 34082.0, inflow_gwx_amadora = 0.0, inflow_gwx_lisbon = 0.0, inflow_gwx_oeiras = 0.0, inflow_gwx_sintra = 0.0)
+  "Oeiras"
+  oeiras = Oeiras(day_of_year = day_of_year, t_week = t_week, T_in0 = T_in0, R_gsp = 0.619, out_modelled = 34749.0, inflow_gwx_amadora = 0.0, inflow_gwx_cascais = 0.0, inflow_gwx_lisbon = 0.0, inflow_gwx_sintra = 0.0)
+  "Amadora"
+  amadora = Amadora(day_of_year = day_of_year, t_week = t_week, T_in0 = T_in0, R_gsp = 0.85, out_modelled = 39551.0, inflow_gwx_cascais = 0.0, inflow_gwx_lisbon = 0.0, inflow_gwx_oeiras = 0.0, inflow_gwx_sintra = 0.0)
+  "60 kV intertie Amadora - Lisbon"
+  tie_amadora_lisbon = PowerTransmissionLine(length = 8762.0, r_per_length = 0.0001, n_parallel = 4.0)
+  "60 kV intertie Amadora - Oeiras"
+  tie_amadora_oeiras = PowerTransmissionLine(length = 6006.0, r_per_length = 0.0001, n_parallel = 4.0)
+  "60 kV intertie Amadora - Sintra"
+  tie_amadora_sintra = PowerTransmissionLine(length = 12096.0, r_per_length = 0.0001, n_parallel = 4.0)
+  "60 kV intertie Cascais - Oeiras"
+  tie_cascais_oeiras = PowerTransmissionLine(length = 7250.0, r_per_length = 0.0001, n_parallel = 4.0)
+  "60 kV intertie Cascais - Sintra"
+  tie_cascais_sintra = PowerTransmissionLine(length = 7651.0, r_per_length = 0.0001, n_parallel = 4.0)
+  "60 kV intertie Lisbon - Oeiras"
+  tie_lisbon_oeiras = PowerTransmissionLine(length = 12343.0, r_per_length = 0.0001, n_parallel = 4.0)
+  "60 kV intertie Oeiras - Sintra"
+  tie_oeiras_sintra = PowerTransmissionLine(length = 13059.0, r_per_length = 0.0001, n_parallel = 4.0)
+  "Commuters Amadora -> Cascais: from aguas_livres, alfragide, encosta_do_sol, falagueira_venda_nova, mina_de_agua, venteira to alcabideche, carcavelos_e_parede, cascais_e_estoril, sao_domingos_de_rana"
+  od_amadora_to_cascais = MobilityCommuterFlow(daily = 1133.0, n_a = 6, n_b = 4, w_a = [248.0, 134.0, 141.0, 103.0, 303.0, 204.0], w_b = [16300.0, 14980.0, 25700.0, 16410.0], t_week = t_week)
+  "Commuters Amadora -> Lisbon: from aguas_livres, alfragide, encosta_do_sol, falagueira_venda_nova, mina_de_agua, venteira to ajuda, alcantara, alvalade, areeiro, arroios, avenidas_novas, beato, belem, benfica, campo_de_ourique, campolide, carnide, estrela, lumiar, marvila, misericordia, olivais, parque_das_nacoes, penha_de_franca, santa_clara, santa_maria_maior, santo_antonio, sao_domingos_de_benfica, sao_vicente"
+  od_amadora_to_lisbon = MobilityCommuterFlow(daily = 28913.0, n_a = 6, n_b = 24, w_a = [6392.0, 3036.0, 4676.0, 3342.0, 7274.0, 4193.0], w_b = [6400.0, 16800.0, 33000.0, 19300.0, 34000.0, 69500.0, 6800.0, 20300.0, 17000.0, 13600.0, 20900.0, 14800.0, 24900.0, 25900.0, 13300.0, 24000.0, 22000.0, 40200.0, 9900.0, 5400.0, 40500.0, 47600.0, 26400.0, 7300.0], t_week = t_week)
+  "Commuters Amadora -> Oeiras: from aguas_livres, alfragide, encosta_do_sol, falagueira_venda_nova, mina_de_agua, venteira to alges_linda_a_velha_e_cruz_quebrada_dafundo, barcarena, carnaxide_e_queijas, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias, porto_salvo"
+  od_amadora_to_oeiras = MobilityCommuterFlow(daily = 4610.0, n_a = 6, n_b = 5, w_a = [1052.0, 694.0, 455.0, 452.0, 1132.0, 825.0], w_b = [14913.0, 9461.0, 18958.0, 21939.0, 18443.0], t_week = t_week)
+  "Commuters Amadora -> Sintra: from aguas_livres, alfragide, encosta_do_sol, falagueira_venda_nova, mina_de_agua, venteira to agualva_e_mira_sintra, algueirao_mem_martins, almargem_do_bispo_pero_pinheiro_e_montelavar, cacem_e_sao_marcos, casal_de_cambra, colares, massama_e_monte_abraao, queluz_e_belas, rio_de_mouro, sao_joao_das_lampas_e_terrugem, sintra_vila"
+  od_amadora_to_sintra = MobilityCommuterFlow(daily = 4895.0, n_a = 6, n_b = 11, w_a = [882.1, 377.8, 576.7, 524.2, 1582.4, 951.7], w_b = [9370.0, 16590.0, 5240.0, 9160.0, 2270.0, 4210.0, 10070.0, 11890.0, 14690.0, 5760.0, 17011.0], t_week = t_week)
+  "Commuters Cascais -> Amadora: from alcabideche, carcavelos_e_parede, cascais_e_estoril, sao_domingos_de_rana to aguas_livres, alfragide, encosta_do_sol, falagueira_venda_nova, mina_de_agua, venteira"
+  od_cascais_to_amadora = MobilityCommuterFlow(daily = 1382.0, n_a = 4, n_b = 6, w_a = [213.0, 380.3, 337.6, 451.1], w_b = [10880.0, 5460.0, 7320.0, 5350.0, 13250.0, 8780.0], t_week = t_week)
+  "Commuters Cascais -> Lisbon: from alcabideche, carcavelos_e_parede, cascais_e_estoril, sao_domingos_de_rana to ajuda, alcantara, alvalade, areeiro, arroios, avenidas_novas, beato, belem, benfica, campo_de_ourique, campolide, carnide, estrela, lumiar, marvila, misericordia, olivais, parque_das_nacoes, penha_de_franca, santa_clara, santa_maria_maior, santo_antonio, sao_domingos_de_benfica, sao_vicente"
+  od_cascais_to_lisbon = MobilityCommuterFlow(daily = 18589.0, n_a = 4, n_b = 24, w_a = [2864.9, 5115.6, 4541.4, 6067.2], w_b = [6400.0, 16800.0, 33000.0, 19300.0, 34000.0, 69500.0, 6800.0, 20300.0, 17000.0, 13600.0, 20900.0, 14800.0, 24900.0, 25900.0, 13300.0, 24000.0, 22000.0, 40200.0, 9900.0, 5400.0, 40500.0, 47600.0, 26400.0, 7300.0], t_week = t_week)
+  "Commuters Cascais -> Oeiras: from alcabideche, carcavelos_e_parede, cascais_e_estoril, sao_domingos_de_rana to alges_linda_a_velha_e_cruz_quebrada_dafundo, barcarena, carnaxide_e_queijas, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias, porto_salvo"
+  od_cascais_to_oeiras = MobilityCommuterFlow(daily = 8583.0, n_a = 4, n_b = 5, w_a = [1322.8, 2362.0, 2096.9, 2801.4], w_b = [14913.0, 9461.0, 18958.0, 21939.0, 18443.0], t_week = t_week)
+  "Commuters Cascais -> Sintra: from alcabideche, carcavelos_e_parede, cascais_e_estoril, sao_domingos_de_rana to agualva_e_mira_sintra, algueirao_mem_martins, almargem_do_bispo_pero_pinheiro_e_montelavar, cacem_e_sao_marcos, casal_de_cambra, colares, massama_e_monte_abraao, queluz_e_belas, rio_de_mouro, sao_joao_das_lampas_e_terrugem, sintra_vila"
+  od_cascais_to_sintra = MobilityCommuterFlow(daily = 5528.0, n_a = 4, n_b = 11, w_a = [852.0, 1521.3, 1350.5, 1804.3], w_b = [9370.0, 16590.0, 5240.0, 9160.0, 2270.0, 4210.0, 10070.0, 11890.0, 14690.0, 5760.0, 17011.0], t_week = t_week)
+  "Commuters Lisbon -> Amadora: from ajuda, alcantara, alvalade, areeiro, arroios, avenidas_novas, beato, belem, benfica, campo_de_ourique, campolide, carnide, estrela, lumiar, marvila, misericordia, olivais, parque_das_nacoes, penha_de_franca, santa_clara, santa_maria_maior, santo_antonio, sao_domingos_de_benfica, sao_vicente to aguas_livres, alfragide, encosta_do_sol, falagueira_venda_nova, mina_de_agua, venteira"
+  od_lisbon_to_amadora = MobilityCommuterFlow(daily = 4754.0, n_a = 24, n_b = 6, w_a = [112.5, 121.5, 296.2, 190.9, 326.7, 213.1, 98.3, 139.4, 288.9, 190.8, 128.8, 150.6, 183.2, 428.7, 263.8, 87.5, 259.3, 202.0, 255.9, 181.8, 90.4, 105.4, 309.8, 128.6], w_b = [10880.0, 5460.0, 7320.0, 5350.0, 13250.0, 8780.0], t_week = t_week)
+  "Commuters Lisbon -> Cascais: from ajuda, alcantara, alvalade, areeiro, arroios, avenidas_novas, beato, belem, benfica, campo_de_ourique, campolide, carnide, estrela, lumiar, marvila, misericordia, olivais, parque_das_nacoes, penha_de_franca, santa_clara, santa_maria_maior, santo_antonio, sao_domingos_de_benfica, sao_vicente to alcabideche, carcavelos_e_parede, cascais_e_estoril, sao_domingos_de_rana"
+  od_lisbon_to_cascais = MobilityCommuterFlow(daily = 2689.0, n_a = 24, n_b = 4, w_a = [63.6, 68.7, 167.5, 108.0, 184.8, 120.5, 55.6, 78.8, 163.4, 107.9, 72.8, 85.2, 103.6, 242.5, 149.2, 49.5, 146.7, 114.2, 144.8, 102.8, 51.1, 59.6, 175.2, 72.8], w_b = [16300.0, 14980.0, 25700.0, 16410.0], t_week = t_week)
+  "Commuters Lisbon -> Oeiras: from ajuda, alcantara, alvalade, areeiro, arroios, avenidas_novas, beato, belem, benfica, campo_de_ourique, campolide, carnide, estrela, lumiar, marvila, misericordia, olivais, parque_das_nacoes, penha_de_franca, santa_clara, santa_maria_maior, santo_antonio, sao_domingos_de_benfica, sao_vicente to alges_linda_a_velha_e_cruz_quebrada_dafundo, barcarena, carnaxide_e_queijas, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias, porto_salvo"
+  od_lisbon_to_oeiras = MobilityCommuterFlow(daily = 10475.0, n_a = 24, n_b = 5, w_a = [247.9, 267.7, 652.6, 420.6, 719.8, 469.5, 216.7, 307.1, 636.5, 420.5, 283.7, 331.7, 403.7, 944.6, 581.2, 192.8, 571.4, 445.0, 563.9, 400.6, 199.2, 232.2, 682.6, 283.4], w_b = [14913.0, 9461.0, 18958.0, 21939.0, 18443.0], t_week = t_week)
+  "Commuters Lisbon -> Sintra: from ajuda, alcantara, alvalade, areeiro, arroios, avenidas_novas, beato, belem, benfica, campo_de_ourique, campolide, carnide, estrela, lumiar, marvila, misericordia, olivais, parque_das_nacoes, penha_de_franca, santa_clara, santa_maria_maior, santo_antonio, sao_domingos_de_benfica, sao_vicente to agualva_e_mira_sintra, algueirao_mem_martins, almargem_do_bispo_pero_pinheiro_e_montelavar, cacem_e_sao_marcos, casal_de_cambra, colares, massama_e_monte_abraao, queluz_e_belas, rio_de_mouro, sao_joao_das_lampas_e_terrugem, sintra_vila"
+  od_lisbon_to_sintra = MobilityCommuterFlow(daily = 2476.0, n_a = 24, n_b = 11, w_a = [58.6, 63.3, 154.3, 99.4, 170.1, 111.0, 51.2, 72.6, 150.5, 99.4, 67.1, 78.4, 95.4, 223.3, 137.4, 45.6, 135.1, 105.2, 133.3, 94.7, 47.1, 54.9, 161.3, 67.0], w_b = [9370.0, 16590.0, 5240.0, 9160.0, 2270.0, 4210.0, 10070.0, 11890.0, 14690.0, 5760.0, 17011.0], t_week = t_week)
+  "Commuters Oeiras -> Amadora: from alges_linda_a_velha_e_cruz_quebrada_dafundo, barcarena, carnaxide_e_queijas, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias, porto_salvo to aguas_livres, alfragide, encosta_do_sol, falagueira_venda_nova, mina_de_agua, venteira"
+  od_oeiras_to_amadora = MobilityCommuterFlow(daily = 2580.0, n_a = 5, n_b = 6, w_a = [727.0, 373.0, 709.0, 605.0, 166.0], w_b = [10880.0, 5460.0, 7320.0, 5350.0, 13250.0, 8780.0], t_week = t_week)
+  "Commuters Oeiras -> Cascais: from alges_linda_a_velha_e_cruz_quebrada_dafundo, barcarena, carnaxide_e_queijas, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias, porto_salvo to alcabideche, carcavelos_e_parede, cascais_e_estoril, sao_domingos_de_rana"
+  od_oeiras_to_cascais = MobilityCommuterFlow(daily = 3840.0, n_a = 5, n_b = 4, w_a = [577.0, 280.0, 460.0, 1990.0, 533.0], w_b = [16300.0, 14980.0, 25700.0, 16410.0], t_week = t_week)
+  "Commuters Oeiras -> Lisbon: from alges_linda_a_velha_e_cruz_quebrada_dafundo, barcarena, carnaxide_e_queijas, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias, porto_salvo to ajuda, alcantara, alvalade, areeiro, arroios, avenidas_novas, beato, belem, benfica, campo_de_ourique, campolide, carnide, estrela, lumiar, marvila, misericordia, olivais, parque_das_nacoes, penha_de_franca, santa_clara, santa_maria_maior, santo_antonio, sao_domingos_de_benfica, sao_vicente"
+  od_oeiras_to_lisbon = MobilityCommuterFlow(daily = 24570.0, n_a = 5, n_b = 24, w_a = [8088.3, 1973.1, 5534.2, 7493.3, 1481.1], w_b = [6400.0, 16800.0, 33000.0, 19300.0, 34000.0, 69500.0, 6800.0, 20300.0, 17000.0, 13600.0, 20900.0, 14800.0, 24900.0, 25900.0, 13300.0, 24000.0, 22000.0, 40200.0, 9900.0, 5400.0, 40500.0, 47600.0, 26400.0, 7300.0], t_week = t_week)
+  "Commuters Oeiras -> Sintra: from alges_linda_a_velha_e_cruz_quebrada_dafundo, barcarena, carnaxide_e_queijas, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias, porto_salvo to agualva_e_mira_sintra, algueirao_mem_martins, almargem_do_bispo_pero_pinheiro_e_montelavar, cacem_e_sao_marcos, casal_de_cambra, colares, massama_e_monte_abraao, queluz_e_belas, rio_de_mouro, sao_joao_das_lampas_e_terrugem, sintra_vila"
+  od_oeiras_to_sintra = MobilityCommuterFlow(daily = 3759.0, n_a = 5, n_b = 11, w_a = [692.5, 757.7, 693.7, 1124.1, 490.9], w_b = [9370.0, 16590.0, 5240.0, 9160.0, 2270.0, 4210.0, 10070.0, 11890.0, 14690.0, 5760.0, 17011.0], t_week = t_week)
+  "Commuters Sintra -> Amadora: from agualva_e_mira_sintra, algueirao_mem_martins, almargem_do_bispo_pero_pinheiro_e_montelavar, cacem_e_sao_marcos, casal_de_cambra, colares, massama_e_monte_abraao, queluz_e_belas, rio_de_mouro, sao_joao_das_lampas_e_terrugem, sintra_vila to aguas_livres, alfragide, encosta_do_sol, falagueira_venda_nova, mina_de_agua, venteira"
+  od_sintra_to_amadora = MobilityCommuterFlow(daily = 8062.0, n_a = 11, n_b = 6, w_a = [828.3, 1461.4, 348.7, 892.2, 277.1, 148.0, 991.2, 1088.4, 1066.7, 356.0, 604.0], w_b = [10880.0, 5460.0, 7320.0, 5350.0, 13250.0, 8780.0], t_week = t_week)
+  "Commuters Sintra -> Cascais: from agualva_e_mira_sintra, algueirao_mem_martins, almargem_do_bispo_pero_pinheiro_e_montelavar, cacem_e_sao_marcos, casal_de_cambra, colares, massama_e_monte_abraao, queluz_e_belas, rio_de_mouro, sao_joao_das_lampas_e_terrugem, sintra_vila to alcabideche, carcavelos_e_parede, cascais_e_estoril, sao_domingos_de_rana"
+  od_sintra_to_cascais = MobilityCommuterFlow(daily = 8673.0, n_a = 11, n_b = 4, w_a = [891.1, 1572.1, 375.1, 959.8, 298.1, 159.2, 1066.3, 1170.9, 1147.6, 383.0, 649.8], w_b = [16300.0, 14980.0, 25700.0, 16410.0], t_week = t_week)
+  "Commuters Sintra -> Lisbon: from agualva_e_mira_sintra, algueirao_mem_martins, almargem_do_bispo_pero_pinheiro_e_montelavar, cacem_e_sao_marcos, casal_de_cambra, colares, massama_e_monte_abraao, queluz_e_belas, rio_de_mouro, sao_joao_das_lampas_e_terrugem, sintra_vila to ajuda, alcantara, alvalade, areeiro, arroios, avenidas_novas, beato, belem, benfica, campo_de_ourique, campolide, carnide, estrela, lumiar, marvila, misericordia, olivais, parque_das_nacoes, penha_de_franca, santa_clara, santa_maria_maior, santo_antonio, sao_domingos_de_benfica, sao_vicente"
+  od_sintra_to_lisbon = MobilityCommuterFlow(daily = 52244.0, n_a = 11, n_b = 24, w_a = [5367.7, 9470.2, 2259.4, 5781.6, 1795.9, 959.0, 6423.2, 7053.3, 6912.6, 2306.9, 3914.3], w_b = [6400.0, 16800.0, 33000.0, 19300.0, 34000.0, 69500.0, 6800.0, 20300.0, 17000.0, 13600.0, 20900.0, 14800.0, 24900.0, 25900.0, 13300.0, 24000.0, 22000.0, 40200.0, 9900.0, 5400.0, 40500.0, 47600.0, 26400.0, 7300.0], t_week = t_week)
+  "Commuters Sintra -> Oeiras: from agualva_e_mira_sintra, algueirao_mem_martins, almargem_do_bispo_pero_pinheiro_e_montelavar, cacem_e_sao_marcos, casal_de_cambra, colares, massama_e_monte_abraao, queluz_e_belas, rio_de_mouro, sao_joao_das_lampas_e_terrugem, sintra_vila to alges_linda_a_velha_e_cruz_quebrada_dafundo, barcarena, carnaxide_e_queijas, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias, porto_salvo"
+  od_sintra_to_oeiras = MobilityCommuterFlow(daily = 12059.0, n_a = 11, n_b = 5, w_a = [1239.0, 2185.9, 521.5, 1334.5, 414.5, 221.4, 1482.6, 1628.0, 1595.6, 532.5, 903.5], w_b = [14913.0, 9461.0, 18958.0, 21939.0, 18443.0], t_week = t_week)
+  "Tratolixo, Ecoparque de Trajouce (São Domingos de Rana)"
+  tratolixo_trajouce = WasteTreatmentPlant(capacity = 17.08, S_cap = 4.427e6, m_ext = 1.91139, S0 = 648815.0)
+  "Base (non-HVAC) electricity since the start (J)"
+  variable E_base::Energy
+  "HVAC electricity since the start (J)"
+  variable E_hvac::Energy
+  "Net electricity drawn by all parishes since the start (J)"
+  variable E_net::Energy
+  "Rooftop PV energy since the start (Wh)"
+  variable E_pv::Real(units = "W*h")
+  "Energy stored in all community batteries (Wh)"
+  variable E_batt::Real(units = "W*h")
+  "Grid supply energy minus load energy minus all losses, MV and HV (J)"
+  variable E_balance::Energy
+  "Total net parish load (W)"
+  variable P_net::Power
+  "Total power delivered by the primary substations (W)"
+  variable P_substations::Power
+  "Total power delivered by the REN grid supply points (W)"
+  variable P_gsp::Power
+  "Total MV feeder and HV intertie losses (W)"
+  variable P_loss::Power
+  "Total rooftop PV output (W)"
+  variable P_pv::Power
+  "Integrated bus-voltage excursion outside the band (V.s)"
+  variable V_violation::Real(units = "V.s")
+  "Integrated pressure-head shortfall (m.s)"
+  variable p_violation::Real(units = "m.s")
+  "Water delivered to all parishes since the start (m^3)"
+  variable V_served::Real(units = "m3")
+  "Source volume minus delivered volume minus storage change (m^3)"
+  variable water_balance::Real(units = "m3")
+  "People in all parishes minus people held in the region by the gateways (people)"
+  variable people_total::Real
+  "People present in all parishes (people)"
+  variable people_present::Real
+  "Occupancy the parishes aim for at this hour, summed (people)"
+  variable people_target::Real
+  "Waste generated by all parishes since the start (kg)"
+  variable waste_generated::Mass
+  "Waste generated plus external deliveries minus waste in bins, bunkers and processed (kg)"
+  variable waste_balance::Mass
+  "Net commuters moved into Lisbon from the other modelled municipalities (people)"
+  variable net_commuters_into_lisbon::Real
+  "Net commuters moved into Sintra from the other modelled municipalities (people)"
+  variable net_commuters_into_sintra::Real
+  "Net commuters moved into Cascais from the other modelled municipalities (people)"
+  variable net_commuters_into_cascais::Real
+  "Net commuters moved into Oeiras from the other modelled municipalities (people)"
+  variable net_commuters_into_oeiras::Real
+  "Net commuters moved into Amadora from the other modelled municipalities (people)"
+  variable net_commuters_into_amadora::Real
+relations
+  connect(tie_amadora_lisbon.p, amadora.gsp.p)
+  connect(tie_amadora_lisbon.n, lisbon.gsp.p)
+  connect(tie_amadora_oeiras.p, amadora.gsp.p)
+  connect(tie_amadora_oeiras.n, oeiras.gsp.p)
+  connect(tie_amadora_sintra.p, amadora.gsp.p)
+  connect(tie_amadora_sintra.n, sintra.gsp.p)
+  connect(tie_cascais_oeiras.p, cascais.gsp.p)
+  connect(tie_cascais_oeiras.n, oeiras.gsp.p)
+  connect(tie_cascais_sintra.p, cascais.gsp.p)
+  connect(tie_cascais_sintra.n, sintra.gsp.p)
+  connect(tie_lisbon_oeiras.p, lisbon.gsp.p)
+  connect(tie_lisbon_oeiras.n, oeiras.gsp.p)
+  connect(tie_oeiras_sintra.p, oeiras.gsp.p)
+  connect(tie_oeiras_sintra.n, sintra.gsp.p)
+  connect(od_amadora_to_cascais.a[1], amadora.aguas_livres.people)
+  connect(od_amadora_to_cascais.a[2], amadora.alfragide.people)
+  connect(od_amadora_to_cascais.a[3], amadora.encosta_do_sol.people)
+  connect(od_amadora_to_cascais.a[4], amadora.falagueira_venda_nova.people)
+  connect(od_amadora_to_cascais.a[5], amadora.mina_de_agua.people)
+  connect(od_amadora_to_cascais.a[6], amadora.venteira.people)
+  connect(od_amadora_to_cascais.b[1], cascais.alcabideche.people)
+  connect(od_amadora_to_cascais.b[2], cascais.carcavelos_e_parede.people)
+  connect(od_amadora_to_cascais.b[3], cascais.cascais_e_estoril.people)
+  connect(od_amadora_to_cascais.b[4], cascais.sao_domingos_de_rana.people)
+  connect(od_amadora_to_lisbon.a[1], amadora.aguas_livres.people)
+  connect(od_amadora_to_lisbon.a[2], amadora.alfragide.people)
+  connect(od_amadora_to_lisbon.a[3], amadora.encosta_do_sol.people)
+  connect(od_amadora_to_lisbon.a[4], amadora.falagueira_venda_nova.people)
+  connect(od_amadora_to_lisbon.a[5], amadora.mina_de_agua.people)
+  connect(od_amadora_to_lisbon.a[6], amadora.venteira.people)
+  connect(od_amadora_to_lisbon.b[1], lisbon.ajuda.people)
+  connect(od_amadora_to_lisbon.b[2], lisbon.alcantara.people)
+  connect(od_amadora_to_lisbon.b[3], lisbon.alvalade.people)
+  connect(od_amadora_to_lisbon.b[4], lisbon.areeiro.people)
+  connect(od_amadora_to_lisbon.b[5], lisbon.arroios.people)
+  connect(od_amadora_to_lisbon.b[6], lisbon.avenidas_novas.people)
+  connect(od_amadora_to_lisbon.b[7], lisbon.beato.people)
+  connect(od_amadora_to_lisbon.b[8], lisbon.belem.people)
+  connect(od_amadora_to_lisbon.b[9], lisbon.benfica.people)
+  connect(od_amadora_to_lisbon.b[10], lisbon.campo_de_ourique.people)
+  connect(od_amadora_to_lisbon.b[11], lisbon.campolide.people)
+  connect(od_amadora_to_lisbon.b[12], lisbon.carnide.people)
+  connect(od_amadora_to_lisbon.b[13], lisbon.estrela.people)
+  connect(od_amadora_to_lisbon.b[14], lisbon.lumiar.people)
+  connect(od_amadora_to_lisbon.b[15], lisbon.marvila.people)
+  connect(od_amadora_to_lisbon.b[16], lisbon.misericordia.people)
+  connect(od_amadora_to_lisbon.b[17], lisbon.olivais.people)
+  connect(od_amadora_to_lisbon.b[18], lisbon.parque_das_nacoes.people)
+  connect(od_amadora_to_lisbon.b[19], lisbon.penha_de_franca.people)
+  connect(od_amadora_to_lisbon.b[20], lisbon.santa_clara.people)
+  connect(od_amadora_to_lisbon.b[21], lisbon.santa_maria_maior.people)
+  connect(od_amadora_to_lisbon.b[22], lisbon.santo_antonio.people)
+  connect(od_amadora_to_lisbon.b[23], lisbon.sao_domingos_de_benfica.people)
+  connect(od_amadora_to_lisbon.b[24], lisbon.sao_vicente.people)
+  connect(od_amadora_to_oeiras.a[1], amadora.aguas_livres.people)
+  connect(od_amadora_to_oeiras.a[2], amadora.alfragide.people)
+  connect(od_amadora_to_oeiras.a[3], amadora.encosta_do_sol.people)
+  connect(od_amadora_to_oeiras.a[4], amadora.falagueira_venda_nova.people)
+  connect(od_amadora_to_oeiras.a[5], amadora.mina_de_agua.people)
+  connect(od_amadora_to_oeiras.a[6], amadora.venteira.people)
+  connect(od_amadora_to_oeiras.b[1], oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.people)
+  connect(od_amadora_to_oeiras.b[2], oeiras.barcarena.people)
+  connect(od_amadora_to_oeiras.b[3], oeiras.carnaxide_e_queijas.people)
+  connect(od_amadora_to_oeiras.b[4], oeiras.oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people)
+  connect(od_amadora_to_oeiras.b[5], oeiras.porto_salvo.people)
+  connect(od_amadora_to_sintra.a[1], amadora.aguas_livres.people)
+  connect(od_amadora_to_sintra.a[2], amadora.alfragide.people)
+  connect(od_amadora_to_sintra.a[3], amadora.encosta_do_sol.people)
+  connect(od_amadora_to_sintra.a[4], amadora.falagueira_venda_nova.people)
+  connect(od_amadora_to_sintra.a[5], amadora.mina_de_agua.people)
+  connect(od_amadora_to_sintra.a[6], amadora.venteira.people)
+  connect(od_amadora_to_sintra.b[1], sintra.agualva_e_mira_sintra.people)
+  connect(od_amadora_to_sintra.b[2], sintra.algueirao_mem_martins.people)
+  connect(od_amadora_to_sintra.b[3], sintra.almargem_do_bispo_pero_pinheiro_e_montelavar.people)
+  connect(od_amadora_to_sintra.b[4], sintra.cacem_e_sao_marcos.people)
+  connect(od_amadora_to_sintra.b[5], sintra.casal_de_cambra.people)
+  connect(od_amadora_to_sintra.b[6], sintra.colares.people)
+  connect(od_amadora_to_sintra.b[7], sintra.massama_e_monte_abraao.people)
+  connect(od_amadora_to_sintra.b[8], sintra.queluz_e_belas.people)
+  connect(od_amadora_to_sintra.b[9], sintra.rio_de_mouro.people)
+  connect(od_amadora_to_sintra.b[10], sintra.sao_joao_das_lampas_e_terrugem.people)
+  connect(od_amadora_to_sintra.b[11], sintra.sintra_vila.people)
+  connect(od_cascais_to_amadora.a[1], cascais.alcabideche.people)
+  connect(od_cascais_to_amadora.a[2], cascais.carcavelos_e_parede.people)
+  connect(od_cascais_to_amadora.a[3], cascais.cascais_e_estoril.people)
+  connect(od_cascais_to_amadora.a[4], cascais.sao_domingos_de_rana.people)
+  connect(od_cascais_to_amadora.b[1], amadora.aguas_livres.people)
+  connect(od_cascais_to_amadora.b[2], amadora.alfragide.people)
+  connect(od_cascais_to_amadora.b[3], amadora.encosta_do_sol.people)
+  connect(od_cascais_to_amadora.b[4], amadora.falagueira_venda_nova.people)
+  connect(od_cascais_to_amadora.b[5], amadora.mina_de_agua.people)
+  connect(od_cascais_to_amadora.b[6], amadora.venteira.people)
+  connect(od_cascais_to_lisbon.a[1], cascais.alcabideche.people)
+  connect(od_cascais_to_lisbon.a[2], cascais.carcavelos_e_parede.people)
+  connect(od_cascais_to_lisbon.a[3], cascais.cascais_e_estoril.people)
+  connect(od_cascais_to_lisbon.a[4], cascais.sao_domingos_de_rana.people)
+  connect(od_cascais_to_lisbon.b[1], lisbon.ajuda.people)
+  connect(od_cascais_to_lisbon.b[2], lisbon.alcantara.people)
+  connect(od_cascais_to_lisbon.b[3], lisbon.alvalade.people)
+  connect(od_cascais_to_lisbon.b[4], lisbon.areeiro.people)
+  connect(od_cascais_to_lisbon.b[5], lisbon.arroios.people)
+  connect(od_cascais_to_lisbon.b[6], lisbon.avenidas_novas.people)
+  connect(od_cascais_to_lisbon.b[7], lisbon.beato.people)
+  connect(od_cascais_to_lisbon.b[8], lisbon.belem.people)
+  connect(od_cascais_to_lisbon.b[9], lisbon.benfica.people)
+  connect(od_cascais_to_lisbon.b[10], lisbon.campo_de_ourique.people)
+  connect(od_cascais_to_lisbon.b[11], lisbon.campolide.people)
+  connect(od_cascais_to_lisbon.b[12], lisbon.carnide.people)
+  connect(od_cascais_to_lisbon.b[13], lisbon.estrela.people)
+  connect(od_cascais_to_lisbon.b[14], lisbon.lumiar.people)
+  connect(od_cascais_to_lisbon.b[15], lisbon.marvila.people)
+  connect(od_cascais_to_lisbon.b[16], lisbon.misericordia.people)
+  connect(od_cascais_to_lisbon.b[17], lisbon.olivais.people)
+  connect(od_cascais_to_lisbon.b[18], lisbon.parque_das_nacoes.people)
+  connect(od_cascais_to_lisbon.b[19], lisbon.penha_de_franca.people)
+  connect(od_cascais_to_lisbon.b[20], lisbon.santa_clara.people)
+  connect(od_cascais_to_lisbon.b[21], lisbon.santa_maria_maior.people)
+  connect(od_cascais_to_lisbon.b[22], lisbon.santo_antonio.people)
+  connect(od_cascais_to_lisbon.b[23], lisbon.sao_domingos_de_benfica.people)
+  connect(od_cascais_to_lisbon.b[24], lisbon.sao_vicente.people)
+  connect(od_cascais_to_oeiras.a[1], cascais.alcabideche.people)
+  connect(od_cascais_to_oeiras.a[2], cascais.carcavelos_e_parede.people)
+  connect(od_cascais_to_oeiras.a[3], cascais.cascais_e_estoril.people)
+  connect(od_cascais_to_oeiras.a[4], cascais.sao_domingos_de_rana.people)
+  connect(od_cascais_to_oeiras.b[1], oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.people)
+  connect(od_cascais_to_oeiras.b[2], oeiras.barcarena.people)
+  connect(od_cascais_to_oeiras.b[3], oeiras.carnaxide_e_queijas.people)
+  connect(od_cascais_to_oeiras.b[4], oeiras.oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people)
+  connect(od_cascais_to_oeiras.b[5], oeiras.porto_salvo.people)
+  connect(od_cascais_to_sintra.a[1], cascais.alcabideche.people)
+  connect(od_cascais_to_sintra.a[2], cascais.carcavelos_e_parede.people)
+  connect(od_cascais_to_sintra.a[3], cascais.cascais_e_estoril.people)
+  connect(od_cascais_to_sintra.a[4], cascais.sao_domingos_de_rana.people)
+  connect(od_cascais_to_sintra.b[1], sintra.agualva_e_mira_sintra.people)
+  connect(od_cascais_to_sintra.b[2], sintra.algueirao_mem_martins.people)
+  connect(od_cascais_to_sintra.b[3], sintra.almargem_do_bispo_pero_pinheiro_e_montelavar.people)
+  connect(od_cascais_to_sintra.b[4], sintra.cacem_e_sao_marcos.people)
+  connect(od_cascais_to_sintra.b[5], sintra.casal_de_cambra.people)
+  connect(od_cascais_to_sintra.b[6], sintra.colares.people)
+  connect(od_cascais_to_sintra.b[7], sintra.massama_e_monte_abraao.people)
+  connect(od_cascais_to_sintra.b[8], sintra.queluz_e_belas.people)
+  connect(od_cascais_to_sintra.b[9], sintra.rio_de_mouro.people)
+  connect(od_cascais_to_sintra.b[10], sintra.sao_joao_das_lampas_e_terrugem.people)
+  connect(od_cascais_to_sintra.b[11], sintra.sintra_vila.people)
+  connect(od_lisbon_to_amadora.a[1], lisbon.ajuda.people)
+  connect(od_lisbon_to_amadora.a[2], lisbon.alcantara.people)
+  connect(od_lisbon_to_amadora.a[3], lisbon.alvalade.people)
+  connect(od_lisbon_to_amadora.a[4], lisbon.areeiro.people)
+  connect(od_lisbon_to_amadora.a[5], lisbon.arroios.people)
+  connect(od_lisbon_to_amadora.a[6], lisbon.avenidas_novas.people)
+  connect(od_lisbon_to_amadora.a[7], lisbon.beato.people)
+  connect(od_lisbon_to_amadora.a[8], lisbon.belem.people)
+  connect(od_lisbon_to_amadora.a[9], lisbon.benfica.people)
+  connect(od_lisbon_to_amadora.a[10], lisbon.campo_de_ourique.people)
+  connect(od_lisbon_to_amadora.a[11], lisbon.campolide.people)
+  connect(od_lisbon_to_amadora.a[12], lisbon.carnide.people)
+  connect(od_lisbon_to_amadora.a[13], lisbon.estrela.people)
+  connect(od_lisbon_to_amadora.a[14], lisbon.lumiar.people)
+  connect(od_lisbon_to_amadora.a[15], lisbon.marvila.people)
+  connect(od_lisbon_to_amadora.a[16], lisbon.misericordia.people)
+  connect(od_lisbon_to_amadora.a[17], lisbon.olivais.people)
+  connect(od_lisbon_to_amadora.a[18], lisbon.parque_das_nacoes.people)
+  connect(od_lisbon_to_amadora.a[19], lisbon.penha_de_franca.people)
+  connect(od_lisbon_to_amadora.a[20], lisbon.santa_clara.people)
+  connect(od_lisbon_to_amadora.a[21], lisbon.santa_maria_maior.people)
+  connect(od_lisbon_to_amadora.a[22], lisbon.santo_antonio.people)
+  connect(od_lisbon_to_amadora.a[23], lisbon.sao_domingos_de_benfica.people)
+  connect(od_lisbon_to_amadora.a[24], lisbon.sao_vicente.people)
+  connect(od_lisbon_to_amadora.b[1], amadora.aguas_livres.people)
+  connect(od_lisbon_to_amadora.b[2], amadora.alfragide.people)
+  connect(od_lisbon_to_amadora.b[3], amadora.encosta_do_sol.people)
+  connect(od_lisbon_to_amadora.b[4], amadora.falagueira_venda_nova.people)
+  connect(od_lisbon_to_amadora.b[5], amadora.mina_de_agua.people)
+  connect(od_lisbon_to_amadora.b[6], amadora.venteira.people)
+  connect(od_lisbon_to_cascais.a[1], lisbon.ajuda.people)
+  connect(od_lisbon_to_cascais.a[2], lisbon.alcantara.people)
+  connect(od_lisbon_to_cascais.a[3], lisbon.alvalade.people)
+  connect(od_lisbon_to_cascais.a[4], lisbon.areeiro.people)
+  connect(od_lisbon_to_cascais.a[5], lisbon.arroios.people)
+  connect(od_lisbon_to_cascais.a[6], lisbon.avenidas_novas.people)
+  connect(od_lisbon_to_cascais.a[7], lisbon.beato.people)
+  connect(od_lisbon_to_cascais.a[8], lisbon.belem.people)
+  connect(od_lisbon_to_cascais.a[9], lisbon.benfica.people)
+  connect(od_lisbon_to_cascais.a[10], lisbon.campo_de_ourique.people)
+  connect(od_lisbon_to_cascais.a[11], lisbon.campolide.people)
+  connect(od_lisbon_to_cascais.a[12], lisbon.carnide.people)
+  connect(od_lisbon_to_cascais.a[13], lisbon.estrela.people)
+  connect(od_lisbon_to_cascais.a[14], lisbon.lumiar.people)
+  connect(od_lisbon_to_cascais.a[15], lisbon.marvila.people)
+  connect(od_lisbon_to_cascais.a[16], lisbon.misericordia.people)
+  connect(od_lisbon_to_cascais.a[17], lisbon.olivais.people)
+  connect(od_lisbon_to_cascais.a[18], lisbon.parque_das_nacoes.people)
+  connect(od_lisbon_to_cascais.a[19], lisbon.penha_de_franca.people)
+  connect(od_lisbon_to_cascais.a[20], lisbon.santa_clara.people)
+  connect(od_lisbon_to_cascais.a[21], lisbon.santa_maria_maior.people)
+  connect(od_lisbon_to_cascais.a[22], lisbon.santo_antonio.people)
+  connect(od_lisbon_to_cascais.a[23], lisbon.sao_domingos_de_benfica.people)
+  connect(od_lisbon_to_cascais.a[24], lisbon.sao_vicente.people)
+  connect(od_lisbon_to_cascais.b[1], cascais.alcabideche.people)
+  connect(od_lisbon_to_cascais.b[2], cascais.carcavelos_e_parede.people)
+  connect(od_lisbon_to_cascais.b[3], cascais.cascais_e_estoril.people)
+  connect(od_lisbon_to_cascais.b[4], cascais.sao_domingos_de_rana.people)
+  connect(od_lisbon_to_oeiras.a[1], lisbon.ajuda.people)
+  connect(od_lisbon_to_oeiras.a[2], lisbon.alcantara.people)
+  connect(od_lisbon_to_oeiras.a[3], lisbon.alvalade.people)
+  connect(od_lisbon_to_oeiras.a[4], lisbon.areeiro.people)
+  connect(od_lisbon_to_oeiras.a[5], lisbon.arroios.people)
+  connect(od_lisbon_to_oeiras.a[6], lisbon.avenidas_novas.people)
+  connect(od_lisbon_to_oeiras.a[7], lisbon.beato.people)
+  connect(od_lisbon_to_oeiras.a[8], lisbon.belem.people)
+  connect(od_lisbon_to_oeiras.a[9], lisbon.benfica.people)
+  connect(od_lisbon_to_oeiras.a[10], lisbon.campo_de_ourique.people)
+  connect(od_lisbon_to_oeiras.a[11], lisbon.campolide.people)
+  connect(od_lisbon_to_oeiras.a[12], lisbon.carnide.people)
+  connect(od_lisbon_to_oeiras.a[13], lisbon.estrela.people)
+  connect(od_lisbon_to_oeiras.a[14], lisbon.lumiar.people)
+  connect(od_lisbon_to_oeiras.a[15], lisbon.marvila.people)
+  connect(od_lisbon_to_oeiras.a[16], lisbon.misericordia.people)
+  connect(od_lisbon_to_oeiras.a[17], lisbon.olivais.people)
+  connect(od_lisbon_to_oeiras.a[18], lisbon.parque_das_nacoes.people)
+  connect(od_lisbon_to_oeiras.a[19], lisbon.penha_de_franca.people)
+  connect(od_lisbon_to_oeiras.a[20], lisbon.santa_clara.people)
+  connect(od_lisbon_to_oeiras.a[21], lisbon.santa_maria_maior.people)
+  connect(od_lisbon_to_oeiras.a[22], lisbon.santo_antonio.people)
+  connect(od_lisbon_to_oeiras.a[23], lisbon.sao_domingos_de_benfica.people)
+  connect(od_lisbon_to_oeiras.a[24], lisbon.sao_vicente.people)
+  connect(od_lisbon_to_oeiras.b[1], oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.people)
+  connect(od_lisbon_to_oeiras.b[2], oeiras.barcarena.people)
+  connect(od_lisbon_to_oeiras.b[3], oeiras.carnaxide_e_queijas.people)
+  connect(od_lisbon_to_oeiras.b[4], oeiras.oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people)
+  connect(od_lisbon_to_oeiras.b[5], oeiras.porto_salvo.people)
+  connect(od_lisbon_to_sintra.a[1], lisbon.ajuda.people)
+  connect(od_lisbon_to_sintra.a[2], lisbon.alcantara.people)
+  connect(od_lisbon_to_sintra.a[3], lisbon.alvalade.people)
+  connect(od_lisbon_to_sintra.a[4], lisbon.areeiro.people)
+  connect(od_lisbon_to_sintra.a[5], lisbon.arroios.people)
+  connect(od_lisbon_to_sintra.a[6], lisbon.avenidas_novas.people)
+  connect(od_lisbon_to_sintra.a[7], lisbon.beato.people)
+  connect(od_lisbon_to_sintra.a[8], lisbon.belem.people)
+  connect(od_lisbon_to_sintra.a[9], lisbon.benfica.people)
+  connect(od_lisbon_to_sintra.a[10], lisbon.campo_de_ourique.people)
+  connect(od_lisbon_to_sintra.a[11], lisbon.campolide.people)
+  connect(od_lisbon_to_sintra.a[12], lisbon.carnide.people)
+  connect(od_lisbon_to_sintra.a[13], lisbon.estrela.people)
+  connect(od_lisbon_to_sintra.a[14], lisbon.lumiar.people)
+  connect(od_lisbon_to_sintra.a[15], lisbon.marvila.people)
+  connect(od_lisbon_to_sintra.a[16], lisbon.misericordia.people)
+  connect(od_lisbon_to_sintra.a[17], lisbon.olivais.people)
+  connect(od_lisbon_to_sintra.a[18], lisbon.parque_das_nacoes.people)
+  connect(od_lisbon_to_sintra.a[19], lisbon.penha_de_franca.people)
+  connect(od_lisbon_to_sintra.a[20], lisbon.santa_clara.people)
+  connect(od_lisbon_to_sintra.a[21], lisbon.santa_maria_maior.people)
+  connect(od_lisbon_to_sintra.a[22], lisbon.santo_antonio.people)
+  connect(od_lisbon_to_sintra.a[23], lisbon.sao_domingos_de_benfica.people)
+  connect(od_lisbon_to_sintra.a[24], lisbon.sao_vicente.people)
+  connect(od_lisbon_to_sintra.b[1], sintra.agualva_e_mira_sintra.people)
+  connect(od_lisbon_to_sintra.b[2], sintra.algueirao_mem_martins.people)
+  connect(od_lisbon_to_sintra.b[3], sintra.almargem_do_bispo_pero_pinheiro_e_montelavar.people)
+  connect(od_lisbon_to_sintra.b[4], sintra.cacem_e_sao_marcos.people)
+  connect(od_lisbon_to_sintra.b[5], sintra.casal_de_cambra.people)
+  connect(od_lisbon_to_sintra.b[6], sintra.colares.people)
+  connect(od_lisbon_to_sintra.b[7], sintra.massama_e_monte_abraao.people)
+  connect(od_lisbon_to_sintra.b[8], sintra.queluz_e_belas.people)
+  connect(od_lisbon_to_sintra.b[9], sintra.rio_de_mouro.people)
+  connect(od_lisbon_to_sintra.b[10], sintra.sao_joao_das_lampas_e_terrugem.people)
+  connect(od_lisbon_to_sintra.b[11], sintra.sintra_vila.people)
+  connect(od_oeiras_to_amadora.a[1], oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.people)
+  connect(od_oeiras_to_amadora.a[2], oeiras.barcarena.people)
+  connect(od_oeiras_to_amadora.a[3], oeiras.carnaxide_e_queijas.people)
+  connect(od_oeiras_to_amadora.a[4], oeiras.oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people)
+  connect(od_oeiras_to_amadora.a[5], oeiras.porto_salvo.people)
+  connect(od_oeiras_to_amadora.b[1], amadora.aguas_livres.people)
+  connect(od_oeiras_to_amadora.b[2], amadora.alfragide.people)
+  connect(od_oeiras_to_amadora.b[3], amadora.encosta_do_sol.people)
+  connect(od_oeiras_to_amadora.b[4], amadora.falagueira_venda_nova.people)
+  connect(od_oeiras_to_amadora.b[5], amadora.mina_de_agua.people)
+  connect(od_oeiras_to_amadora.b[6], amadora.venteira.people)
+  connect(od_oeiras_to_cascais.a[1], oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.people)
+  connect(od_oeiras_to_cascais.a[2], oeiras.barcarena.people)
+  connect(od_oeiras_to_cascais.a[3], oeiras.carnaxide_e_queijas.people)
+  connect(od_oeiras_to_cascais.a[4], oeiras.oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people)
+  connect(od_oeiras_to_cascais.a[5], oeiras.porto_salvo.people)
+  connect(od_oeiras_to_cascais.b[1], cascais.alcabideche.people)
+  connect(od_oeiras_to_cascais.b[2], cascais.carcavelos_e_parede.people)
+  connect(od_oeiras_to_cascais.b[3], cascais.cascais_e_estoril.people)
+  connect(od_oeiras_to_cascais.b[4], cascais.sao_domingos_de_rana.people)
+  connect(od_oeiras_to_lisbon.a[1], oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.people)
+  connect(od_oeiras_to_lisbon.a[2], oeiras.barcarena.people)
+  connect(od_oeiras_to_lisbon.a[3], oeiras.carnaxide_e_queijas.people)
+  connect(od_oeiras_to_lisbon.a[4], oeiras.oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people)
+  connect(od_oeiras_to_lisbon.a[5], oeiras.porto_salvo.people)
+  connect(od_oeiras_to_lisbon.b[1], lisbon.ajuda.people)
+  connect(od_oeiras_to_lisbon.b[2], lisbon.alcantara.people)
+  connect(od_oeiras_to_lisbon.b[3], lisbon.alvalade.people)
+  connect(od_oeiras_to_lisbon.b[4], lisbon.areeiro.people)
+  connect(od_oeiras_to_lisbon.b[5], lisbon.arroios.people)
+  connect(od_oeiras_to_lisbon.b[6], lisbon.avenidas_novas.people)
+  connect(od_oeiras_to_lisbon.b[7], lisbon.beato.people)
+  connect(od_oeiras_to_lisbon.b[8], lisbon.belem.people)
+  connect(od_oeiras_to_lisbon.b[9], lisbon.benfica.people)
+  connect(od_oeiras_to_lisbon.b[10], lisbon.campo_de_ourique.people)
+  connect(od_oeiras_to_lisbon.b[11], lisbon.campolide.people)
+  connect(od_oeiras_to_lisbon.b[12], lisbon.carnide.people)
+  connect(od_oeiras_to_lisbon.b[13], lisbon.estrela.people)
+  connect(od_oeiras_to_lisbon.b[14], lisbon.lumiar.people)
+  connect(od_oeiras_to_lisbon.b[15], lisbon.marvila.people)
+  connect(od_oeiras_to_lisbon.b[16], lisbon.misericordia.people)
+  connect(od_oeiras_to_lisbon.b[17], lisbon.olivais.people)
+  connect(od_oeiras_to_lisbon.b[18], lisbon.parque_das_nacoes.people)
+  connect(od_oeiras_to_lisbon.b[19], lisbon.penha_de_franca.people)
+  connect(od_oeiras_to_lisbon.b[20], lisbon.santa_clara.people)
+  connect(od_oeiras_to_lisbon.b[21], lisbon.santa_maria_maior.people)
+  connect(od_oeiras_to_lisbon.b[22], lisbon.santo_antonio.people)
+  connect(od_oeiras_to_lisbon.b[23], lisbon.sao_domingos_de_benfica.people)
+  connect(od_oeiras_to_lisbon.b[24], lisbon.sao_vicente.people)
+  connect(od_oeiras_to_sintra.a[1], oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.people)
+  connect(od_oeiras_to_sintra.a[2], oeiras.barcarena.people)
+  connect(od_oeiras_to_sintra.a[3], oeiras.carnaxide_e_queijas.people)
+  connect(od_oeiras_to_sintra.a[4], oeiras.oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people)
+  connect(od_oeiras_to_sintra.a[5], oeiras.porto_salvo.people)
+  connect(od_oeiras_to_sintra.b[1], sintra.agualva_e_mira_sintra.people)
+  connect(od_oeiras_to_sintra.b[2], sintra.algueirao_mem_martins.people)
+  connect(od_oeiras_to_sintra.b[3], sintra.almargem_do_bispo_pero_pinheiro_e_montelavar.people)
+  connect(od_oeiras_to_sintra.b[4], sintra.cacem_e_sao_marcos.people)
+  connect(od_oeiras_to_sintra.b[5], sintra.casal_de_cambra.people)
+  connect(od_oeiras_to_sintra.b[6], sintra.colares.people)
+  connect(od_oeiras_to_sintra.b[7], sintra.massama_e_monte_abraao.people)
+  connect(od_oeiras_to_sintra.b[8], sintra.queluz_e_belas.people)
+  connect(od_oeiras_to_sintra.b[9], sintra.rio_de_mouro.people)
+  connect(od_oeiras_to_sintra.b[10], sintra.sao_joao_das_lampas_e_terrugem.people)
+  connect(od_oeiras_to_sintra.b[11], sintra.sintra_vila.people)
+  connect(od_sintra_to_amadora.a[1], sintra.agualva_e_mira_sintra.people)
+  connect(od_sintra_to_amadora.a[2], sintra.algueirao_mem_martins.people)
+  connect(od_sintra_to_amadora.a[3], sintra.almargem_do_bispo_pero_pinheiro_e_montelavar.people)
+  connect(od_sintra_to_amadora.a[4], sintra.cacem_e_sao_marcos.people)
+  connect(od_sintra_to_amadora.a[5], sintra.casal_de_cambra.people)
+  connect(od_sintra_to_amadora.a[6], sintra.colares.people)
+  connect(od_sintra_to_amadora.a[7], sintra.massama_e_monte_abraao.people)
+  connect(od_sintra_to_amadora.a[8], sintra.queluz_e_belas.people)
+  connect(od_sintra_to_amadora.a[9], sintra.rio_de_mouro.people)
+  connect(od_sintra_to_amadora.a[10], sintra.sao_joao_das_lampas_e_terrugem.people)
+  connect(od_sintra_to_amadora.a[11], sintra.sintra_vila.people)
+  connect(od_sintra_to_amadora.b[1], amadora.aguas_livres.people)
+  connect(od_sintra_to_amadora.b[2], amadora.alfragide.people)
+  connect(od_sintra_to_amadora.b[3], amadora.encosta_do_sol.people)
+  connect(od_sintra_to_amadora.b[4], amadora.falagueira_venda_nova.people)
+  connect(od_sintra_to_amadora.b[5], amadora.mina_de_agua.people)
+  connect(od_sintra_to_amadora.b[6], amadora.venteira.people)
+  connect(od_sintra_to_cascais.a[1], sintra.agualva_e_mira_sintra.people)
+  connect(od_sintra_to_cascais.a[2], sintra.algueirao_mem_martins.people)
+  connect(od_sintra_to_cascais.a[3], sintra.almargem_do_bispo_pero_pinheiro_e_montelavar.people)
+  connect(od_sintra_to_cascais.a[4], sintra.cacem_e_sao_marcos.people)
+  connect(od_sintra_to_cascais.a[5], sintra.casal_de_cambra.people)
+  connect(od_sintra_to_cascais.a[6], sintra.colares.people)
+  connect(od_sintra_to_cascais.a[7], sintra.massama_e_monte_abraao.people)
+  connect(od_sintra_to_cascais.a[8], sintra.queluz_e_belas.people)
+  connect(od_sintra_to_cascais.a[9], sintra.rio_de_mouro.people)
+  connect(od_sintra_to_cascais.a[10], sintra.sao_joao_das_lampas_e_terrugem.people)
+  connect(od_sintra_to_cascais.a[11], sintra.sintra_vila.people)
+  connect(od_sintra_to_cascais.b[1], cascais.alcabideche.people)
+  connect(od_sintra_to_cascais.b[2], cascais.carcavelos_e_parede.people)
+  connect(od_sintra_to_cascais.b[3], cascais.cascais_e_estoril.people)
+  connect(od_sintra_to_cascais.b[4], cascais.sao_domingos_de_rana.people)
+  connect(od_sintra_to_lisbon.a[1], sintra.agualva_e_mira_sintra.people)
+  connect(od_sintra_to_lisbon.a[2], sintra.algueirao_mem_martins.people)
+  connect(od_sintra_to_lisbon.a[3], sintra.almargem_do_bispo_pero_pinheiro_e_montelavar.people)
+  connect(od_sintra_to_lisbon.a[4], sintra.cacem_e_sao_marcos.people)
+  connect(od_sintra_to_lisbon.a[5], sintra.casal_de_cambra.people)
+  connect(od_sintra_to_lisbon.a[6], sintra.colares.people)
+  connect(od_sintra_to_lisbon.a[7], sintra.massama_e_monte_abraao.people)
+  connect(od_sintra_to_lisbon.a[8], sintra.queluz_e_belas.people)
+  connect(od_sintra_to_lisbon.a[9], sintra.rio_de_mouro.people)
+  connect(od_sintra_to_lisbon.a[10], sintra.sao_joao_das_lampas_e_terrugem.people)
+  connect(od_sintra_to_lisbon.a[11], sintra.sintra_vila.people)
+  connect(od_sintra_to_lisbon.b[1], lisbon.ajuda.people)
+  connect(od_sintra_to_lisbon.b[2], lisbon.alcantara.people)
+  connect(od_sintra_to_lisbon.b[3], lisbon.alvalade.people)
+  connect(od_sintra_to_lisbon.b[4], lisbon.areeiro.people)
+  connect(od_sintra_to_lisbon.b[5], lisbon.arroios.people)
+  connect(od_sintra_to_lisbon.b[6], lisbon.avenidas_novas.people)
+  connect(od_sintra_to_lisbon.b[7], lisbon.beato.people)
+  connect(od_sintra_to_lisbon.b[8], lisbon.belem.people)
+  connect(od_sintra_to_lisbon.b[9], lisbon.benfica.people)
+  connect(od_sintra_to_lisbon.b[10], lisbon.campo_de_ourique.people)
+  connect(od_sintra_to_lisbon.b[11], lisbon.campolide.people)
+  connect(od_sintra_to_lisbon.b[12], lisbon.carnide.people)
+  connect(od_sintra_to_lisbon.b[13], lisbon.estrela.people)
+  connect(od_sintra_to_lisbon.b[14], lisbon.lumiar.people)
+  connect(od_sintra_to_lisbon.b[15], lisbon.marvila.people)
+  connect(od_sintra_to_lisbon.b[16], lisbon.misericordia.people)
+  connect(od_sintra_to_lisbon.b[17], lisbon.olivais.people)
+  connect(od_sintra_to_lisbon.b[18], lisbon.parque_das_nacoes.people)
+  connect(od_sintra_to_lisbon.b[19], lisbon.penha_de_franca.people)
+  connect(od_sintra_to_lisbon.b[20], lisbon.santa_clara.people)
+  connect(od_sintra_to_lisbon.b[21], lisbon.santa_maria_maior.people)
+  connect(od_sintra_to_lisbon.b[22], lisbon.santo_antonio.people)
+  connect(od_sintra_to_lisbon.b[23], lisbon.sao_domingos_de_benfica.people)
+  connect(od_sintra_to_lisbon.b[24], lisbon.sao_vicente.people)
+  connect(od_sintra_to_oeiras.a[1], sintra.agualva_e_mira_sintra.people)
+  connect(od_sintra_to_oeiras.a[2], sintra.algueirao_mem_martins.people)
+  connect(od_sintra_to_oeiras.a[3], sintra.almargem_do_bispo_pero_pinheiro_e_montelavar.people)
+  connect(od_sintra_to_oeiras.a[4], sintra.cacem_e_sao_marcos.people)
+  connect(od_sintra_to_oeiras.a[5], sintra.casal_de_cambra.people)
+  connect(od_sintra_to_oeiras.a[6], sintra.colares.people)
+  connect(od_sintra_to_oeiras.a[7], sintra.massama_e_monte_abraao.people)
+  connect(od_sintra_to_oeiras.a[8], sintra.queluz_e_belas.people)
+  connect(od_sintra_to_oeiras.a[9], sintra.rio_de_mouro.people)
+  connect(od_sintra_to_oeiras.a[10], sintra.sao_joao_das_lampas_e_terrugem.people)
+  connect(od_sintra_to_oeiras.a[11], sintra.sintra_vila.people)
+  connect(od_sintra_to_oeiras.b[1], oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.people)
+  connect(od_sintra_to_oeiras.b[2], oeiras.barcarena.people)
+  connect(od_sintra_to_oeiras.b[3], oeiras.carnaxide_e_queijas.people)
+  connect(od_sintra_to_oeiras.b[4], oeiras.oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people)
+  connect(od_sintra_to_oeiras.b[5], oeiras.porto_salvo.people)
+  connect(tratolixo_trajouce.port, sintra.waste_plant, cascais.waste_plant, oeiras.waste_plant)
+  connect(lisbon.valorsul.port, amadora.waste_plant)
+  E_base = lisbon.E_base + sintra.E_base + cascais.E_base + oeiras.E_base + amadora.E_base
+  E_hvac = lisbon.E_hvac + sintra.E_hvac + cascais.E_hvac + oeiras.E_hvac + amadora.E_hvac
+  E_net = lisbon.E_net + sintra.E_net + cascais.E_net + oeiras.E_net + amadora.E_net
+  E_pv = lisbon.E_pv + sintra.E_pv + cascais.E_pv + oeiras.E_pv + amadora.E_pv
+  E_batt = lisbon.E_batt + sintra.E_batt + cascais.E_batt + oeiras.E_batt + amadora.E_batt
+  P_net = lisbon.P_net + sintra.P_net + cascais.P_net + oeiras.P_net + amadora.P_net
+  P_substations = lisbon.P_substations + sintra.P_substations + cascais.P_substations + oeiras.P_substations + amadora.P_substations
+  P_gsp = lisbon.P_gsp + sintra.P_gsp + cascais.P_gsp + oeiras.P_gsp + amadora.P_gsp
+  P_pv = lisbon.P_pv + sintra.P_pv + cascais.P_pv + oeiras.P_pv + amadora.P_pv
+  V_violation = lisbon.V_violation + sintra.V_violation + cascais.V_violation + oeiras.V_violation + amadora.V_violation
+  p_violation = lisbon.p_violation + sintra.p_violation + cascais.p_violation + oeiras.p_violation + amadora.p_violation
+  V_served = lisbon.V_served + sintra.V_served + cascais.V_served + oeiras.V_served + amadora.V_served
+  water_balance = lisbon.water_balance + sintra.water_balance + cascais.water_balance + oeiras.water_balance + amadora.water_balance
+  people_total = lisbon.people_total + sintra.people_total + cascais.people_total + oeiras.people_total + amadora.people_total
+  people_present = lisbon.people_present + sintra.people_present + cascais.people_present + oeiras.people_present + amadora.people_present
+  people_target = lisbon.people_target + sintra.people_target + cascais.people_target + oeiras.people_target + amadora.people_target
+  waste_generated = lisbon.waste_generated + sintra.waste_generated + cascais.waste_generated + oeiras.waste_generated + amadora.waste_generated
+  net_commuters_into_lisbon = od_amadora_to_lisbon.transferred + od_cascais_to_lisbon.transferred - od_lisbon_to_amadora.transferred - od_lisbon_to_cascais.transferred - od_lisbon_to_oeiras.transferred - od_lisbon_to_sintra.transferred + od_oeiras_to_lisbon.transferred + od_sintra_to_lisbon.transferred
+  net_commuters_into_sintra = od_amadora_to_sintra.transferred + od_cascais_to_sintra.transferred + od_lisbon_to_sintra.transferred + od_oeiras_to_sintra.transferred - od_sintra_to_amadora.transferred - od_sintra_to_cascais.transferred - od_sintra_to_lisbon.transferred - od_sintra_to_oeiras.transferred
+  net_commuters_into_cascais = od_amadora_to_cascais.transferred - od_cascais_to_amadora.transferred - od_cascais_to_lisbon.transferred - od_cascais_to_oeiras.transferred - od_cascais_to_sintra.transferred + od_lisbon_to_cascais.transferred + od_oeiras_to_cascais.transferred + od_sintra_to_cascais.transferred
+  net_commuters_into_oeiras = od_amadora_to_oeiras.transferred + od_cascais_to_oeiras.transferred + od_lisbon_to_oeiras.transferred - od_oeiras_to_amadora.transferred - od_oeiras_to_cascais.transferred - od_oeiras_to_lisbon.transferred - od_oeiras_to_sintra.transferred + od_sintra_to_oeiras.transferred
+  net_commuters_into_amadora = - od_amadora_to_cascais.transferred - od_amadora_to_lisbon.transferred - od_amadora_to_oeiras.transferred - od_amadora_to_sintra.transferred + od_cascais_to_amadora.transferred + od_lisbon_to_amadora.transferred + od_oeiras_to_amadora.transferred + od_sintra_to_amadora.transferred
+  P_loss = lisbon.P_loss + sintra.P_loss + cascais.P_loss + oeiras.P_loss + amadora.P_loss + tie_amadora_lisbon.P_loss + tie_amadora_oeiras.P_loss + tie_amadora_sintra.P_loss + tie_cascais_oeiras.P_loss + tie_cascais_sintra.P_loss + tie_lisbon_oeiras.P_loss + tie_oeiras_sintra.P_loss
+  E_balance = lisbon.E_balance + sintra.E_balance + cascais.E_balance + oeiras.E_balance + amadora.E_balance + (lisbon.gsp.E + sintra.gsp.E + cascais.gsp.E + oeiras.gsp.E + amadora.gsp.E) - (lisbon.se_alto_sao_joao.E_hv + lisbon.se_sete_rios.E_hv + lisbon.se_alcantara.E_hv + lisbon.se_lumiar.E_hv + lisbon.se_avenida.E_hv + lisbon.se_cabo_ruivo.E_hv + sintra.se_cacem.E_hv + sintra.se_mem_martins.E_hv + sintra.se_rio_de_mouro.E_hv + sintra.se_capa_rota.E_hv + sintra.se_queluz.E_hv + sintra.se_janas.E_hv + sintra.se_pero_pinheiro.E_hv + sintra.se_sabugo.E_hv + sintra.se_sao_marcos.E_hv + sintra.se_godigana.E_hv + sintra.se_ranholas.E_hv + cascais.se_estoril.E_hv + cascais.se_birre.E_hv + cascais.se_cascais.E_hv + cascais.se_alcoitao.E_hv + cascais.se_aboboda.E_hv + cascais.se_parede.E_hv + oeiras.se_miraflores.E_hv + oeiras.se_figueirinha.E_hv + oeiras.se_barcarena.E_hv + oeiras.se_leiao.E_hv + oeiras.se_carnaxide.E_hv + amadora.se_venda_nova.E_hv + amadora.se_casal_de_sao_bras.E_hv + amadora.se_venteira.E_hv + amadora.se_reboleira.E_hv) - (tie_amadora_lisbon.E_loss + tie_amadora_oeiras.E_loss + tie_amadora_sintra.E_loss + tie_cascais_oeiras.E_loss + tie_cascais_sintra.E_loss + tie_lisbon_oeiras.E_loss + tie_oeiras_sintra.E_loss)
+  waste_balance = lisbon.waste_balance + sintra.waste_balance + cascais.waste_balance + oeiras.waste_balance + amadora.waste_balance + sintra.M_exported + cascais.M_exported + oeiras.M_exported + amadora.M_exported - ((tratolixo_trajouce.S - tratolixo_trajouce.S0) + tratolixo_trajouce.M_processed - tratolixo_trajouce.M_external)
+end

@@ -5,9 +5,16 @@ People move only through `port`, so `N` changes by exactly the port flow.
 The diurnal commute enters through the port potential: `port.rho` is the
 occupancy relative to the occupancy people want at this hour,
 `N_target`, which slides from `residents` at night to
-`residents*(1 - f_out) + jobs` during working hours. Links push people
-from parishes above their target to parishes below it. `crowding` is the
-plain congestion index N/capacity.
+`residents*(1 - f_out) + jobs` during weekday working hours. On Saturday
+and Sunday only `f_weekend` of that shift happens. Links push people from
+parishes above their target to parishes below it. `crowding` is the plain
+congestion index N/capacity.
+
+`f_weekend` = 0.36 is the weekend-to-weekday ratio of work trips per
+resident in the Lisbon metropolitan area (INE IMob 2017): mobile population
+70.9 % vs 85.1 %, work share of trips 15.6 % vs 36.1 %, at the same trips
+per mobile person. The weekend indicator is the one `PowerDemandProfile`
+uses, on the same week clock `t_week`.
 """
 component MobilityDistrict
   port = MobilityPort()
@@ -29,18 +36,28 @@ component MobilityDistrict
   parameter beta::Real = 4.0
   "Length of a day (s)"
   parameter T_day::Real(units = "s") = 86400.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017"
+  parameter f_weekend::Real(units = "1") = 0.36
   "People present (people)"
   variable N::Real
   "Working-hours profile, 0 at night and 1 at mid-day (1)"
   variable w::Real
+  "Smooth weekend indicator: 1 on Saturday and Sunday, 0 on weekdays (1)"
+  variable weekend::Real
+  "Commuting activity: working-hours profile scaled down at weekends (1)"
+  variable a::Real
   "Occupancy people aim for at this hour (people)"
   variable N_target::Real
   "Congestion index N/capacity (1)"
   variable crowding::CongestionIndex
 relations
   initial N = N0
-  w = 0.5 * (1 + tanh(beta * (cos(2 * pi * (time - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
-  N_target = residents * (1 - f_out * w) + jobs * w
+  w = 0.5 * (1 + tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
+  weekend = 0.5 * (1 + tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))
+  a = (1 - (1 - f_weekend) * weekend) * w
+  N_target = residents * (1 - f_out * a) + jobs * a
   port.rho = N / N_target
   crowding = N / capacity
   der(N) = port.n
@@ -86,9 +103,15 @@ end
 
 """
 External commuter corridor (bridge or motorway). It injects
-`inflow_daily` people in the morning and takes the same people back in the
-evening, so the people it holds in the city follow
-`inflow_daily * w(t)`. Connect it to a district, which sets the potential.
+`inflow_daily` people on a weekday morning and takes the same people back
+in the evening, so the people it holds in the city follow
+`inflow_daily * a(t)`, with `a` the commuting activity of
+`MobilityDistrict` (`f_weekend` of the weekday flow on Saturday and
+Sunday). `n_in` is the exact time derivative of that plus
+`(C_sched - C) / tau`, which pulls the integrated count back onto
+`C_sched = inflow_daily * (a(t) - a(0))`: solver error decays in about
+`tau` instead of piling up over the week. Connect it to a district,
+which sets the potential.
 """
 component MobilityGateway
   port = MobilityPort()
@@ -102,13 +125,33 @@ component MobilityGateway
   parameter beta::Real = 4.0
   "Length of a day (s)"
   parameter T_day::Real(units = "s") = 86400.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017"
+  parameter f_weekend::Real(units = "1") = 0.36
   "Net people delivered into the city since the start (people)"
   variable C::Real
   "Net inflow into the city, positive in the morning (people/s)"
   variable n_in::PeopleFlowRate
+  "Working-hours profile (1)"
+  variable w::Real
+  "Smooth weekend indicator (1)"
+  variable weekend::Real
+  "Day-type factor: 1 on weekdays, f_weekend at weekends (1)"
+  variable s::Real
+  "Commuting activity at time 0 (1)"
+  parameter a0::Real = (1 - (1 - f_weekend) * 0.5 * (1 + tanh((cos(2 * pi * (t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))) * 0.5 * (1 + tanh(beta * (cos(2 * pi * (t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
+  "Time constant that pulls `C` back onto its schedule (s)"
+  parameter tau::Time = 3600.0
+  "Scheduled value of `C`: inflow_daily * (a(t) - a(0)) (people)"
+  variable C_sched::Real
 relations
   initial C = 0
-  n_in = inflow_daily * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day
+  C_sched = inflow_daily * (s * w - a0)
+  w = 0.5 * (1 + tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
+  weekend = 0.5 * (1 + tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))
+  s = 1 - (1 - f_weekend) * weekend
+  n_in = inflow_daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (time + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05) + (C_sched - C) / tau
   port.n = -n_in
   der(C) = n_in
 end
@@ -118,6 +161,11 @@ Morning commute in north-central Lisbon: Lumiar (residential), Avenidas
 Novas (jobs hub) and Arroios, two roads, the Amarela metro line
 (Lumiar to Campo Grande to Avenidas Novas) and the A1 North corridor.
 `total` is the people stock of the city: it must stay at the residents.
+
+The run starts on Monday 00:00, the midpoint of the smooth weekend ramp,
+where the commuting activity is a(0) = 0.68 w(0) instead of w(0). So by
+Tuesday 00:00 the A1 holds 101,000 x 0.32 x w(0) = 1.8 commuters
+(w(0) = 5.6e-5), not zero.
 """
 test component MobilityDemoCommute
   lumiar = MobilityDistrict(residents = 46334.0, jobs = 15000.0, capacity = 90000.0)
@@ -142,7 +190,7 @@ metadata {
         "atol": {"total": 0.001, "avenidas.N": 2.0, "a1.C": 0.01, "amarela.boardings": 5.0},
         "expect": {
           "initial": {"total": 102897.0, "avenidas.N": 23261.0},
-          "final": {"total": 102897.0, "avenidas.N": 23265.2, "a1.C": 0.0, "amarela.boardings": 108719.0}
+          "final": {"total": 102897.0, "avenidas.N": 23265.2, "a1.C": 1.796, "amarela.boardings": 108719.0}
         }
       },
       "noon": {
@@ -158,6 +206,6 @@ metadata {
 end
 
 analysis MobilityDemoCommuteTransient
-  extends TransientAnalysis(stop = 86400)
+  extends FocusedTransient(stop = 86400, plot_vars = "People present: lumiar.N, avenidas.N, arroios.N; Commuters in from the A1: a1.C; Crowding (1): lumiar.crowding, avenidas.crowding, arroios.crowding")
   model = MobilityDemoCommute()
 end

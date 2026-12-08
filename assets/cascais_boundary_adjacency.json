@@ -1,0 +1,51 @@
+{
+  "alcabideche": [
+    {
+      "to": "colares",
+      "municipality": "Sintra",
+      "name": "Colares",
+      "shared_border_m": 4951
+    },
+    {
+      "to": "sintra",
+      "municipality": "Sintra",
+      "name": "Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)",
+      "shared_border_m": 10646
+    }
+  ],
+  "carcavelos_e_parede": [
+    {
+      "to": "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+      "municipality": "Oeiras",
+      "name": "Oeiras e São Julião da Barra, Paço de Arcos e Caxias",
+      "shared_border_m": 4434
+    }
+  ],
+  "cascais_e_estoril": [],
+  "sao_domingos_de_rana": [
+    {
+      "to": "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+      "municipality": "Oeiras",
+      "name": "Oeiras e São Julião da Barra, Paço de Arcos e Caxias",
+      "shared_border_m": 692
+    },
+    {
+      "to": "porto_salvo",
+      "municipality": "Oeiras",
+      "name": "Porto Salvo",
+      "shared_border_m": 5736
+    },
+    {
+      "to": "rio_de_mouro",
+      "municipality": "Sintra",
+      "name": "Rio de Mouro",
+      "shared_border_m": 5934
+    },
+    {
+      "to": "sintra",
+      "municipality": "Sintra",
+      "name": "Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)",
+      "shared_border_m": 702
+    }
+  ]
+}

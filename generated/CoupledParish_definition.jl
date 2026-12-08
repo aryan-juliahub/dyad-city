@@ -5,16 +5,19 @@
 
 
 @doc Markdown.doc"""
-   CoupledParish(; name, households, E_annual, hvac_share, peak_ratio, t_week, T_in0, P_peak, pv_yield, f_prosumer, E_batt, P_batt, Q_daily, z, h_min, capacity, C_bus, V0, A_store, h0_water, __overrides)
+   CoupledParish(; name, residents, households, E_annual, e_hvac_household, a_job_ac, e_hvac_services, E_hvac_services, peak_ratio, t_week, T_in0, P_peak, pv_yield, f_prosumer, E_batt, P_batt, Q_daily, z, h_min, jobs, f_out, f_weekend, capacity, C_bus, V0, A_store, h0_water, __overrides)
 
 A `Parish` driven by an external agent-based simulation.
 
-Power, water, buildings, solar and the battery are as in `Parish`. The
-people present come from a `CoupledDistrict` (input `district.N_ext`),
-and charging of agent vehicles from a `CoupledEVLoad` (input `ev.P_ext`)
-adds to the net load. Waste is generated and collected by the agents, so
-there are no bins and no waste port; the trucks deliver straight to the
-plant through a `CoupledWasteInflow`.
+Power, water, buildings, services, solar and the battery are as in
+`Parish`. The people present come from a `CoupledDistrict` (input
+`district.N_ext`), and charging of agent vehicles from a `CoupledEVLoad`
+(input `ev.P_ext`) adds to the net load. The services stock sees the
+people present over `N_expected`, the occupancy `MobilityDistrict` would
+aim for at this hour, so agents who report more people than usual warm
+the offices. Waste is generated and collected by the agents, so there are
+no bins and no waste port; the trucks deliver straight to the plant
+through a `CoupledWasteInflow`.
 
 Variables the agent simulation reads back: `v_bus` (bus voltage) and
 `P_net`.
@@ -23,23 +26,30 @@ Variables the agent simulation reads back: `v_bus` (bus voltage) and
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
+| `residents`         | Resident population (people), INE Censos 2021                         | --  |   22700.0 |
 | `households`         | Private households (1), INE Censos 2021                         | --  |   10100.0 |
 | `E_annual`         | Annual electricity consumption including HVAC (Wh/yr)                         | W.h  |   120e9 |
-| `hvac_share`         | Share of E_annual used for space heating and cooling (1)                         | 1  |   0.15 |
+| `e_hvac_household`         | Annual HVAC electricity per household of the default BuildingStock in a typical Lisbon year (Wh/yr)                         | W.h  |   666.5e3 |
+| `a_job_ac`         | Air-conditioned services floor area per job (m^2)                         | m2  |   20.0 |
+| `e_hvac_services`         | Annual HVAC electricity per m^2 of the default ServicesStock in a typical Lisbon year (Wh/yr)                         | W.h  |   12.64e3 |
+| `E_hvac_services`         | Annual services HVAC electricity taken off the base demand (Wh/yr)                         | W.h  |   jobs * a_jo...ac_services |
 | `peak_ratio`         | Weekday evening peak of the base demand over its annual mean (1)                         | 1  |   1.6 |
 | `t_week`         | Time since Monday 00:00 at simulation time 0 (s)                         | s  |   0.0 |
 | `T_in0`         | Initial indoor temperature of the housing stock (K)                         | K  |   291.65 |
 | `P_peak`         | Installed rooftop PV at STC (Wp)                         | W  |   708e3 |
 | `pv_yield`         | Annual PV yield used to size the prosumer load (h, i.e. Wh/Wp/yr)                         | h  |   1450.0 |
-| `f_prosumer`         | Share of the base demand behind PV meters; prosumers consume their annual PV yield (1)                         | 1  |   P_peak * pv...vac_share)) |
+| `f_prosumer`         | Share of the base demand behind PV meters; prosumers consume their annual PV yield (1)                         | 1  |   P_peak * pv...c_services) |
 | `E_batt`         | Community battery usable capacity (Wh)                         | W*h  |   1.4e6 |
 | `P_batt`         | Community battery charge and discharge rating (W)                         | W  |   350e3 |
 | `Q_daily`         | Mean daily water demand (m^3/day)                         | m3/d  |   6400.0 |
 | `z`         | Mean ground elevation of the parish (m above sea level)                         | m  |   50.0 |
 | `h_min`         | Minimum service pressure head (m)                         | m  |   20.0 |
-| `capacity`         | Physical capacity for the crowding index (people)                         | --  |   60000.0 |
+| `jobs`         | Jobs and other daytime attractions (people)                         | --  |   15000.0 |
+| `f_out`         | Share of residents who leave the parish during working hours (1)                         | 1  |   0.5 |
+| `f_weekend`         | Weekend commuting as a fraction of weekday commuting (1), as in MobilityDistrict                         | 1  |   0.36 |
+| `capacity`         | Physical capacity for the crowding index (people)                         | --  |   2 * (residents + jobs) |
 | `C_bus`         | Lumped capacitance of the parish 10 kV bus (F); numerical, keeps bus voltage a state                         | F  |   0.05 |
-| `V0`         | Initial bus voltage (V)                         | V  |   9900.0 |
+| `V0`         | Guess for the initial bus voltage (V); the actual start is the steady state                         | V  |   9900.0 |
 | `A_store`         | Plan area of the lumped local storage at the parish water node (m^2)                         | m2  |   50.0 |
 | `h0_water`         | Initial hydraulic head at the parish water node (m)                         | m  |   z + h_min + 20 |
 
@@ -63,17 +73,23 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
 | `P_base`         | Base (non-HVAC) electricity demand (W)                         | W  |
-| `P_hvac`         | HVAC electricity demand of the housing stock (W)                         | W  |
+| `P_hvac`         | HVAC electricity demand of the housing and services stocks (W)                         | W  |
+| `P_hvac_res`         | HVAC electricity demand of the housing stock (W)                         | W  |
+| `P_hvac_svc`         | HVAC electricity demand of the services stock (W)                         | W  |
+| `Q_heat_unmet`         | Heat the housing stock needs beyond its heating capacity (W)                         | W  |
 | `P_pv`         | Rooftop PV output (W)                         | W  |
 | `P_prosumer`         | Base demand of the prosumers behind PV meters (W)                         | W  |
 | `P_ev`         | Charging demand of the agent vehicles (W)                         | W  |
 | `P_net`         | Net load on the grid, negative = export (W)                         | W  |
 | `v_bus`         | Voltage of the parish 10 kV bus (V)                         | V  |
 | `T_in`         | Indoor temperature of the housing stock (K)                         | K  |
+| `T_svc`         | Indoor temperature of the services stock (K)                         | K  |
+| `a`         | Commuting activity of MobilityDistrict: working-hours profile scaled down at weekends (1)                         | --  |
+| `N_expected`         | Occupancy MobilityDistrict would aim for at this hour (people)                         | --  |
 | `crowding`         | People present over capacity (1)                         | 1  |
 | `p_water`         | Pressure head at the parish (m)                         | m  |
 """
-@component function CoupledParish(; name = nothing, var"households"=Float64(10100.0), var"E_annual"=Float64(120000000000.0), var"hvac_share"=0.15, var"peak_ratio"=1.6, var"t_week"=Float64(0.0), var"T_in0"=291.65, var"P_peak"=Float64(708000.0), var"pv_yield"=Float64(1450.0), var"E_batt"=Float64(1400000.0), var"P_batt"=Float64(350000.0), var"Q_daily"=Float64(6400.0), var"z"=Float64(50.0), var"h_min"=Float64(20.0), var"capacity"=Float64(60000.0), var"C_bus"=0.05, var"V0"=Float64(9900.0), var"A_store"=Float64(50.0), var"f_prosumer"=nothing, var"h0_water"=nothing, __overrides = Dict{String, Any}())
+@component function CoupledParish(; name = nothing, var"residents"=Float64(22700.0), var"households"=Float64(10100.0), var"E_annual"=Float64(120000000000.0), var"e_hvac_household"=Float64(666500.0), var"a_job_ac"=Float64(20.0), var"e_hvac_services"=Float64(12640.0), var"peak_ratio"=1.6, var"t_week"=Float64(0.0), var"T_in0"=291.65, var"P_peak"=Float64(708000.0), var"pv_yield"=Float64(1450.0), var"E_batt"=Float64(1400000.0), var"P_batt"=Float64(350000.0), var"Q_daily"=Float64(6400.0), var"z"=Float64(50.0), var"h_min"=Float64(20.0), var"jobs"=Float64(15000.0), var"f_out"=0.5, var"f_weekend"=0.36, var"C_bus"=0.05, var"V0"=Float64(9900.0), var"A_store"=Float64(50.0), var"h0_water"=nothing, var"E_hvac_services"=nothing, var"capacity"=nothing, var"f_prosumer"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -92,9 +108,12 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __bindings = Dict{Symbolics.SymbolicT, Symbolics.SymbolicT}()
 
   ### Keyword argument overrides
+  haskey(__overrides, "residents") && (residents = pop!(__overrides, "residents"))
   haskey(__overrides, "households") && (households = pop!(__overrides, "households"))
   haskey(__overrides, "E_annual") && (E_annual = pop!(__overrides, "E_annual"))
-  haskey(__overrides, "hvac_share") && (hvac_share = pop!(__overrides, "hvac_share"))
+  haskey(__overrides, "e_hvac_household") && (e_hvac_household = pop!(__overrides, "e_hvac_household"))
+  haskey(__overrides, "a_job_ac") && (a_job_ac = pop!(__overrides, "a_job_ac"))
+  haskey(__overrides, "e_hvac_services") && (e_hvac_services = pop!(__overrides, "e_hvac_services"))
   haskey(__overrides, "peak_ratio") && (peak_ratio = pop!(__overrides, "peak_ratio"))
   haskey(__overrides, "t_week") && (t_week = pop!(__overrides, "t_week"))
   haskey(__overrides, "T_in0") && (T_in0 = pop!(__overrides, "T_in0"))
@@ -105,16 +124,22 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   haskey(__overrides, "Q_daily") && (Q_daily = pop!(__overrides, "Q_daily"))
   haskey(__overrides, "z") && (z = pop!(__overrides, "z"))
   haskey(__overrides, "h_min") && (h_min = pop!(__overrides, "h_min"))
-  haskey(__overrides, "capacity") && (capacity = pop!(__overrides, "capacity"))
+  haskey(__overrides, "jobs") && (jobs = pop!(__overrides, "jobs"))
+  haskey(__overrides, "f_out") && (f_out = pop!(__overrides, "f_out"))
+  haskey(__overrides, "f_weekend") && (f_weekend = pop!(__overrides, "f_weekend"))
   haskey(__overrides, "C_bus") && (C_bus = pop!(__overrides, "C_bus"))
   haskey(__overrides, "V0") && (V0 = pop!(__overrides, "V0"))
   haskey(__overrides, "A_store") && (A_store = pop!(__overrides, "A_store"))
-  haskey(__overrides, "f_prosumer") && (f_prosumer = pop!(__overrides, "f_prosumer"))
   haskey(__overrides, "h0_water") && (h0_water = pop!(__overrides, "h0_water"))
+  haskey(__overrides, "E_hvac_services") && (E_hvac_services = pop!(__overrides, "E_hvac_services"))
+  haskey(__overrides, "capacity") && (capacity = pop!(__overrides, "capacity"))
+  haskey(__overrides, "f_prosumer") && (f_prosumer = pop!(__overrides, "f_prosumer"))
 
   ### Deferred keyword defaults (defaults referencing other keyword arguments)
-  isnothing(f_prosumer) && (f_prosumer = P_peak * pv_yield / (E_annual * (1 - hvac_share)))
   isnothing(h0_water) && (h0_water = z + h_min + 20)
+  isnothing(E_hvac_services) && (E_hvac_services = jobs * a_job_ac * e_hvac_services)
+  isnothing(capacity) && (capacity = 2 * (residents + jobs))
+  isnothing(f_prosumer) && (f_prosumer = P_peak * pv_yield / (E_annual - households * e_hvac_household - E_hvac_services))
 
   ### Structural Parameters (functions)
 
@@ -129,15 +154,27 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
+  __local__residents = residents
+  append!(__params, @parameters (residents::Real), [description = "Resident population (people), INE Censos 2021"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, residents, __local__residents)
   __local__households = households
   append!(__params, @parameters (households::Real), [description = "Private households (1), INE Censos 2021"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, households, __local__households)
   __local__E_annual = E_annual
   append!(__params, @parameters (E_annual::Real), [description = "Annual electricity consumption including HVAC (Wh/yr)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, E_annual, __local__E_annual)
-  __local__hvac_share = hvac_share
-  append!(__params, @parameters (hvac_share::Real), [description = "Share of E_annual used for space heating and cooling (1)"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, hvac_share, __local__hvac_share)
+  __local__e_hvac_household = e_hvac_household
+  append!(__params, @parameters (e_hvac_household::Real), [description = "Annual HVAC electricity per household of the default BuildingStock in a typical Lisbon year (Wh/yr)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, e_hvac_household, __local__e_hvac_household)
+  __local__a_job_ac = a_job_ac
+  append!(__params, @parameters (a_job_ac::Real), [description = "Air-conditioned services floor area per job (m^2)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, a_job_ac, __local__a_job_ac)
+  __local__e_hvac_services = e_hvac_services
+  append!(__params, @parameters (e_hvac_services::Real), [description = "Annual HVAC electricity per m^2 of the default ServicesStock in a typical Lisbon year (Wh/yr)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, e_hvac_services, __local__e_hvac_services)
+  __local__E_hvac_services = E_hvac_services
+  append!(__params, @parameters (E_hvac_services::Real), [description = "Annual services HVAC electricity taken off the base demand (Wh/yr)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, E_hvac_services, __local__E_hvac_services)
   __local__peak_ratio = peak_ratio
   append!(__params, @parameters (peak_ratio::Real), [description = "Weekday evening peak of the base demand over its annual mean (1)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, peak_ratio, __local__peak_ratio)
@@ -171,6 +208,15 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __local__h_min = h_min
   append!(__params, @parameters (h_min::Real), [description = "Minimum service pressure head (m)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, h_min, __local__h_min)
+  __local__jobs = jobs
+  append!(__params, @parameters (jobs::Real), [description = "Jobs and other daytime attractions (people)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, jobs, __local__jobs)
+  __local__f_out = f_out
+  append!(__params, @parameters (f_out::Real), [description = "Share of residents who leave the parish during working hours (1)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, f_out, __local__f_out)
+  __local__f_weekend = f_weekend
+  append!(__params, @parameters (f_weekend::Real), [description = "Weekend commuting as a fraction of weekday commuting (1), as in MobilityDistrict"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, f_weekend, __local__f_weekend)
   __local__capacity = capacity
   append!(__params, @parameters (capacity::Real), [description = "Physical capacity for the crowding index (people)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, capacity, __local__capacity)
@@ -178,7 +224,7 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   append!(__params, @parameters (C_bus::Real), [description = "Lumped capacitance of the parish 10 kV bus (F); numerical, keeps bus voltage a state", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, C_bus, __local__C_bus)
   __local__V0 = V0
-  append!(__params, @parameters (V0::Real), [description = "Initial bus voltage (V)"])
+  append!(__params, @parameters (V0::Real), [description = "Guess for the initial bus voltage (V); the actual start is the steady state"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, V0, __local__V0)
   __local__A_store = A_store
   append!(__params, @parameters (A_store::Real), [description = "Plan area of the lumped local storage at the parish water node (m^2)"])
@@ -195,13 +241,19 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
 
   ### Variables (declarations)
   append!(__vars, @variables (P_base(t)::Real), [description = "Base (non-HVAC) electricity demand (W)"])
-  append!(__vars, @variables (P_hvac(t)::Real), [description = "HVAC electricity demand of the housing stock (W)"])
+  append!(__vars, @variables (P_hvac(t)::Real), [description = "HVAC electricity demand of the housing and services stocks (W)"])
+  append!(__vars, @variables (P_hvac_res(t)::Real), [description = "HVAC electricity demand of the housing stock (W)"])
+  append!(__vars, @variables (P_hvac_svc(t)::Real), [description = "HVAC electricity demand of the services stock (W)"])
+  append!(__vars, @variables (Q_heat_unmet(t)::Real), [description = "Heat the housing stock needs beyond its heating capacity (W)"])
   append!(__vars, @variables (P_pv(t)::Real), [description = "Rooftop PV output (W)"])
   append!(__vars, @variables (P_prosumer(t)::Real), [description = "Base demand of the prosumers behind PV meters (W)"])
   append!(__vars, @variables (P_ev(t)::Real), [description = "Charging demand of the agent vehicles (W)"])
   append!(__vars, @variables (P_net(t)::Real), [description = "Net load on the grid, negative = export (W)"])
   append!(__vars, @variables (v_bus(t)::Real), [description = "Voltage of the parish 10 kV bus (V)"])
   append!(__vars, @variables (T_in(t)::Real), [description = "Indoor temperature of the housing stock (K)"])
+  append!(__vars, @variables (T_svc(t)::Real), [description = "Indoor temperature of the services stock (K)"])
+  append!(__vars, @variables (a(t)::Real), [description = "Commuting activity of MobilityDistrict: working-hours profile scaled down at weekends (1)"])
+  append!(__vars, @variables (N_expected(t)::Real), [description = "Occupancy MobilityDistrict would aim for at this hour (people)"])
   append!(__vars, @variables (crowding(t)::Real), [description = "People present over capacity (1)"])
   append!(__vars, @variables (p_water(t)::Real), [description = "Pressure head at the parish (m)"])
 
@@ -212,6 +264,15 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __ovr_P_hvac = pop!(__overrides, "P_hvac", nothing); isnothing(__ovr_P_hvac) || push!(__eqs, P_hvac ~ __ovr_P_hvac)
   __ovr_P_hvac__initial = pop!(__overrides, "P_hvac.initial", nothing); isnothing(__ovr_P_hvac__initial) || (__initial_conditions[P_hvac] = __ovr_P_hvac__initial)
   __ovr_P_hvac__guess = pop!(__overrides, "P_hvac.guess", nothing)
+  __ovr_P_hvac_res = pop!(__overrides, "P_hvac_res", nothing); isnothing(__ovr_P_hvac_res) || push!(__eqs, P_hvac_res ~ __ovr_P_hvac_res)
+  __ovr_P_hvac_res__initial = pop!(__overrides, "P_hvac_res.initial", nothing); isnothing(__ovr_P_hvac_res__initial) || (__initial_conditions[P_hvac_res] = __ovr_P_hvac_res__initial)
+  __ovr_P_hvac_res__guess = pop!(__overrides, "P_hvac_res.guess", nothing)
+  __ovr_P_hvac_svc = pop!(__overrides, "P_hvac_svc", nothing); isnothing(__ovr_P_hvac_svc) || push!(__eqs, P_hvac_svc ~ __ovr_P_hvac_svc)
+  __ovr_P_hvac_svc__initial = pop!(__overrides, "P_hvac_svc.initial", nothing); isnothing(__ovr_P_hvac_svc__initial) || (__initial_conditions[P_hvac_svc] = __ovr_P_hvac_svc__initial)
+  __ovr_P_hvac_svc__guess = pop!(__overrides, "P_hvac_svc.guess", nothing)
+  __ovr_Q_heat_unmet = pop!(__overrides, "Q_heat_unmet", nothing); isnothing(__ovr_Q_heat_unmet) || push!(__eqs, Q_heat_unmet ~ __ovr_Q_heat_unmet)
+  __ovr_Q_heat_unmet__initial = pop!(__overrides, "Q_heat_unmet.initial", nothing); isnothing(__ovr_Q_heat_unmet__initial) || (__initial_conditions[Q_heat_unmet] = __ovr_Q_heat_unmet__initial)
+  __ovr_Q_heat_unmet__guess = pop!(__overrides, "Q_heat_unmet.guess", nothing)
   __ovr_P_pv = pop!(__overrides, "P_pv", nothing); isnothing(__ovr_P_pv) || push!(__eqs, P_pv ~ __ovr_P_pv)
   __ovr_P_pv__initial = pop!(__overrides, "P_pv.initial", nothing); isnothing(__ovr_P_pv__initial) || (__initial_conditions[P_pv] = __ovr_P_pv__initial)
   __ovr_P_pv__guess = pop!(__overrides, "P_pv.guess", nothing)
@@ -230,6 +291,15 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __ovr_T_in = pop!(__overrides, "T_in", nothing); isnothing(__ovr_T_in) || push!(__eqs, T_in ~ __ovr_T_in)
   __ovr_T_in__initial = pop!(__overrides, "T_in.initial", nothing); isnothing(__ovr_T_in__initial) || (__initial_conditions[T_in] = __ovr_T_in__initial)
   __ovr_T_in__guess = pop!(__overrides, "T_in.guess", nothing)
+  __ovr_T_svc = pop!(__overrides, "T_svc", nothing); isnothing(__ovr_T_svc) || push!(__eqs, T_svc ~ __ovr_T_svc)
+  __ovr_T_svc__initial = pop!(__overrides, "T_svc.initial", nothing); isnothing(__ovr_T_svc__initial) || (__initial_conditions[T_svc] = __ovr_T_svc__initial)
+  __ovr_T_svc__guess = pop!(__overrides, "T_svc.guess", nothing)
+  __ovr_a = pop!(__overrides, "a", nothing); isnothing(__ovr_a) || push!(__eqs, a ~ __ovr_a)
+  __ovr_a__initial = pop!(__overrides, "a.initial", nothing); isnothing(__ovr_a__initial) || (__initial_conditions[a] = __ovr_a__initial)
+  __ovr_a__guess = pop!(__overrides, "a.guess", nothing)
+  __ovr_N_expected = pop!(__overrides, "N_expected", nothing); isnothing(__ovr_N_expected) || push!(__eqs, N_expected ~ __ovr_N_expected)
+  __ovr_N_expected__initial = pop!(__overrides, "N_expected.initial", nothing); isnothing(__ovr_N_expected__initial) || (__initial_conditions[N_expected] = __ovr_N_expected__initial)
+  __ovr_N_expected__guess = pop!(__overrides, "N_expected.guess", nothing)
   __ovr_crowding = pop!(__overrides, "crowding", nothing); isnothing(__ovr_crowding) || push!(__eqs, crowding ~ __ovr_crowding)
   __ovr_crowding__initial = pop!(__overrides, "crowding.initial", nothing); isnothing(__ovr_crowding__initial) || (__initial_conditions[crowding] = __ovr_crowding__initial)
   __ovr_crowding__guess = pop!(__overrides, "crowding.guess", nothing)
@@ -247,10 +317,13 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   push!(__systems, @named people = DyadCity.MobilityPort())
   # Subcomponent demand of type DyadCity.PowerDemandProfile
   demand_overrides = __pop_subcomponent_overrides!(__overrides, "demand")
-  push!(__systems, @named demand = DyadCity.PowerDemandProfile(; E_annual=E_annual * (1 - hvac_share), peak_ratio=peak_ratio, t_start=t_week, __overrides = demand_overrides))
+  push!(__systems, @named demand = DyadCity.PowerDemandProfile(; E_annual=E_annual - households * e_hvac_household - E_hvac_services, peak_ratio=peak_ratio, t_start=t_week, __overrides = demand_overrides))
   # Subcomponent stock of type DyadCity.BuildingStock
   stock_overrides = __pop_subcomponent_overrides!(__overrides, "stock")
   push!(__systems, @named stock = DyadCity.BuildingStock(; households=households, T_in0=T_in0, __overrides = stock_overrides))
+  # Subcomponent services of type DyadCity.ServicesStock
+  services_overrides = __pop_subcomponent_overrides!(__overrides, "services")
+  push!(__systems, @named services = DyadCity.ServicesStock(; A=jobs * a_job_ac, t_week=t_week, T0=T_in0 + 1.5, __overrides = services_overrides))
   # Subcomponent pv of type DyadCity.RooftopPV
   pv_overrides = __pop_subcomponent_overrides!(__overrides, "pv")
   push!(__systems, @named pv = DyadCity.RooftopPV(; P_peak=P_peak, __overrides = pv_overrides))
@@ -281,26 +354,39 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
 
   ### Guesses
   __guesses[p_water] = (h_min + 20)
+  __guesses[bus.v] = (V0)
   isnothing(__ovr_P_base__guess) || (__guesses[P_base] = __ovr_P_base__guess)
   isnothing(__ovr_P_hvac__guess) || (__guesses[P_hvac] = __ovr_P_hvac__guess)
+  isnothing(__ovr_P_hvac_res__guess) || (__guesses[P_hvac_res] = __ovr_P_hvac_res__guess)
+  isnothing(__ovr_P_hvac_svc__guess) || (__guesses[P_hvac_svc] = __ovr_P_hvac_svc__guess)
+  isnothing(__ovr_Q_heat_unmet__guess) || (__guesses[Q_heat_unmet] = __ovr_Q_heat_unmet__guess)
   isnothing(__ovr_P_pv__guess) || (__guesses[P_pv] = __ovr_P_pv__guess)
   isnothing(__ovr_P_prosumer__guess) || (__guesses[P_prosumer] = __ovr_P_prosumer__guess)
   isnothing(__ovr_P_ev__guess) || (__guesses[P_ev] = __ovr_P_ev__guess)
   isnothing(__ovr_P_net__guess) || (__guesses[P_net] = __ovr_P_net__guess)
   isnothing(__ovr_v_bus__guess) || (__guesses[v_bus] = __ovr_v_bus__guess)
   isnothing(__ovr_T_in__guess) || (__guesses[T_in] = __ovr_T_in__guess)
+  isnothing(__ovr_T_svc__guess) || (__guesses[T_svc] = __ovr_T_svc__guess)
+  isnothing(__ovr_a__guess) || (__guesses[a] = __ovr_a__guess)
+  isnothing(__ovr_N_expected__guess) || (__guesses[N_expected] = __ovr_N_expected__guess)
   isnothing(__ovr_crowding__guess) || (__guesses[crowding] = __ovr_crowding__guess)
   isnothing(__ovr_p_water__guess) || (__guesses[p_water] = __ovr_p_water__guess)
 
   ### Initialization Equations
-  push!(__initialization_eqs, bus.v ~ V0)
+  push!(__initialization_eqs, bus.i ~ 0)
 
   ### Assertions
   __assertions = []
 
   ### Equations
+  push!(__eqs, a ~ (1 - (1 - f_weekend) * 0.5 * (1 + tanh((cos(2 * pi * (t + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))) * 0.5 * (1 + tanh(4.0 * (cos(2 * pi * (t + t_week - 46800.0) / 86400) - cos(pi * 36000.0 / 86400)))))
+  push!(__eqs, N_expected ~ residents * (1 - f_out * a) + jobs * a)
+  push!(__eqs, services.presence ~ district.N / N_expected)
   push!(__eqs, P_base ~ demand.P)
-  push!(__eqs, P_hvac ~ stock.P_elec)
+  push!(__eqs, P_hvac_res ~ stock.P_elec)
+  push!(__eqs, P_hvac_svc ~ services.P_elec)
+  push!(__eqs, P_hvac ~ P_hvac_res + P_hvac_svc)
+  push!(__eqs, Q_heat_unmet ~ stock.Q_unmet)
   push!(__eqs, P_pv ~ pv.P)
   push!(__eqs, P_prosumer ~ f_prosumer * P_base)
   push!(__eqs, P_ev ~ ev.P)
@@ -309,14 +395,15 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   push!(__eqs, load.P ~ P_net)
   push!(__eqs, v_bus ~ load.v)
   push!(__eqs, T_in ~ stock.T_in)
+  push!(__eqs, T_svc ~ services.T_in)
   push!(__eqs, crowding ~ district.crowding)
   push!(__eqs, p_water ~ tap.p)
   push!(__eqs, connect(p, load.p, bus.p))
   push!(__eqs, connect(n, load.n, bus.n))
   push!(__eqs, connect(water, tap.port, storage.port))
   push!(__eqs, connect(people, district.port))
-  push!(__eqs, connect(T_amb, stock.T_amb, pv.T_amb))
-  push!(__eqs, connect(G, stock.G, pv.G))
+  push!(__eqs, connect(T_amb, stock.T_amb, services.T_amb, pv.T_amb))
+  push!(__eqs, connect(G, stock.G, services.G, pv.G))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

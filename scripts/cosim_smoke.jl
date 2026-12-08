@@ -6,14 +6,17 @@
 #   julia +1.13.2 --project=. scripts/cosim_smoke.jl
 #
 # The loop exchanges data every DT = 300 s for one day (Monday, day 15).
-# Instead of agents, the inputs follow dyad-city's own aggregate profiles:
-# people present = MobilityDistrict's N_target, waste delivered = the
-# city's WasteGeneration rate (interval mean), vehicle charging = 0. Power
-# in LisbonCoupled is then the same model as in Lisbon, so substation
+# Instead of agents, the inputs come from LisbonWinterWeek itself: people
+# present = each parish's N at the middle of the interval, waste delivered
+# = the city's WasteGeneration rate (interval mean), vehicle charging = 0.
+# Power in LisbonCoupled is the same model as in Lisbon, so substation
 # power, every parish's P_net and every bus voltage must match
 # LisbonWinterWeek's day 1, and the waste delivered must match its waste
-# generated. A last step adds 1 MW of charging in one parish and checks
-# that its net load rises by exactly that.
+# generated. The services HVAC sees the people present, and those reach
+# the coupled districts held over each interval and with the hand-over's
+# 30 s lag, so power matches to RTOL_POWER rather than to solver accuracy.
+# A last step adds 1 MW of charging in one parish and checks that its net
+# load rises by exactly that.
 
 using DyadCity, DyadInterface, JSON, Printf
 using ModelingToolkit
@@ -23,7 +26,9 @@ using OrdinaryDiffEqDefault: DefaultODEAlgorithm
 const ROOT = normpath(joinpath(@__DIR__, ".."))
 const DT = 300.0
 const T_END = 86400.0
-const RTOL_POWER = 1e-4   # substation power and P_net, relative
+const RTOL_POWER = 5e-4   # substation power, relative
+const RTOL_PNET = 3e-3    # parish P_net, relative
+const RTOL_EV = 1e-4      # charging step, relative
 const ATOL_VOLT = 0.1     # bus voltage, V (on 10 kV)
 const RTOL_WASTE = 1e-6   # waste delivered vs generated, relative
 
@@ -31,15 +36,7 @@ data = JSON.parsefile(joinpath(ROOT, "data", "lisbon.json"))
 parishes = data["parishes"]
 ids = [String(p["id"]) for p in parishes]
 residents = [Float64(p["population"]) for p in parishes]
-jobs = [Float64(p["jobs"]) for p in parishes]
-f_out = [Float64(p["f_out"]) for p in parishes]
 kg_pc = round(data["city"]["kg_per_capita_day"]; sigdigits = 7)
-
-# MobilityDistrict's working-hours profile and occupancy target.
-function w_work(t; t_start = 28800.0, t_end = 64800.0, beta = 4.0, T = 86400.0)
-    0.5 * (1 + tanh(beta * (cos(2pi * (t - 0.5 * (t_start + t_end)) / T) - cos(pi * (t_end - t_start) / T))))
-end
-N_target(t) = residents .* (1 .- f_out .* w_work(t)) .+ jobs .* w_work(t)
 
 # WasteGeneration summed over the city, averaged over [t, t + dt], so the
 # delivered mass over each exchange interval equals the generated mass.
@@ -76,7 +73,7 @@ t_access = time() - t0
 @printf("  setup %.1f s (build, compile, ODEProblem, init), accessors %.2f s\n", t_build, t_access)
 
 # Cost of one exchange's accessor calls (no integration).
-let N = N_target(0.0), n = 1000
+let N = residents, n = 1000
     tic = time_ns()
     for _ in 1:n
         get_v(integ); get_T(integ); get_S(integ); get_Pn(integ)
@@ -99,6 +96,7 @@ ref_v(t) = [rsol(t; idxs = getproperty(rc, Symbol(id)).load.v) for id in ids]
 ref_Pn(t) = [rsol(t; idxs = getproperty(rc, Symbol(id)).P_net) for id in ids]
 ref_Psub(t) = rsol(t; idxs = rc.P_substations)
 ref_Mgen(t) = rsol(t; idxs = rc.waste_generated)
+ref_N(t) = [rsol(t; idxs = getproperty(rc, Symbol(id)).district.N) for id in ids]
 
 # --- Exchange loop -----------------------------------------------------------
 set_P(integ, zeros(length(ids)))
@@ -113,7 +111,7 @@ for k in 0:nsteps-1
     # 1. read physics (the agents would see voltages, temperature, bunker)
     v = get_v(integ); T_amb = get_T(integ); S = get_S(integ)
     # 2. agents step here; 3. write their inputs
-    set_N(integ, N_target(t))
+    set_N(integ, ref_N(t + DT / 2))
     set_m(integ, m_city_mean(t, DT))
     SciMLBase.u_modified!(integ, true)
     # 4. advance the physics to the next exchange time
@@ -132,7 +130,7 @@ SciMLBase.successful_retcode(integ.sol) || error("integration failed: $(integ.so
 
 @printf("\n%d exchange steps of %g s: %.2f s, %.1f ms per step\n", nsteps, DT, t_loop, 1e3 * t_loop / nsteps)
 @printf("max relative error, substation power  %.2e  (tol %.0e)\n", err_P, RTOL_POWER)
-@printf("max relative error, parish P_net      %.2e  (tol %.0e)\n", err_Pn, RTOL_POWER)
+@printf("max relative error, parish P_net      %.2e  (tol %.0e)\n", err_Pn, RTOL_PNET)
 @printf("max abs error, bus voltage            %.2e V (tol %g V)\n", err_v, ATOL_VOLT)
 @printf("max relative error, waste delivered   %.2e  (tol %.0e)\n", err_M, RTOL_WASTE)
 @printf("bus voltages %.1f to %.1f V; bunker peak %.0f kg; T_amb at 24 h %.2f K\n",
@@ -146,7 +144,7 @@ SciMLBase.step!(integ, DT, true)
 dP = get_Pn(integ)[1] - ref_Pn(integ.t)[1]
 @printf("+1 MW charging in %s raises its P_net by %.1f W\n", ids[1], dP)
 
-ok = err_P < RTOL_POWER && err_Pn < RTOL_POWER && err_v < ATOL_VOLT && err_M < RTOL_WASTE &&
-     abs(dP - 1e6) < 1e6 * RTOL_POWER
+ok = err_P < RTOL_POWER && err_Pn < RTOL_PNET && err_v < ATOL_VOLT && err_M < RTOL_WASTE &&
+     abs(dP - 1e6) < 1e6 * RTOL_EV
 println(ok ? "\ncosim smoke: PASS" : "\ncosim smoke: FAIL")
 ok || exit(1)

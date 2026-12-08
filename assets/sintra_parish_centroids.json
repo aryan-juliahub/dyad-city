@@ -1,0 +1,13 @@
+{
+  "agualva_e_mira_sintra": {"centroid": [38.774276, -9.293022], "area_km2": 5.981, "name": "Agualva e Mira-Sintra"},
+  "algueirao_mem_martins": {"centroid": [38.805381, -9.333934], "area_km2": 15.995, "name": "Algueirão-Mem Martins"},
+  "almargem_do_bispo_pero_pinheiro_e_montelavar": {"centroid": [38.847622, -9.286455], "area_km2": 64.067, "name": "Almargem do Bispo, Pêro Pinheiro e Montelavar"},
+  "cacem_e_sao_marcos": {"centroid": [38.761926, -9.304166], "area_km2": 4.432, "name": "Cacém e São Marcos"},
+  "casal_de_cambra": {"centroid": [38.801886, -9.23255], "area_km2": 2.169, "name": "Casal de Cambra"},
+  "colares": {"centroid": [38.795623, -9.462278], "area_km2": 33.367, "name": "Colares"},
+  "massama_e_monte_abraao": {"centroid": [38.75657, -9.274554], "area_km2": 3.087, "name": "Massamá e Monte Abraão"},
+  "queluz_e_belas": {"centroid": [38.786877, -9.271662], "area_km2": 26.469, "name": "Queluz e Belas"},
+  "rio_de_mouro": {"centroid": [38.766554, -9.329816], "area_km2": 16.498, "name": "Rio de Mouro"},
+  "sao_joao_das_lampas_e_terrugem": {"centroid": [38.872542, -9.394402], "area_km2": 83.598, "name": "São João das Lampas e Terrugem"},
+  "sintra_vila": {"centroid": [38.794372, -9.3933], "area_km2": 63.552, "name": "Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"}
+}

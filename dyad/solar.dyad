@@ -167,7 +167,7 @@ metadata {
 end
 
 analysis SolarDemoSunnyDayTransient
-  extends TransientAnalysis(stop = 86400)
+  extends FocusedTransient(stop = 86400, plot_vars = "Irradiance (W/m2): sun.G; PV output (W): pv.P; Battery state of charge (1): battery.SoC")
   model = SolarDemoSunnyDay()
 end
 
@@ -202,6 +202,6 @@ metadata {
 end
 
 analysis SolarDemoBatteryChargeTransient
-  extends TransientAnalysis(stop = 3600)
+  extends FocusedTransient(stop = 3600, plot_vars = "Battery state of charge (1): battery.SoC; Battery power (W): battery.P_batt")
   model = SolarDemoBatteryCharge()
 end

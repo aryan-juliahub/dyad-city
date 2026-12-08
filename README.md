@@ -4,14 +4,16 @@
 
 # DyadCity
 
-**One acausal model of a whole city.** DyadCity is a [Dyad](https://help.juliahub.com/dyad/stable/)
-component library that models Lisbon's power, water, buildings, rooftop solar,
-commuting and waste. Every one of the 24 freguesias (parishes) is a `Parish` component with five
-network ports. Feeders, water mains, roads, Metro links and collection routes join
-them into one city model, `Lisbon`. Its parameters come from census, energy and
-utility data. The model compiles to a single system of equations, simulates a
-January week in about 25 s, and checks itself with 122 tests on conservation
-laws and hand-derived values.
+**One acausal model of a city region.** DyadCity is a [Dyad](https://help.juliahub.com/dyad/stable/)
+component library that models the power, water, buildings, rooftop solar, commuting and
+waste of Lisbon and its four western neighbours: Sintra, Cascais, Oeiras and Amadora.
+Every one of the region's 50 freguesias (parishes) is a `Parish` component with five network
+ports, home to 1,488,638 residents in all (INE Censos 2021). Feeders, water mains, roads, rail and
+Metro links and collection routes join them into one component per municipality (`Lisbon`,
+`Sintra`, `Cascais`, `Oeiras`, `Amadora`). `LisbonRegion` then joins those with 60 kV interties,
+the census commuter matrix and shared waste plants. Parameters come from census, energy and
+utility data. The region compiles to a single system of equations and simulates a January
+week in under two minutes. 291 tests check conservation laws and hand-derived values.
 
 <p align="center">
   <img src="assets/results/lisbon_day.gif" alt="A Monday in Lisbon: people present per resident and net electrical load per km², hour by hour" width="90%">
@@ -19,15 +21,15 @@ laws and hand-derived values.
 
 ## What's modelled
 
-| Subsystem | Components | Connector | Key Lisbon data |
+| Subsystem | Components | Connector | Key data (Lisbon / whole region) |
 |---|---|---|---|
-| ⚡ **Power** | `PowerSubstation`, `PowerFeeder`, `PowerParishLoad`, `PowerDemandProfile` | `Pin` (stdlib) | 2,875 GWh/yr across the 24 parishes (DGEG 2023, split by parish); 6 primary substations; 60 feeders at 10 kV |
-| 💧 **Water** | `WaterSource`, `WaterReservoir`, `WaterMain`, `WaterParishDemand` | `WaterPort` (ours) | 153,367 m³/day (ERSAR per-capita figure × INE population); 2 EPAL sources feeding 5 zone reservoirs; 83 mains |
-| 🏠 **Buildings** | `LisbonClimate`, `BuildingStock` | `RealInput`, `HeatPort` (stdlib) | 242,143 households (INE Censos 2021); IPMA temperature normals; PVGIS irradiance |
-| ☀️ **Solar** | `RooftopPV`, `SolarBattery` | `RealInput` / `RealOutput` (stdlib) | 17 MWp of rooftop PV (inferred from DGEG self-consumption data); 34 MWh of community batteries |
-| 🚇 **Mobility** | `MobilityDistrict`, `MobilityRoad`, `MobilityMetroLink`, `MobilityGateway` | `MobilityPort` (ours) | 545,796 residents, 560,000 jobs; 4 Metro lines; 6 commuter gateways bringing in 322,000 people a day |
-| 🗑️ **Waste** | `WasteGeneration`, `WasteCollectionRoute`, `WasteTreatmentPlant` | `WastePort` (ours) | 284,412 t/yr (CML Higiene Urbana 2021); overnight routes to Valorsul |
-| 🏙️ **City** | `Parish` ×24, `Lisbon` | all of the above | generated from [`data/lisbon.json`](data/lisbon.json) by [`scripts/generate_lisbon.jl`](scripts/generate_lisbon.jl) |
+| ⚡ **Power** | `PowerSubstation`, `PowerHVSubstation`, `PowerFeeder`, `PowerParishLoad`, `PowerDemandProfile`, `PowerTransmissionLine` | `Pin` (stdlib) | 2,875 / 5,731 GWh/yr (DGEG 2023, E-REDES per parish outside Lisbon); 6 / 32 primary substations; one REN supply point per municipality, 7 interties |
+| 💧 **Water** | `WaterSource`, `WaterReservoir`, `WaterMain`, `WaterParishDemand` | `WaterPort` (ours) | 153,367 / 321,058 m³/day (ERSAR, SMAS Sintra, Águas de Cascais, SIMAS); 5 / 17 zone reservoirs |
+| 🏠 **Buildings** | `LisbonClimate`, `BuildingStock`, `ServicesStock` | `RealInput` (stdlib) | 242,143 / 628,414 households; 17.2 % with heat-pump air conditioning, electric heaters elsewhere (ICESD 2020); 874,205 jobs in air-conditioned offices and shops (20 m² per job); IPMA normals, PVGIS irradiance |
+| ☀️ **Solar** | `RooftopPV`, `SolarBattery` | `RealInput` / `RealOutput` (stdlib) | 17 / 84 MWp of rooftop PV (DGEG, E-REDES self-consumption units); community batteries 2 Wh per Wp |
+| 🚇 **Mobility** | `MobilityDistrict`, `MobilityRoad`, `MobilityMetroLink`, `MobilityGateway`, `MobilityCommuterFlow` | `MobilityPort` (ours) | 874,000 jobs in the region; Metro and CP lines; 20 census origin-destination pairs between the five (INE Censos 2021); weekend commuting 36 % of weekdays (IMob 2017) |
+| 🗑️ **Waste** | `WasteGeneration`, `WasteCollectionRoute`, `WasteTreatmentPlant` | `WastePort` (ours) | 2,094 t/day; Lisbon and Amadora to Valorsul (84 t/h, 662 kt/yr), Sintra, Cascais and Oeiras to Tratolixo (Trajouce, 470 kt/yr), plus the plants' other municipalities as external inflow |
+| 🏙️ **City and region** | `Parish` ×50, `Lisbon`, `Sintra`, `Cascais`, `Oeiras`, `Amadora`, `LisbonRegion` | all of the above | generated from [`data/*.json`](data/) by [`scripts/generate_region.jl`](scripts/generate_region.jl) |
 
 Each subsystem has its own page with equations and tests: [docs/](docs/README.md).
 
@@ -72,7 +74,7 @@ component Parish
   battery = SolarBattery(E_max = E_batt, P_charge_max = P_batt, P_discharge_max = P_batt)
   load = PowerParishLoad()
   ...
-  district = MobilityDistrict(residents = residents, jobs = jobs, f_out = f_out, capacity = capacity)
+  district = MobilityDistrict(residents = residents, jobs = jobs, f_out = f_out, capacity = capacity, t_week = t_week)
   bins = WasteGeneration(population = population, kg_per_capita_day = kg_per_capita_day)
 relations
   ...
@@ -90,25 +92,83 @@ end
 
 ## Results
 
-Two analyses run the full city: `LisbonWinterWeek` covers 7 days in mid-January, from Monday
-00:00, and `LisbonSummerDay` covers a Tuesday and Wednesday in mid-July.
-[`scripts/run_lisbon.jl`](scripts/run_lisbon.jl) writes their time series to [`results/`](results/)
-every 15 minutes. Every number below comes from those CSVs.
+Every number below comes from a run made exactly as Dyad Studio's **Run Analysis** makes it
+(artifacts in [`results/studio/`](results/studio/)), or from
+[`scripts/run_lisbon.jl`](scripts/run_lisbon.jl) and [`scripts/run_region.jl`](scripts/run_region.jl),
+which write [`results/`](results/).
 
 | | Headline | Value |
 |---|---|---|
-| ⚡ | Peak substation load, January (Monday 20:15) | **493 MW** |
-| ⚡ | Peak substation load, July (Tuesday 20:00, evening cooling) | **503 MW** |
-| 🚇 | People in Avenidas Novas at 13:00 (23,261 residents) | **81,963** (3.5×) |
-| 🚇 | People in the city at 13:00 (545,796 residents) | **867,328** |
-| ☀️ | Rooftop PV share of demand on the July Tuesday (12.3 MW peak) | **1.5 %** |
-| 💧 | Lowest pressure head over the week (Benfica; minimum is 20 m) | **30.0 m** |
+| ⚡ | Region peak net demand: January week / July days / heatwave / cold snap | **1,072 / 937 / 1,089 / 1,333 MW** |
+| ⚡ | Lisbon peak substation load, January (Thursday 20:15) / July (Tuesday 19:30) / heatwave (Friday 12:00) | **528 / 487 / 604 MW** |
+| 🚇 | Commuters from the other four municipalities in Lisbon at weekday 13:00 | **123,981** (census 124,316 a day) |
+| 🚇 | People present in the region at weekday 13:00 (1,488,638 residents) | **1,727,895** |
+| ☀️ | Rooftop PV share of demand, region, July Tuesday and Wednesday (61 MW peak) | **3.4 %** |
+| 💧 | Lowest pressure head over the week (Benfica; minimum is 20 m) | **29.9 m** |
 
-For scale, the source data estimates Lisbon's real peak demand at 500–650 MW. No published
-municipal figure exists.
+Peaks are read every 15 minutes, as the `KPITable` artifact reads them. The solution between samples
+agrees to within 1 MW: the Lisbon heatwave peak reaches 605 MW at Friday 11:57.
 
-**Electricity, January week.** Base load and heating stack up to an evening peak every weekday.
-Heating adds up to 99 MW. Rooftop PV is a sliver below zero.
+For scale, the source data put Lisbon's real peak at 500–650 MW. No published municipal figure exists.
+E-REDES 2025 substation loads put Lisbon's summer peak at 1.03 × its winter peak and the other four at
+0.66–0.82 ×. The model's air-conditioned offices and shops make Lisbon peak at midday in a heatwave
+(1.14 × January) while the other four stay winter-peaking ([buildings.md](docs/subsystems/buildings.md)).
+
+<img src="assets/results/region.png" alt="Peak net demand per municipality in four scenarios, and commuters in Lisbon at weekday 13:00 against the census">
+
+**Per municipality** (peak net parish demand, MW, from `results/region_*_municipalities.csv`):
+
+| Municipality | Parishes | Residents | January week | July days | Heatwave | Cold snap | Commuters in Lisbon at 13:00 (census) |
+|---|---|---|---|---|---|---|---|
+| Lisbon | 24 | 545,796 | 525 | 484 | 599 | 625 | |
+| Sintra | 11 | 385,606 | 199 | 162 | 182 | 263 | 52,103 (52,244) |
+| Cascais | 4 | 214,124 | 138 | 114 | 124 | 174 | 18,539 (18,589) |
+| Oeiras | 5 | 171,658 | 120 | 104 | 116 | 151 | 24,504 (24,570) |
+| Amadora | 6 | 171,454 | 91 | 74 | 84 | 121 | 28,835 (28,913) |
+| **Region** | **50** | **1,488,638** | **1,072** | **937** | **1,089** | **1,333** | **123,981 (124,316)** |
+
+The model holds 99.73 % of a day's commuters at 13:00, because the working-hours profile is
+smooth. Every origin-destination pair, including the 16 not shown, is in
+[`results/region_commuters_13h.csv`](results/region_commuters_13h.csv).
+
+### Analyses in Dyad Studio
+
+Open the repo folder in VS Code with Dyad Studio, run **Dyad: Compile**, then pick any
+analysis in the Dyad tree and choose **Run Analysis**. The first run in a session takes 35–110 s
+while Julia compiles; a re-run takes seconds. Every city analysis extends `CityAnalysis`
+([`dyad/city_analysis.dyad`](dyad/city_analysis.dyad), implemented in
+[`src/city_analysis.jl`](src/city_analysis.jl)). It finds the parishes, substations, reservoirs,
+gateways, commuter flows and waste plants in the model by component type, so it works on any
+model built from `Parish` components, a region included. Run Analysis shows a four-panel
+overview. The other artifacts are:
+
+| Artifact | What it holds |
+|---|---|
+| `KPITable` | Peaks with their time and place, energy totals, PV share, comfort degree-hours, lowest voltage and pressure head, crowding, commuters per origin and destination, waste, and the people, water, waste and energy conservation residuals |
+| `MunicipalitySummary`, `ParishSummary` | One row per municipality (plus a total for a region) and per parish |
+| `CityTimeseries` | City totals every 15 minutes |
+| `PowerPlot`, `MobilityPlot`, `WaterPlot`, `WastePlot` | Demand stack, substation load (per municipality in a region, else the largest seven plus the rest) and indoor temperatures; crowding heatmap and commuters; reservoirs and the lowest-pressure parishes; waste held and processed |
+
+| Analysis | Scenario | Peak load | Other result |
+|---|---|---|---|
+| `LisbonWinterWeek` | Mid-January week | 528 MW substations, Thu 20:15 | 867,333 people at 13:00; home heating peaks at 132 MW, services at 41 MW (Monday warm-up); lowest head 29.9 m (Benfica) |
+| `LisbonSummerDay` | Mid-July Tuesday and Wednesday | 487 MW, Tue 19:30 | Rooftop PV peaks at 12.3 MW, 1.3 % of demand; cooling 151 MW in services, 15 MW in homes |
+| `LisbonHeatwaveWeek` | July week, 8 K above normal | 604 MW, Fri 12:00 | Services cooling peaks at 249 MW, homes at 47 MW. Only 17 % of homes can cool: 826 degree-hours above 26 °C per household, homes without AC reach 34.2 °C |
+| `LisbonColdSnapWeek` | January week, 6 K below normal | 630 MW, Thu 20:15 | Home heating peaks at 236 MW with no unmet heat; homes hold 18.0 °C; services warm-up 108 MW on Monday morning |
+| `LisbonSubstationOutageWeek` | January week, Alto São João out (N-1) | 531 MW, Thu 20:15 | Avenida carries 120 MW; losses rise from 0.48 % to 0.79 %; lowest bus 9.55 kV (Beato) |
+| `RegionWinterWeek` | Five municipalities, mid-January week | 1,077 MW substations, Thu 20:30 | 1.73 M people present at 13:00 (847,000 in Lisbon); home heating 340 MW; PV 1.0 % |
+| `RegionSummerDay` | Five municipalities, mid-July Tuesday and Wednesday | 941 MW, Tue 19:45 | Rooftop PV peaks at 61 MW, 3.4 % of demand (Cascais 7.6 %); services cooling 232 MW |
+| `RegionHeatwaveWeek` | Five municipalities, July week, 8 K above normal | 1,095 MW, Thu 11:45 | Services cooling peaks at 384 MW, homes at 118 MW; 788 degree-hours above 26 °C per household |
+| `RegionColdSnapWeek` | Five municipalities, January week, 6 K below normal | 1,340 MW, Thu 20:30 | Home heating peaks at 610 MW with no unmet heat; lowest bus 9.34 kV (Parque das Nações) |
+| `ParishPairTransient` | Arroios and Santa Maria Maior, one January Tuesday | | The smallest `CityAnalysis`, used by the tests |
+
+The subsystem demos (`SmokeWaterTransient`, `PowerDemoThreeParishesTransient`,
+`MobilityDemoCommuteTransient`, `BuildingsDemoJanuary`, ...) extend `FocusedTransient`, whose
+solution plot shows only the variables named in its `plot_vars` parameter.
+
+**Electricity, January week (Lisbon).** Base load and heating stack up to an evening peak of
+about 528 MW every weekday. Home heating adds up to 132 MW, most of it at night, from the electric
+heaters in the 83 % of homes without a heat pump; offices and shops only heat on Monday morning. Rooftop PV is a sliver below zero.
 
 <img src="assets/results/winter_power.png" alt="City electricity demand over a January week: base, HVAC, PV and substation total">
 
@@ -130,7 +190,7 @@ the 20 m service minimum.
 
 <img src="assets/results/water.png" alt="Reservoir levels over the January week and lowest pressure head per parish">
 
-**Waste.** Bins fill through the day, peak at about 37 % of capacity, and are emptied by the
+**Waste.** Bins fill through the day, peak at about 42 % of capacity, and are emptied by the
 21:00–05:00 collection routes.
 
 <img src="assets/results/waste.png" alt="Waste in street bins for four parishes over two days">
@@ -154,7 +214,7 @@ export JULIA_EXECUTABLE="$(julia +1.13.2 -e 'print(joinpath(Sys.BINDIR, "julia")
 # Compile dyad/*.dyad into generated/
 dyad compile .
 
-# Run the 148 tests (about 4 min the first time, then about 2 min)
+# Run the 291 tests (about 5 min)
 julia +1.13.2 --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 ```
 
@@ -167,17 +227,23 @@ m = symbolic_container(r)
 r.sol[m.city.avenidas_novas.district.N]  # people in Avenidas Novas, over time
 ```
 
-**Regenerate `dyad/lisbon.dyad`** after editing `data/lisbon.json`:
+**Regenerate the city and region components** after editing `data/*.json`:
 
 ```sh
-julia +1.13.2 --project=. scripts/generate_lisbon.jl
+julia +1.13.2 --project=. scripts/generate_region.jl data/lisbon.json data/sintra.json \
+    data/cascais.json data/oeiras.json data/amadora.json   # dyad/<municipality>.dyad, dyad/lisbon_region.dyad
 dyad compile .
 ```
+
+`scripts/generate_lisbon.jl` regenerates `dyad/lisbon.dyad` alone (same output).
+With `--coupled` it writes `dyad/lisbon_coupled.dyad` instead, the city an
+agent-based simulation can drive (see [docs/coupling.md](docs/coupling.md)).
 
 **Rebuild the results and figures:**
 
 ```sh
-julia +1.13.2 --project=. scripts/run_lisbon.jl                      # results/*.csv
+julia +1.13.2 --project=. scripts/run_lisbon.jl                      # results/*.csv (Lisbon)
+julia +1.13.2 --project=. scripts/run_region.jl                      # results/region_*.csv
 julia +1.13.2 --project=scripts -e 'using Pkg; Pkg.instantiate()'    # plotting environment
 julia +1.13.2 --project=scripts scripts/make_figures.jl              # assets/results/*.png
 python3 -I scripts/maps/map_results.py                               # choropleths and GIF
@@ -208,21 +274,28 @@ personal use; commercial use needs a licence from JuliaHub.
 ## Data and limitations
 
 **Inputs.** Official figures are used where they exist. Elsewhere the values are estimates,
-and they are labelled as such in [`data/lisbon.json`](data/lisbon.json):
+and they are labelled as such in each data file, with a per-municipality write-up in
+[`data/README_sintra.md`](data/README_sintra.md), [`README_cascais.md`](data/README_cascais.md),
+[`README_oeiras.md`](data/README_oeiras.md) and [`README_amadora.md`](data/README_amadora.md):
 
 | Input | Status | Source / method |
 |---|---|---|
 | Population, households per parish | ✔️ official | INE Censos 2021 (sums match the municipal totals) |
-| City electricity | ✔️ official | DGEG 2023 (provisional), 3,059 GWh, with 184 GWh of traction kept at city level |
-| Electricity **per parish** | ⚠️ estimated | City sectors split by households, population and area. This understates the business districts |
-| Water **per parish** | ⚠️ estimated | ERSAR 2016 per-capita use × population (billed volume, about a quarter below network input) |
-| Jobs per parish | ⚠️ estimated ±25 % | Expert prior blended with an OSM workplace index, city total 560,000 |
-| Reservoir sizes and heights | ⚠️ estimated | EPAL pressure bands and the 1998 total storage, split by zone demand. No per-reservoir volumes found |
-| Substation sites | ⚠️ estimated | 6 primary substations placed in plausible zones. Not E-REDES data |
-| Rooftop PV | ⚠️ estimated | About 17 MWp (range 12–25), inferred from DGEG self-consumption |
-| Commuter inflow | ⚠️ dated | CML corridor counts, c. 2016–2019 |
-| Zone grouping | ⚠️ unverified | The five zones were not checked against CML documents. The maps and `data/lisbon.json` disagree on Santo António and Penha de França |
-| Climate | ✔️ normals | Instituto Geofísico 1981–2010 temperatures, PVGIS 2010–2020 irradiance |
+| Electricity per municipality | ✔️ official | DGEG 2023; Lisbon 3,059 GWh with 184 GWh of traction kept at city level |
+| Electricity **per parish** | ✔️ official outside Lisbon, ⚠️ estimated in Lisbon | E-REDES billed consumption per parish 2023 (Sintra, Cascais, Oeiras, Amadora), scaled to DGEG. Lisbon: city sectors split by households, population and area, which understates the business districts |
+| Housing stock: AC share, heaters, heat-pump ratings | ✔️ survey, national | INE/DGEG ICESD 2020. 17.2 % of homes have heat-pump AC; the rest heat with portable heaters (2.04 kW electric per home), 40.5 % of that heat electric. National, not Lisbon-specific |
+| Services buildings: air-conditioned floor per job | ⚠️ estimated | 20 m² per job: ELPRE 2021 non-residential stock (234 M m²) per services job, 30 % air-conditioned. Annual HVAC is 6–9 % of DGEG 2023 non-domestic + state electricity per municipality. Checked against E-REDES 2025 summer/winter substation peaks ([buildings.md](docs/subsystems/buildings.md)) |
+| Water **per parish** | ⚠️ estimated | Lisbon: ERSAR per-capita use × population. Sintra: SMAS billed 2024 × population share. Cascais: Águas de Cascais *Matriz da Água* per-parish rates. Oeiras, Amadora: SIMAS facts and INE per-capita use |
+| Reservoir sizes and heights | ⚠️ estimated | Pressure bands and published storage totals split by zone demand. No per-reservoir volumes found |
+| Substations | ✔️ sites outside Lisbon, ⚠️ estimated in Lisbon | E-REDES 60/10 kV substations from OSM operator tags and E-REDES open data (Sintra, Cascais, Oeiras, Amadora); 6 plausibly placed in Lisbon |
+| Rooftop PV | ⚠️ estimated | E-REDES self-consumption units per parish outside Lisbon; about 17 MWp in Lisbon, inferred from DGEG |
+| Jobs per parish | ⚠️ estimated ±25–30 % | INE polarisation index or census employment totals, split with an OSM workplace index |
+| Commuters between the five | ✔️ official totals, ⚠️ estimated parish split | INE Censos 2021 origin-destination matrix (employed, one way). Origin parishes: per-parish census destinations in Oeiras and Amadora, out-commuters (Cascais) or employed residents (Sintra, Lisbon) elsewhere; destination parishes by jobs. Sintra's direction split is a gravity estimate from two-way interactions |
+| Commuters from elsewhere | ⚠️ dated / estimated | Lisbon: CML corridor counts, c. 2016–2019. Others: INE in-commuter totals |
+| Weekend commuting | ✔️ survey | INE IMob 2017: weekend work trips are 36 % of a weekday's |
+| Waste | ✔️ official rates | CML Higiene Urbana 2021 (Lisbon), INE municipal waste per inhabitant (others); Valorsul capacity 3 × 28 t/h and 662 kt/yr design (EGF, Valorsul); Tratolixo intake INE 2021, capacity from its 2008 peak intake (PAPERSU 2020); bunker sizes estimated |
+| Zone grouping | ⚠️ unverified | Lisbon's five zones were not checked against CML documents. The maps and `data/lisbon.json` disagree on Santo António and Penha de França |
+| Climate | ✔️ normals | Instituto Geofísico 1981–2010 temperatures (Cascais offset from IPMA), PVGIS 2010–2020 irradiance |
 | Elevation | ✔️ derived | Copernicus GLO-90 DEM via Open-Meteo, mean per parish |
 
 **Model simplifications.**
@@ -232,9 +305,16 @@ and they are labelled as such in [`data/lisbon.json`](data/lisbon.json):
 - Water mains are linear (head loss ∝ flow). There are no pumps or valves, and the network is
   aggregated to one node per parish.
 - Each parish's housing stock is one lumped RC thermal model with proportional heating and
-  cooling. Offices and other non-domestic buildings are in the base load profile.
-- People move between parishes through a congestion potential. There are no individual
-  trips, modes or timetables.
+  cooling. Its services buildings are a second one, with `jobs` × 20 m² of air-conditioned
+  floor, the working-day occupancy and central chillers and heat pumps.
+- Inside a municipality, people move between parishes through a congestion potential.
+  Between municipalities they follow the census matrix on fixed `MobilityCommuterFlow`s,
+  one per pair. Each leaves from every origin parish, weighted by its out-commuters,
+  and arrives at every destination parish, weighted by its jobs, with no travel time.
+  There are no individual trips, modes or timetables.
+- The housing stock uses national ICESD shares in every parish. Its annual HVAC energy per
+  household (666.5 kWh), and the services stock's 12.64 kWh per air-conditioned m², are taken
+  off every parish's metered electricity, so annual totals stay DGEG's.
 - Every network node carries a small capacitor (power) or tank (water). They exist for
   numerical stability: they make every node potential a state and remove the algebraic loops
   of the meshed networks. Their time constants are seconds to minutes.
@@ -253,8 +333,12 @@ validated forecasts of Lisbon's networks.
 | Material | Source | Terms |
 |---|---|---|
 | Parish boundaries, Metro geometry, map backgrounds, adjacency (`assets/*.geojson`, `assets/data/`, maps) | © OpenStreetMap contributors | [ODbL 1.0](https://www.openstreetmap.org/copyright) |
-| Population, households | INE, Censos 2021 | INE terms of use, credit required |
+| Population, households, commuter matrix, waste per inhabitant | INE, Censos 2021 and indicators | INE terms of use, credit required |
+| Housing-stock equipment (ICESD 2020), weekend commuting (IMob 2017) | INE / DGEG / ADENE; INE | credit required |
 | Electricity by sector | DGEG | credit required |
+| Electricity per parish, self-consumption units, substations | E-REDES open data | credit required |
+| Water use and network facts outside Lisbon | SMAS de Sintra, SIMAS Oeiras e Amadora, Águas de Cascais | credit required |
+| Waste plants | Valorsul, Tratolixo | credit required |
 | Temperature normals | IPMA / Instituto Geofísico | credit required |
 | Solar irradiance | PVGIS, European Commission JRC | credit required |
 | Water per capita, network facts | ERSAR, EPAL | credit required |

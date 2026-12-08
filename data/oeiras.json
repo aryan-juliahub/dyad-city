@@ -1,0 +1,798 @@
+{
+  "meta": {
+    "description": "Per-parish parameters and network topology for the municipality of Oeiras (DyadCity regional model)",
+    "assembled_by": "data/oeiras_tools/build_oeiras.py (raw downloads in assets/raw/oeiras, gitignored)",
+    "schema": "same as data/lisbon.json; additions listed in data/README_oeiras.md",
+    "sources": {
+      "parishes": "INE Censos 2021: population 0011609, households 0012457, employed by place of work 0011703 (5 freguesias, CAOP 2013 units)",
+      "adjacency": "oeiras_parish_adjacency.json (OSM admin_level=8 polygons, shared border > 25 m), 7 internal edges",
+      "centroids": "oeiras_parish_centroids.json (area-weighted centroids of OSM polygons, sinusoidal equal-area areas)",
+      "elevation": "oeiras_parish_elevation.json (Copernicus GLO-90 via Open-Meteo, ~200 m grid)",
+      "jobs": "INE 2021 municipal workplace total (official) split by local workers (official) + 0.6 expert prior / 0.4 OSM workplace index (estimated)",
+      "electricity": "DGEG 2023 provisional, consumption by municipality and CAE: Oeiras 650.4 GWh, traction CAE 49 13.9 GWh kept at city level",
+      "water": "INE/ERSAR 2023 water distributed per inhabitant, Oeiras 66.9 m3/yr",
+      "waste": "INE 2021 urban waste collected per inhabitant, Oeiras 454 kg/yr",
+      "rooftop_pv": "DGEG 2023 self-consumption 12.06 GWh (domestic 2.85) x Lisbon ratio 1.006 MWp/GWh",
+      "commuters": "INE Censos 2021 0011703: employed residents by municipality of work; in-commuters = all origins with workplace Oeiras",
+      "power": "OSM power=substation operator=E-REDES 60/10 kV sites in Oeiras",
+      "climate": "PVGIS 5.3 (SARAH3/ERA5) at 38.71 N, -9.27 E"
+    },
+    "assumptions": {
+      "hvac_share": "0.15 of parish E_annual is space heating/cooling (as Lisbon)",
+      "f_out": "f_out: Lisbon convention, sum(f_out x residents) = jobs - in_commuters (standalone Oeiras). f_out_regional: employed residents with a known workplace / population (unscaled, for the regional model)",
+      "battery": "community battery 2 Wh per Wp of PV, rated at 0.5 W per Wp",
+      "substations": "4 E-REDES 60/10 kV sites from OSM (real) + 1 unnamed OSM substation in Carnaxide (unverified)",
+      "water_storage": "total storage = 1 day of mean demand (Decreto Regulamentar 23/95 sizing rule), Santa Catarina fixed at its published 7,500 m^3",
+      "electricity_split": "domestic by households, public lighting by area, other non-traction sectors by estimated jobs (deviates from Lisbon, which split by households/population/area and understates business districts)"
+    }
+  },
+  "city": {
+    "name": "Oeiras",
+    "ine_code": "1110",
+    "population": 171658,
+    "households": 73026,
+    "area_km2": 45.851,
+    "hvac_share": 0.15,
+    "kg_per_capita_day": 1.2438356164383562,
+    "pv_total_Wp": 12126399.0,
+    "pv_range_Wp": [
+      8000000.0,
+      18000000.0
+    ],
+    "E_total_MWh": 650379,
+    "E_traction_MWh": 13872,
+    "E_parishes_MWh": 636506,
+    "E_by_sector_MWh": {
+      "domestic": 215156,
+      "public_lighting": 12846,
+      "non_domestic": 408504,
+      "traction": 13872,
+      "self_consumption": 12055
+    },
+    "water_L_per_capita_day": 183.3,
+    "jobs_total": 83714,
+    "resident_employed": 75265
+  },
+  "parishes": [
+    {
+      "id": "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+      "name": "Alg\u00e9s, Linda-a-Velha e Cruz Quebrada-Dafundo",
+      "zone": "Oeiras Oriental",
+      "municipality": "Oeiras",
+      "ine_code": "111012",
+      "lat": 38.70816,
+      "lon": -9.242273,
+      "area_km2": 7.177,
+      "population": 47936,
+      "households": 21100,
+      "population_source": "OFFICIAL: INE Censos 2021, indicator 0011609 (residents), geocode 111012",
+      "E_annual_MWh": 136949,
+      "E_source": "ESTIMATED split of OFFICIAL DGEG 2023 (provisional) Oeiras total: domestic CAE 98 by households, public lighting CAE 993 by area, all other non-traction CAE by estimated jobs; Lisbon-method (households/population/area) value would be 173017 MWh",
+      "Q_daily_m3": 8786,
+      "Q_source": "ESTIMATED: OFFICIAL INE/ERSAR 2023 water distributed per inhabitant in Oeiras (66.9 m3/yr = 183.3 L/day) x population",
+      "z": 49.4,
+      "z_source": "oeiras_parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 182 points on a ~200 m grid",
+      "z_min": 3.0,
+      "z_max": 106.0,
+      "pressure_zone": "media",
+      "jobs": 14913.0,
+      "jobs_source": "ESTIMATED (+-30%): OFFICIAL INE 2021 local workers (home + same parish = 5111) + 0.1503 x non-local pool 65208 (0.6 x expert prior 0.16 + 0.4 x OSM workplace index 0.1358); municipal total 83714 is OFFICIAL (INE 2021 residents working in Oeiras + in-commuters)",
+      "resident_employed": 21139.0,
+      "f_out": 0.1882,
+      "f_out_regional": 0.4138,
+      "commuting": {
+        "total": 21139,
+        "at_home": 1897,
+        "same_parish": 3214,
+        "other_parish_same_municipality": 3497,
+        "other_municipality": 11227,
+        "by_municipality": {
+          "Lisboa": 8088,
+          "Amadora": 727,
+          "Sintra": 584,
+          "Cascais": 577,
+          "Loures": 274,
+          "Almada": 206,
+          "Odivelas": 119,
+          "Vila Franca de Xira": 101,
+          "Set\u00fabal": 86,
+          "Mafra": 54,
+          "Palmela": 50,
+          "Seixal": 45,
+          "Montijo": 30,
+          "Barreiro": 27,
+          "other_municipalities": 259
+        },
+        "source": "OFFICIAL: INE Censos 2021 indicator 0011703 (employed residents by place of work), geocode 111012"
+      },
+      "rail_stations": [
+        "Cruz Quebrada",
+        "Alges"
+      ],
+      "P_peak_Wp": 2478182.0,
+      "E_batt_Wh": 4956364.0,
+      "P_batt_W": 1239091.0,
+      "pv_source": "ESTIMATED: municipal PV from DGEG 2023 self-consumption (Lisbon ratio 1.006 MWp per GWh); domestic part by households, non-domestic by jobs",
+      "reservoir": "res_alto_santa_catarina"
+    },
+    {
+      "id": "barcarena",
+      "name": "Barcarena",
+      "zone": "Oeiras Norte",
+      "municipality": "Oeiras",
+      "ine_code": "111002",
+      "lat": 38.735209,
+      "lon": -9.280286,
+      "area_km2": 9.017,
+      "population": 14451,
+      "households": 5792,
+      "population_source": "OFFICIAL: INE Censos 2021, indicator 0011609 (residents), geocode 111002",
+      "E_annual_MWh": 65759,
+      "E_source": "ESTIMATED split of OFFICIAL DGEG 2023 (provisional) Oeiras total: domestic CAE 98 by households, public lighting CAE 993 by area, all other non-traction CAE by estimated jobs; Lisbon-method (households/population/area) value would be 59193 MWh",
+      "Q_daily_m3": 2649,
+      "Q_source": "ESTIMATED: OFFICIAL INE/ERSAR 2023 water distributed per inhabitant in Oeiras (66.9 m3/yr = 183.3 L/day) x population",
+      "z": 109.2,
+      "z_source": "oeiras_parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 226 points on a ~200 m grid",
+      "z_min": 22.0,
+      "z_max": 175.0,
+      "pressure_zone": "superior",
+      "jobs": 9461.0,
+      "jobs_source": "ESTIMATED (+-30%): OFFICIAL INE 2021 local workers (home + same parish = 1104) + 0.1282 x non-local pool 65208 (0.6 x expert prior 0.08 + 0.4 x OSM workplace index 0.2004); municipal total 83714 is OFFICIAL (INE 2021 residents working in Oeiras + in-commuters)",
+      "resident_employed": 6693.0,
+      "f_out": 0.1977,
+      "f_out_regional": 0.435,
+      "commuting": {
+        "total": 6693,
+        "at_home": 423,
+        "same_parish": 681,
+        "other_parish_same_municipality": 1474,
+        "other_municipality": 3708,
+        "by_municipality": {
+          "Lisboa": 1973,
+          "Sintra": 639,
+          "Amadora": 373,
+          "Cascais": 280,
+          "Loures": 123,
+          "Almada": 54,
+          "Odivelas": 52,
+          "Vila Franca de Xira": 38,
+          "Seixal": 25,
+          "Mafra": 22,
+          "Set\u00fabal": 22,
+          "Palmela": 21,
+          "other_municipalities": 86
+        },
+        "source": "OFFICIAL: INE Censos 2021 indicator 0011703 (employed residents by place of work), geocode 111002"
+      },
+      "rail_stations": [],
+      "P_peak_Wp": 1273758.0,
+      "E_batt_Wh": 2547516.0,
+      "P_batt_W": 636879.0,
+      "pv_source": "ESTIMATED: municipal PV from DGEG 2023 self-consumption (Lisbon ratio 1.006 MWp per GWh); domestic part by households, non-domestic by jobs",
+      "reservoir": "res_taguspark"
+    },
+    {
+      "id": "carnaxide_e_queijas",
+      "name": "Carnaxide e Queijas",
+      "zone": "Oeiras Oriental",
+      "municipality": "Oeiras",
+      "ine_code": "111013",
+      "lat": 38.725235,
+      "lon": -9.243419,
+      "area_km2": 8.804,
+      "population": 36079,
+      "households": 14573,
+      "population_source": "OFFICIAL: INE Censos 2021, indicator 0011609 (residents), geocode 111013",
+      "E_annual_MWh": 137913,
+      "E_source": "ESTIMATED split of OFFICIAL DGEG 2023 (provisional) Oeiras total: domestic CAE 98 by households, public lighting CAE 993 by area, all other non-traction CAE by estimated jobs; Lisbon-method (households/population/area) value would be 129244 MWh",
+      "Q_daily_m3": 6613,
+      "Q_source": "ESTIMATED: OFFICIAL INE/ERSAR 2023 water distributed per inhabitant in Oeiras (66.9 m3/yr = 183.3 L/day) x population",
+      "z": 98.6,
+      "z_source": "oeiras_parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 221 points on a ~200 m grid",
+      "z_min": 19.0,
+      "z_max": 194.0,
+      "pressure_zone": "superior",
+      "jobs": 18958.0,
+      "jobs_source": "ESTIMATED (+-30%): OFFICIAL INE 2021 local workers (home + same parish = 3728) + 0.2336 x non-local pool 65208 (0.6 x expert prior 0.2 + 0.4 x OSM workplace index 0.2839); municipal total 83714 is OFFICIAL (INE 2021 residents working in Oeiras + in-commuters)",
+      "resident_employed": 15814.0,
+      "f_out": 0.1871,
+      "f_out_regional": 0.4134,
+      "commuting": {
+        "total": 15814,
+        "at_home": 1150,
+        "same_parish": 2578,
+        "other_parish_same_municipality": 2946,
+        "other_municipality": 8241,
+        "by_municipality": {
+          "Lisboa": 5534,
+          "Amadora": 709,
+          "Sintra": 585,
+          "Cascais": 460,
+          "Loures": 250,
+          "Almada": 130,
+          "Odivelas": 96,
+          "Vila Franca de Xira": 73,
+          "Seixal": 50,
+          "Mafra": 44,
+          "Palmela": 43,
+          "Set\u00fabal": 41,
+          "Barreiro": 22,
+          "Montijo": 20,
+          "other_municipalities": 184
+        },
+        "source": "OFFICIAL: INE Censos 2021 indicator 0011703 (employed residents by place of work), geocode 111013"
+      },
+      "rail_stations": [],
+      "P_peak_Wp": 2668959.0,
+      "E_batt_Wh": 5337918.0,
+      "P_batt_W": 1334480.0,
+      "pv_source": "ESTIMATED: municipal PV from DGEG 2023 self-consumption (Lisbon ratio 1.006 MWp per GWh); domestic part by households, non-domestic by jobs",
+      "reservoir": "res_alto_carnaxide"
+    },
+    {
+      "id": "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+      "name": "Oeiras e S\u00e3o Juli\u00e3o da Barra, Pa\u00e7o de Arcos e Caxias",
+      "zone": "Oeiras Litoral",
+      "municipality": "Oeiras",
+      "ine_code": "111014",
+      "lat": 38.699858,
+      "lon": -9.298377,
+      "area_km2": 13.519,
+      "population": 58094,
+      "households": 25746,
+      "population_source": "OFFICIAL: INE Censos 2021, indicator 0011609 (residents), geocode 111014",
+      "E_annual_MWh": 186700,
+      "E_source": "ESTIMATED split of OFFICIAL DGEG 2023 (provisional) Oeiras total: domestic CAE 98 by households, public lighting CAE 993 by area, all other non-traction CAE by estimated jobs; Lisbon-method (households/population/area) value would be 217135 MWh",
+      "Q_daily_m3": 10648,
+      "Q_source": "ESTIMATED: OFFICIAL INE/ERSAR 2023 water distributed per inhabitant in Oeiras (66.9 m3/yr = 183.3 L/day) x population",
+      "z": 43.4,
+      "z_source": "oeiras_parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 338 points on a ~200 m grid",
+      "z_min": 0.0,
+      "z_max": 97.0,
+      "pressure_zone": "media",
+      "jobs": 21939.0,
+      "jobs_source": "ESTIMATED (+-30%): OFFICIAL INE 2021 local workers (home + same parish = 7048) + 0.2284 x non-local pool 65208 (0.6 x expert prior 0.24 + 0.4 x OSM workplace index 0.2109); municipal total 83714 is OFFICIAL (INE 2021 residents working in Oeiras + in-commuters)",
+      "resident_employed": 25148.0,
+      "f_out": 0.1848,
+      "f_out_regional": 0.4048,
+      "commuting": {
+        "total": 25148,
+        "at_home": 2458,
+        "same_parish": 4590,
+        "other_parish_same_municipality": 4191,
+        "other_municipality": 12280,
+        "by_municipality": {
+          "Lisboa": 7493,
+          "Cascais": 1990,
+          "Sintra": 948,
+          "Amadora": 605,
+          "Loures": 280,
+          "Almada": 173,
+          "Odivelas": 99,
+          "Vila Franca de Xira": 85,
+          "Set\u00fabal": 78,
+          "Mafra": 70,
+          "Seixal": 47,
+          "Palmela": 32,
+          "Barreiro": 29,
+          "Torres Vedras": 22,
+          "Azambuja": 21,
+          "other_municipalities": 308
+        },
+        "source": "OFFICIAL: INE Censos 2021 indicator 0011703 (employed residents by place of work), geocode 111014"
+      },
+      "rail_stations": [
+        "Oeiras",
+        "Santo Amaro",
+        "Paco de Arcos",
+        "Caxias"
+      ],
+      "P_peak_Wp": 3437657.0,
+      "E_batt_Wh": 6875314.0,
+      "P_batt_W": 1718828.0,
+      "pv_source": "ESTIMATED: municipal PV from DGEG 2023 self-consumption (Lisbon ratio 1.006 MWp per GWh); domestic part by households, non-domestic by jobs",
+      "reservoir": "res_paco_de_arcos"
+    },
+    {
+      "id": "porto_salvo",
+      "name": "Porto Salvo",
+      "zone": "Oeiras Norte",
+      "municipality": "Oeiras",
+      "ine_code": "111009",
+      "lat": 38.724967,
+      "lon": -9.303613,
+      "area_km2": 7.334,
+      "population": 15098,
+      "households": 5815,
+      "population_source": "OFFICIAL: INE Censos 2021, indicator 0011609 (residents), geocode 111009",
+      "E_annual_MWh": 109185,
+      "E_source": "ESTIMATED split of OFFICIAL DGEG 2023 (provisional) Oeiras total: domestic CAE 98 by households, public lighting CAE 993 by area, all other non-traction CAE by estimated jobs; Lisbon-method (households/population/area) value would be 57917 MWh",
+      "Q_daily_m3": 2767,
+      "Q_source": "ESTIMATED: OFFICIAL INE/ERSAR 2023 water distributed per inhabitant in Oeiras (66.9 m3/yr = 183.3 L/day) x population",
+      "z": 101.3,
+      "z_source": "oeiras_parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 187 points on a ~200 m grid",
+      "z_min": 26.0,
+      "z_max": 171.0,
+      "pressure_zone": "superior",
+      "jobs": 18443.0,
+      "jobs_source": "ESTIMATED (+-30%): OFFICIAL INE 2021 local workers (home + same parish = 1515) + 0.2596 x non-local pool 65208 (0.6 x expert prior 0.32 + 0.4 x OSM workplace index 0.169); municipal total 83714 is OFFICIAL (INE 2021 residents working in Oeiras + in-commuters)",
+      "resident_employed": 6471.0,
+      "f_out": 0.183,
+      "f_out_regional": 0.3973,
+      "commuting": {
+        "total": 6471,
+        "at_home": 390,
+        "same_parish": 1125,
+        "other_parish_same_municipality": 1515,
+        "other_municipality": 2968,
+        "by_municipality": {
+          "Lisboa": 1481,
+          "Cascais": 533,
+          "Sintra": 414,
+          "Amadora": 166,
+          "Loures": 87,
+          "Almada": 49,
+          "Odivelas": 37,
+          "Vila Franca de Xira": 33,
+          "Mafra": 25,
+          "Seixal": 23,
+          "Set\u00fabal": 23,
+          "other_municipalities": 97
+        },
+        "source": "OFFICIAL: INE Censos 2021 indicator 0011703 (employed residents by place of work), geocode 111009"
+      },
+      "rail_stations": [],
+      "P_peak_Wp": 2267842.0,
+      "E_batt_Wh": 4535684.0,
+      "P_batt_W": 1133921.0,
+      "pv_source": "ESTIMATED: municipal PV from DGEG 2023 self-consumption (Lisbon ratio 1.006 MWp per GWh); domestic part by households, non-domestic by jobs",
+      "reservoir": "res_taguspark"
+    }
+  ],
+  "edges": [
+    [
+      "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+      "carnaxide_e_queijas"
+    ],
+    [
+      "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+      "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias"
+    ],
+    [
+      "barcarena",
+      "carnaxide_e_queijas"
+    ],
+    [
+      "barcarena",
+      "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias"
+    ],
+    [
+      "barcarena",
+      "porto_salvo"
+    ],
+    [
+      "carnaxide_e_queijas",
+      "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias"
+    ],
+    [
+      "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+      "porto_salvo"
+    ]
+  ],
+  "boundary_links": [
+    {
+      "from": "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+      "to": "belem",
+      "to_name": "Bel\u00e9m",
+      "to_municipality": "Lisboa",
+      "kind": "adjacent",
+      "shared_border_m": 3052,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 3052 m (2 shared OSM ways)",
+      "infrastructure": "Linha de Cascais (rail), Marginal N6, Carris tram 15 / buses",
+      "commuters_out_daily": 8896.0,
+      "commuters_in_daily": 2685.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to Lisbon corridors by ESTIMATED per-parish split (rail/Marginal, A5, CRIL)"
+    },
+    {
+      "from": "barcarena",
+      "to": "cacem_e_sao_marcos",
+      "to_name": "Cac\u00e9m e S\u00e3o Marcos",
+      "to_municipality": "Sintra",
+      "kind": "adjacent",
+      "shared_border_m": 2090,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 2090 m (1 shared OSM ways)",
+      "infrastructure": "N249-3 / Taguspark - Cacem roads",
+      "commuters_out_daily": 790.0,
+      "commuters_in_daily": 2536.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "barcarena",
+      "to": "massama_e_monte_abraao",
+      "to_name": "Massam\u00e1 e Monte Abra\u00e3o",
+      "to_municipality": "Sintra",
+      "kind": "adjacent",
+      "shared_border_m": 2348,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 2348 m (3 shared OSM ways)",
+      "infrastructure": "N117 / local roads",
+      "commuters_out_daily": 887.0,
+      "commuters_in_daily": 2849.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "barcarena",
+      "to": "queluz_e_belas",
+      "to_name": "Queluz",
+      "to_municipality": "Sintra",
+      "kind": "adjacent",
+      "shared_border_m": 2101,
+      "to_osm_2025": "queluz",
+      "geometry_source": "OSM admin_level=8 polygons, shared border 2101 m (1 shared OSM ways)",
+      "infrastructure": "A9 CREL, Queluz de Baixo",
+      "commuters_out_daily": 794.0,
+      "commuters_in_daily": 2549.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "barcarena",
+      "to": "venteira",
+      "to_name": "Venteira",
+      "to_municipality": "Amadora",
+      "kind": "adjacent",
+      "shared_border_m": 431,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 431 m (1 shared OSM ways)",
+      "infrastructure": "local roads",
+      "commuters_out_daily": 463.0,
+      "commuters_in_daily": 768.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "carnaxide_e_queijas",
+      "to": "alfragide",
+      "to_name": "Alfragide",
+      "to_municipality": "Amadora",
+      "kind": "adjacent",
+      "shared_border_m": 1792,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 1792 m (1 shared OSM ways)",
+      "infrastructure": "IC17 CRIL / IC19 Buraca, A5 Alfragide junction",
+      "commuters_out_daily": 564.0,
+      "commuters_in_daily": 1024.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "carnaxide_e_queijas",
+      "to": "benfica",
+      "to_name": "Benfica",
+      "to_municipality": "Lisboa",
+      "kind": "adjacent",
+      "shared_border_m": 1005,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 1005 m (1 shared OSM ways)",
+      "infrastructure": "CRIL / IC17 and Estrada de Queluz through Monsanto",
+      "commuters_out_daily": 3754.0,
+      "commuters_in_daily": 1895.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to Lisbon corridors by ESTIMATED per-parish split (rail/Marginal, A5, CRIL)"
+    },
+    {
+      "from": "carnaxide_e_queijas",
+      "to": "venteira",
+      "to_name": "Venteira",
+      "to_municipality": "Amadora",
+      "kind": "adjacent",
+      "shared_border_m": 4934,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 4934 m (1 shared OSM ways)",
+      "infrastructure": "Estrada da Outurela / Amadora roads",
+      "commuters_out_daily": 1553.0,
+      "commuters_in_daily": 2818.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+      "to": "carcavelos_e_parede",
+      "to_name": "Carcavelos e Parede",
+      "to_municipality": "Cascais",
+      "kind": "adjacent",
+      "shared_border_m": 4424,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 4424 m (1 shared OSM ways)",
+      "infrastructure": "Linha de Cascais (rail), Marginal N6, A5",
+      "commuters_out_daily": 2254.0,
+      "commuters_in_daily": 3480.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+      "to": "sao_domingos_de_rana",
+      "to_name": "S\u00e3o Domingos de Rana",
+      "to_municipality": "Cascais",
+      "kind": "adjacent",
+      "shared_border_m": 698,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 698 m (1 shared OSM ways)",
+      "infrastructure": "local roads",
+      "commuters_out_daily": 356.0,
+      "commuters_in_daily": 549.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "porto_salvo",
+      "to": "rio_de_mouro",
+      "to_name": "Rio de Mouro",
+      "to_municipality": "Sintra",
+      "kind": "adjacent",
+      "shared_border_m": 1017,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 1017 m (1 shared OSM ways)",
+      "infrastructure": "local roads",
+      "commuters_out_daily": 699.0,
+      "commuters_in_daily": 4124.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "porto_salvo",
+      "to": "sao_domingos_de_rana",
+      "to_name": "S\u00e3o Domingos de Rana",
+      "to_municipality": "Cascais",
+      "kind": "adjacent",
+      "shared_border_m": 5760,
+      "geometry_source": "OSM admin_level=8 polygons, shared border 5760 m (1 shared OSM ways)",
+      "infrastructure": "A5 (Oeiras - Estoril), Taguspark - Trajouce",
+      "commuters_out_daily": 1230.0,
+      "commuters_in_daily": 4554.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to links by shared border length (ESTIMATED)"
+    },
+    {
+      "from": "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+      "to": "campolide",
+      "to_name": "Campolide",
+      "to_municipality": "Lisboa",
+      "kind": "corridor",
+      "infrastructure": "A5 Autoestrada da Costa do Estoril (Miraflores - Monsanto - Duarte Pacheco); same corridor as Lisbon gw_a5_cascais",
+      "geometry_source": "not adjacent: A5 crosses Monsanto (Lisbon) between Miraflores and Campolide",
+      "commuters_out_daily": 11920.0,
+      "commuters_in_daily": 5896.0,
+      "flow_source": "commuters_out_daily: OFFICIAL INE Censos 2021 Oeiras-parish -> municipality employed flows (0011703); commuters_in_daily: OFFICIAL municipality -> Oeiras total split by destination by ESTIMATED non-local job share; assignment to Lisbon corridors by ESTIMATED per-parish split (rail/Marginal, A5, CRIL)"
+    }
+  ],
+  "power": {
+    "V_nom": 10000.0,
+    "substations": [
+      {
+        "id": "se_miraflores",
+        "name": "Miraflores (E-REDES 60/10 kV, ref 1110S5270000)",
+        "host": "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+        "lat": 38.7109,
+        "lon": -9.23114,
+        "provenance": "OFFICIAL site: OSM way/1227886852 operator=E-REDES ref=1110S5270000 voltage=60000;10000; host parish by point-in-polygon"
+      },
+      {
+        "id": "se_figueirinha",
+        "name": "Figueirinha (E-REDES 60/10 kV, ref 1110S5117100)",
+        "host": "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+        "lat": 38.69596,
+        "lon": -9.30623,
+        "provenance": "OFFICIAL site: OSM way/1227818430 operator=E-REDES ref=1110S5117100 voltage=60000;10000; host parish by point-in-polygon"
+      },
+      {
+        "id": "se_barcarena",
+        "name": "Barcarena (E-REDES 60/10 kV, ref 1110S5900200)",
+        "host": "barcarena",
+        "lat": 38.73706,
+        "lon": -9.26702,
+        "provenance": "OFFICIAL site: OSM way/1202443038 operator=E-REDES ref=1110S5900200 voltage=60000;10000; host parish by point-in-polygon"
+      },
+      {
+        "id": "se_leiao",
+        "name": "Leiao (E-REDES 60/10 kV, ref 1110S5810700)",
+        "host": "barcarena",
+        "lat": 38.73198,
+        "lon": -9.2942,
+        "provenance": "OFFICIAL site: OSM way/712514399 operator=E-REDES ref=1110S5810700 voltage=60000;10000; host parish by point-in-polygon"
+      },
+      {
+        "id": "se_carnaxide",
+        "name": "Carnaxide (unnamed OSM substation)",
+        "host": "carnaxide_e_queijas",
+        "lat": 38.72075,
+        "lon": -9.25237,
+        "provenance": "ESTIMATED: OSM way/504237165 power=substation with no name, operator or voltage; treated as a primary substation so Carnaxide has a local in-feed"
+      }
+    ],
+    "substation_feeder": {
+      "length": 500.0,
+      "n_parallel": 40.0
+    },
+    "edge_feeder": {
+      "detour": 1.3,
+      "n_parallel": 6.0
+    },
+    "transmission_supply": "REN Trajouce 220/60 kV (OSM way/144651478, Cascais) feeds the western 60 kV ring; eastern supply via Lisbon/Amadora. Not modelled (60 kV layer omitted as in Lisbon)"
+  },
+  "water": {
+    "sources": [
+      {
+        "id": "src_epal_oeiras",
+        "name": "EPAL bulk supply to SIMAS Oeiras e Amadora (Castelo do Bode system, CREL main)",
+        "lat": 38.7445,
+        "lon": -9.2648,
+        "h_source": 200.0,
+        "provenance": "ESTIMATED: EPAL supplies Oeiras in bulk (DL 190/81 supply area; CREL water main completed 2001). Entry placed at the cluster of 4 OSM covered reservoirs on the A9/CREL corridor in Barcarena (ways 565701234/7/9, 565702655; operator unverified). Head 200 m as for Lisbon Castelo do Bode source"
+      }
+    ],
+    "reservoirs": [
+      {
+        "id": "res_alto_santa_catarina",
+        "name": "Alto de Santa Catarina, Linda-a-Velha (SIMAS)",
+        "pressure_zone": "media",
+        "lat": 38.71819,
+        "lon": -9.24432,
+        "z_base": 101.0,
+        "h0": 4.0,
+        "area": 1250.0,
+        "capacity_m3": 7500.0,
+        "serves": [
+          "alges_linda_a_velha_e_cruz_quebrada_dafundo"
+        ],
+        "source": "src_epal_oeiras",
+        "provenance": "OFFICIAL capacity: SIMAS new reservoir 7,500 m^3 (replacing 3,500 m^3; echoboomer.pt 2023-02-17). ESTIMATED site/elevation: OSM water_tower way/1105343915 on the Linda-a-Velha high ground, identity unconfirmed; z_base = DEM there"
+      },
+      {
+        "id": "res_paco_de_arcos",
+        "name": "Covered reservoir above Caxias / Paco de Arcos (OSM)",
+        "pressure_zone": "media",
+        "lat": 38.70408,
+        "lon": -9.28326,
+        "z_base": 76.0,
+        "h0": 4.0,
+        "area": 1875.0,
+        "capacity_m3": 11252.0,
+        "serves": [
+          "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias"
+        ],
+        "source": "src_epal_oeiras",
+        "provenance": "ESTIMATED: OSM node/9351505757 man_made=reservoir_covered (no name/operator); z_base = DEM; capacity = remainder of 1 day of mean demand x zone share, 6 m deep"
+      },
+      {
+        "id": "res_taguspark",
+        "name": "Water tank north of Taguspark (OSM)",
+        "pressure_zone": "superior",
+        "lat": 38.74169,
+        "lon": -9.30566,
+        "z_base": 145.0,
+        "h0": 4.0,
+        "area": 954.0,
+        "capacity_m3": 5723.0,
+        "serves": [
+          "barcarena",
+          "porto_salvo"
+        ],
+        "source": "src_epal_oeiras",
+        "provenance": "ESTIMATED: OSM way/1571933398 man_made=storage_tank content=water (no name/operator); z_base = DEM; capacity as above"
+      },
+      {
+        "id": "res_alto_carnaxide",
+        "name": "Upper zone reservoir, Carnaxide high ground (placeholder)",
+        "pressure_zone": "superior",
+        "lat": 38.733,
+        "lon": -9.242,
+        "z_base": 160.0,
+        "h0": 4.0,
+        "area": 1165.0,
+        "capacity_m3": 6988.0,
+        "serves": [
+          "carnaxide_e_queijas"
+        ],
+        "source": "src_epal_oeiras",
+        "provenance": "ESTIMATED: no located facility; placed on the Carnaxide/Outurela high ground (DEM max 194 m) at the Lisbon Zona Superior floor level (156-160 m)"
+      }
+    ],
+    "trunk_R_per_km": 10.0,
+    "edge_R_per_km": 1000.0,
+    "detour": 1.3,
+    "operator": "SIMAS Oeiras e Amadora (retail), EPAL (bulk)"
+  },
+  "mobility": {
+    "in_commuters": 51585.0,
+    "out_commuting_total": 32129.0,
+    "out_commuters_other_municipalities": 38424.0,
+    "in_commuters_by_municipality": {
+      "Sintra": 12059,
+      "Lisboa": 10475,
+      "Cascais": 8583,
+      "Amadora": 4610,
+      "Odivelas": 2471,
+      "Loures": 2416,
+      "Almada": 1938,
+      "Seixal": 1539,
+      "Vila Franca de Xira": 1382,
+      "Mafra": 1045,
+      "Barreiro": 535,
+      "Set\u00fabal": 512,
+      "Palmela": 423,
+      "Montijo": 372,
+      "Sesimbra": 359
+    },
+    "road_k": 150.0,
+    "metro_k": 300.0,
+    "metro_lines": [
+      {
+        "name": "Cascais",
+        "mode": "rail",
+        "parish_sequence": [
+          "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+          "alges_linda_a_velha_e_cruz_quebrada_dafundo"
+        ],
+        "stations": [
+          "Oeiras",
+          "Santo Amaro",
+          "Paco de Arcos",
+          "Caxias",
+          "Cruz Quebrada",
+          "Alges"
+        ],
+        "daily_ridership_est": 102986,
+        "source": "CP Linha de Cascais 37.59 M passengers in 2024 (RTP, 2026) / 365, whole line Cais do Sodre - Cascais; stations by OSM point-in-polygon"
+      }
+    ],
+    "gateways": [
+      {
+        "id": "gw_a9_crel_norte",
+        "name": "A9 CREL north (Loures, Odivelas, Vila Franca de Xira, Mafra and rest of country)",
+        "parish": "barcarena",
+        "inflow_daily": 9660.0,
+        "outflow_daily": 2742.0,
+        "source": "OFFICIAL INE Censos 2021 (0011703) employed in-commuters from unmodelled municipalities north of the Tagus and rest of country; top: Odivelas 2471, Loures 2416, Vila Franca de Xira 1382, Mafra 1045, Torres Vedras 275. Host parish = A9 entry (ESTIMATED)"
+      },
+      {
+        "id": "gw_south_bank",
+        "name": "South bank via Lisbon (Ponte 25 de Abril / ferries, then A5, CRIL, Marginal)",
+        "parish": "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+        "inflow_daily": 6198.0,
+        "outflow_daily": 1523.0,
+        "source": "OFFICIAL INE Censos 2021 (0011703) employed in-commuters from Peninsula de Setubal; top: Almada 1938, Seixal 1539, Barreiro 535, Set\u00fabal 512, Palmela 423. In a regional model these trips cross Lisbon; host parish ESTIMATED"
+      }
+    ],
+    "roads_note": "A5 (Lisbon - Cascais) crosses Alges/Carnaxide/OSJB/Porto Salvo; A9 CREL Estadio Nacional - Barcarena - Sintra; IC17 CRIL Alges - Buraca; Marginal N6 along the coast. No metro in Oeiras"
+  },
+  "waste": {
+    "plant": {
+      "bunker_t": 4427.0,
+      "capacity_kg_s": 17.08,
+      "id": "tratolixo_trajouce",
+      "intake_t_per_year": 469898.0,
+      "name": "Tratolixo, Ecoparque de Trajouce (S\u00e3o Domingos de Rana)",
+      "provenance": "Tratolixo handles all waste of Cascais, Mafra, Oeiras and Sintra (>840,000 residents), forwarding what its own units (Trajouce mechanical treatment, Abrunheira anaerobic digestion 75 kt/yr) cannot treat (PAPERSU 2020 Tratolixo). capacity = peak annual intake 484,690 t (2008, PAPERSU 2020) at 90 % availability; intake = 2021 INE collected tonnage of the four municipalities (Cascais 142,355 + Oeiras 80,479 + Sintra 195,214 + Mafra 51,850 t); Mafra and the INE/model difference arrive as external inflow. Bunker ESTIMATED 3 days at capacity"
+    },
+    "route_k_per_resident": 0.00044
+  },
+  "climate": {
+    "lat": 38.71,
+    "lon": -9.27,
+    "source": "PVGIS 5.3 MRcalc 2010-2020 (SARAH3) and PVcalc (optimal 34 deg, 14 % loss)",
+    "H_horizontal_kWh_m2_month": [
+      72.4,
+      91.2,
+      138.6,
+      168.5,
+      213.7,
+      222.4,
+      237.5,
+      217.7,
+      168.2,
+      116.6,
+      74.7,
+      67.0
+    ],
+    "T2m_C_month": [
+      11.9,
+      11.9,
+      13.3,
+      15.1,
+      17.7,
+      19.5,
+      21.2,
+      21.9,
+      20.9,
+      18.5,
+      14.6,
+      12.7
+    ],
+    "pv_yield_kWh_per_kWp": 1626.18
+  }
+}

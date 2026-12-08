@@ -11,10 +11,10 @@ Agent trucks unloading a steady 9 kg/s into a Valorsul plant for two days.
 
 Expected values: delivered = 9 x 172,800 = 1,555,200 kg. The bunker
 settles where burning equals delivery, `capacity S / (S + S_half) =
-m_ext`, so `S = m_ext S_half / (capacity - m_ext)` = 9e5 / 14 =
-64,285.7 kg; its time constant there is `(S + S_half)^2 / (capacity
-S_half)` = 3.3 h, so after 48 h (about 15 time constants) the gap is well
-under 1 kg. Delivered minus (bunker + burned) is zero.
+m_ext`, so `S = m_ext S_half / (capacity - m_ext)` = 1.8e5 / 14.33 =
+12,561.1 kg; its time constant there is `(S + S_half)^2 / (capacity
+S_half)` = 0.63 h, so after 48 h the gap is well under 1 kg. Delivered
+minus (bunker + burned) is zero.
 
 ## Variables
 

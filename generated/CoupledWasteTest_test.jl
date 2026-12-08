@@ -20,7 +20,7 @@ __dyad_run_test_case!(
   expected_initial=Tuple[],
   expected_final=Tuple[
     (m -> m.trucks.M_delivered, "trucks.M_delivered", 1555200, 0.1, 1e-5),
-    (m -> m.plant.S, "plant.S", 64285.7, 1, 1e-5),
+    (m -> m.plant.S, "plant.S", 12561.1, 1, 1e-5),
     (m -> m.balance, "balance", 0, 0.1, 1e-5),
   ],
   signals=Tuple[],

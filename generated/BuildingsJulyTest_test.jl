@@ -20,9 +20,9 @@ __dyad_run_test_case!(
   expected_initial=Tuple[],
   expected_final=Tuple[
     (m -> m.T_amb_mean_C, "T_amb_mean_C", 23.068, 0.05, 1e-5),
-    (m -> m.T_in_mean_C, "T_in_mean_C", 25.681, 0.05, 1e-5),
+    (m -> m.T_in_mean_C, "T_in_mean_C", 25.267, 0.05, 1e-5),
     (m -> m.H_day_kWh, "H_day_kWh", 7.623, 0.02, 1e-5),
-    (m -> m.P_per_household, "P_per_household", 107.8, 2, 1e-5),
+    (m -> m.P_per_household, "P_per_household", 10.04, 0.5, 1e-5),
     (m -> m.stock.Q_heat, "stock.Q_heat", 0, 1000, 1e-5),
   ],
   signals=Tuple[],

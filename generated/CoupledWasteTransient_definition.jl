@@ -155,10 +155,10 @@ export CoupledWasteTransient__System
   # 
   # Expected values: delivered = 9 x 172,800 = 1,555,200 kg. The bunker
   # settles where burning equals delivery, `capacity S / (S + S_half) =
-  # m_ext`, so `S = m_ext S_half / (capacity - m_ext)` = 9e5 / 14 =
-  # 64,285.7 kg; its time constant there is `(S + S_half)^2 / (capacity
-  # S_half)` = 3.3 h, so after 48 h (about 15 time constants) the gap is well
-  # under 1 kg. Delivered minus (bunker + burned) is zero.
+  # m_ext`, so `S = m_ext S_half / (capacity - m_ext)` = 1.8e5 / 14.33 =
+  # 12,561.1 kg; its time constant there is `(S + S_half)^2 / (capacity
+  # S_half)` = 0.63 h, so after 48 h the gap is well under 1 kg. Delivered
+  # minus (bunker + burned) is zero.
   var"model"::Union{Nothing, System} = DyadCity.CoupledWasteTest(; name=:CoupledWasteTest)
   __system::System = CoupledWasteTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file")
 end

@@ -1,0 +1,101 @@
+{
+ "agualva_e_mira_sintra": {
+  "z_mean": 173.1,
+  "z_min": 114.0,
+  "z_max": 223.0,
+  "z_p10": 135.3,
+  "z_p90": 206.1,
+  "n_samples": 70,
+  "grid_m": 300.0
+ },
+ "algueirao_mem_martins": {
+  "z_mean": 178.2,
+  "z_min": 133.0,
+  "z_max": 236.0,
+  "z_p10": 149.6,
+  "z_p90": 203.0,
+  "n_samples": 177,
+  "grid_m": 300.0
+ },
+ "almargem_do_bispo_pero_pinheiro_e_montelavar": {
+  "z_mean": 210.3,
+  "z_min": 74.0,
+  "z_max": 384.0,
+  "z_p10": 138.0,
+  "z_p90": 288.0,
+  "n_samples": 705,
+  "grid_m": 300.0
+ },
+ "cacem_e_sao_marcos": {
+  "z_mean": 155.6,
+  "z_min": 107.0,
+  "z_max": 218.0,
+  "z_p10": 130.0,
+  "z_p90": 183.5,
+  "n_samples": 50,
+  "grid_m": 300.0
+ },
+ "casal_de_cambra": {
+  "z_mean": 239.8,
+  "z_min": 202.0,
+  "z_max": 286.0,
+  "z_p10": 215.2,
+  "z_p90": 272.4,
+  "n_samples": 24,
+  "grid_m": 300.0
+ },
+ "colares": {
+  "z_mean": 152.0,
+  "z_min": 0.0,
+  "z_max": 486.0,
+  "z_p10": 25.0,
+  "z_p90": 354.0,
+  "n_samples": 366,
+  "grid_m": 300.0
+ },
+ "massama_e_monte_abraao": {
+  "z_mean": 154.5,
+  "z_min": 109.0,
+  "z_max": 208.0,
+  "z_p10": 129.8,
+  "z_p90": 191.8,
+  "n_samples": 34,
+  "grid_m": 300.0
+ },
+ "queluz_e_belas": {
+  "z_mean": 199.3,
+  "z_min": 95.0,
+  "z_max": 298.0,
+  "z_p10": 128.5,
+  "z_p90": 254.0,
+  "n_samples": 296,
+  "grid_m": 300.0
+ },
+ "rio_de_mouro": {
+  "z_mean": 142.9,
+  "z_min": 76.0,
+  "z_max": 213.0,
+  "z_p10": 110.2,
+  "z_p90": 176.0,
+  "n_samples": 185,
+  "grid_m": 300.0
+ },
+ "sao_joao_das_lampas_e_terrugem": {
+  "z_mean": 127.4,
+  "z_min": 0.0,
+  "z_max": 202.0,
+  "z_p10": 75.0,
+  "z_p90": 177.0,
+  "n_samples": 927,
+  "grid_m": 300.0
+ },
+ "sintra_vila": {
+  "z_mean": 187.8,
+  "z_min": 36.0,
+  "z_max": 487.0,
+  "z_p10": 90.0,
+  "z_p90": 338.0,
+  "n_samples": 706,
+  "grid_m": 300.0
+ }
+}

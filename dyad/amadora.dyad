@@ -1,0 +1,302 @@
+# GENERATED FILE - do not edit by hand.
+# Written by scripts/generate_region.jl from data/amadora.json;
+# rerun the generator after editing the data (see CONTRIBUTING.md).
+
+"""
+Amadora: all 6 freguesias wired into four city networks.
+
+One `LisbonClimate` drives every parish. Power: 4 primary substations feed
+their host parishes, and a `PowerFeeder` along each of the 9 adjacency edges
+meshes the 10 kV distribution. The substations hang off one REN grid supply point
+(`gsp`, stiff unless `R_gsp > 0`), whose `p` pin is the municipality's HV bus.
+Water: bulk sources fill 2 zone
+reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
+on every adjacency edge distribute it. Mobility: a road on every edge, 3
+rail/metro links and 7 commuter gateways (inflows set by `inflow_<gateway>`).
+Waste: one overnight collection route per parish to the shared plant Valorsul, Sao Joao da Talha (Loures),
+which lives outside this component: connect `waste_plant` to it.
+City-level balance variables (people, water, waste, energy) and integrated voltage
+and pressure violations are computed for the tests.
+"""
+component Amadora
+  "Collection routes' delivery point, to the shared waste plant"
+  waste_plant = WastePort()
+  "Day of year at time = 0 (1 = 1 January)"
+  parameter day_of_year::Real = 15.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Initial indoor temperature of every housing stock (K)"
+  parameter T_in0::Temperature = 291.65
+  "Nominal bus voltage for the voltage-band check (V)"
+  parameter V_nom::Voltage = 10000.0
+  "Allowed relative deviation of bus voltages (1)"
+  parameter V_band::Real(units = "1") = 0.1
+  "Open-circuit voltage of the REN grid supply point (V)"
+  parameter V_hv::Voltage = 60000.0
+  "Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff"
+  parameter R_gsp::Resistance = 0.0
+  "Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)"
+  parameter out_modelled::Real = 0.0
+  "Commuters entering through Odivelas (Pontinha e Famoes border; IC16 / Estrada Militar) (people/day, negative = net outflow)"
+  parameter inflow_gw_odivelas::Real = 2182.0
+  "Commuters entering through Loures (via CRIL IC17 / Odivelas) (people/day, negative = net outflow)"
+  parameter inflow_gw_loures::Real = 1462.0
+  "Commuters entering through Rest of Portugal (Mafra, Vila Franca, Setubal peninsula, ...) via IC16 / CRIL (people/day, negative = net outflow)"
+  parameter inflow_gw_other_municipalities::Real = 5697.0
+  "Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_lisbon::Real = 4754.0
+  "Commuters entering through commuters from Sintra (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_sintra::Real = 8062.0
+  "Commuters entering through commuters from Cascais (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_cascais::Real = 1382.0
+  "Commuters entering through commuters from Oeiras (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_oeiras::Real = 2580.0
+  "Municipality-wide outdoor climate"
+  climate = LisbonClimate(day_of_year = day_of_year)
+  "Common electrical reference"
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  "REN grid supply point"
+  gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
+  "Águas Livres (Amadora)"
+  aguas_livres = Parish(population = 37607, households = 16689, E_annual = 1.01565e11, t_week = t_week, T_in0 = T_in0, P_peak = 1722301, E_batt = 3444603, P_batt = 861151, Q_daily = 6223, z = 132.1, h0_water = 167.973, jobs = 10880.0, f_out = 0.1438 + out_modelled * 0.2167865 / 37607, kg_per_capita_day = 1.122854, bins(M0 = 13282.1))
+  "Alfragide (Amadora)"
+  alfragide = Parish(population = 16837, households = 6639, E_annual = 4.4258e10, t_week = t_week, T_in0 = T_in0, P_peak = 685143, E_batt = 1370287, P_batt = 342572, Q_daily = 2786, z = 123.6, h0_water = 168.369, jobs = 5460.0, f_out = 0.1475 + out_modelled * 0.1072501 / 16837, kg_per_capita_day = 1.122854, bins(M0 = 5933.23))
+  "Encosta do Sol (Amadora)"
+  encosta_do_sol = Parish(population = 27093, households = 11247, E_annual = 7.194e10, t_week = t_week, T_in0 = T_in0, P_peak = 1160688, E_batt = 2321376, P_batt = 580344, Q_daily = 4483, z = 98.4, h0_water = 168.574, jobs = 7320.0, f_out = 0.141 + out_modelled * 0.1478779 / 27093, kg_per_capita_day = 1.122854, bins(M0 = 9561.15))
+  "Falagueira-Venda Nova (Amadora)"
+  falagueira_venda_nova = Parish(population = 20788, households = 9377, E_annual = 5.7261e10, t_week = t_week, T_in0 = T_in0, P_peak = 967705, E_batt = 1935409, P_batt = 483852, Q_daily = 3440, z = 107.0, h0_water = 168.917, jobs = 5350.0, f_out = 0.1364 + out_modelled * 0.1117838 / 20788, kg_per_capita_day = 1.122854, bins(M0 = 7324.86))
+  "Mina de Água (Amadora)"
+  mina_de_agua = Parish(population = 42961, households = 17429, E_annual = 1.14853e11, t_week = t_week, T_in0 = T_in0, P_peak = 1798669, E_batt = 3597339, P_batt = 899335, Q_daily = 7109, z = 194.5, h0_water = 228.37, jobs = 13250.0, f_out = 0.153 + out_modelled * 0.2602064 / 42961, kg_per_capita_day = 1.122854, bins(M0 = 15143.3))
+  "Venteira (Amadora)"
+  venteira = Parish(population = 26168, households = 12158, E_annual = 7.3704e10, t_week = t_week, T_in0 = T_in0, P_peak = 1254703, E_batt = 2509406, P_batt = 627352, Q_daily = 4330, z = 151.1, h0_water = 223.845, jobs = 8780.0, f_out = 0.1452 + out_modelled * 0.1560953 / 26168, kg_per_capita_day = 1.122854, bins(M0 = 9231.05))
+  "Primary substation Venda Nova (Amadora)"
+  se_venda_nova = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Venda Nova (Amadora) to Falagueira-Venda Nova"
+  pf_se_venda_nova = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Casal de Sao Bras"
+  se_casal_de_sao_bras = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Casal de Sao Bras to Mina de Água"
+  pf_se_casal_de_sao_bras = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Venteira"
+  se_venteira = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Venteira to Venteira"
+  pf_se_venteira = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Reboleira"
+  se_reboleira = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Reboleira to Venteira"
+  pf_se_reboleira = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "10 kV feeder Águas Livres - Alfragide"
+  pf_aguas_livres_alfragide = PowerFeeder(length = 1592.0, n_parallel = 6.0)
+  "10 kV feeder Águas Livres - Falagueira-Venda Nova"
+  pf_aguas_livres_falagueira_venda_nova = PowerFeeder(length = 1818.0, n_parallel = 6.0)
+  "10 kV feeder Águas Livres - Venteira"
+  pf_aguas_livres_venteira = PowerFeeder(length = 2539.0, n_parallel = 6.0)
+  "10 kV feeder Alfragide - Venteira"
+  pf_alfragide_venteira = PowerFeeder(length = 3324.0, n_parallel = 6.0)
+  "10 kV feeder Encosta do Sol - Falagueira-Venda Nova"
+  pf_encosta_do_sol_falagueira_venda_nova = PowerFeeder(length = 1735.0, n_parallel = 6.0)
+  "10 kV feeder Encosta do Sol - Mina de Água"
+  pf_encosta_do_sol_mina_de_agua = PowerFeeder(length = 2824.0, n_parallel = 6.0)
+  "10 kV feeder Falagueira-Venda Nova - Mina de Água"
+  pf_falagueira_venda_nova_mina_de_agua = PowerFeeder(length = 3419.0, n_parallel = 6.0)
+  "10 kV feeder Falagueira-Venda Nova - Venteira"
+  pf_falagueira_venda_nova_venteira = PowerFeeder(length = 3040.0, n_parallel = 6.0)
+  "10 kV feeder Mina de Água - Venteira"
+  pf_mina_de_agua_venteira = PowerFeeder(length = 4492.0, n_parallel = 6.0)
+  "EPAL bulk supply to SIMAS (Circunvalacao / Castelo do Bode system), north boundary"
+  src_epal_amadora = WaterSource(h_source = 260.0)
+  "Reservoir Serra da Mira (SIMAS high zone, Mina de Agua)"
+  res_amadora_serra_da_mira = WaterReservoir(area = 5393, h0 = 3.9199, z_base = 225.0)
+  "Aqueduct main src_epal_amadora to res_amadora_serra_da_mira, sized for the mean zone demand at mean level 4.0 m"
+  aq_res_amadora_serra_da_mira = WaterMain(R = 136.0981)
+  "Reservoir Amadora south/east (SIMAS lower zone)"
+  res_amadora_baixa = WaterReservoir(area = 7983, h0 = 3.9174, z_base = 165.0)
+  "Aqueduct main src_epal_amadora to res_amadora_baixa, sized for the mean zone demand at mean level 4.0 m"
+  aq_res_amadora_baixa = WaterMain(R = 904.6516)
+  "Trunk main res_amadora_serra_da_mira to Mina de Água"
+  wm_res_amadora_serra_da_mira_mina_de_agua = WaterMain(R = 4.953996)
+  "Trunk main res_amadora_serra_da_mira to Venteira"
+  wm_res_amadora_serra_da_mira_venteira = WaterMain(R = 47.90763)
+  "Trunk main res_amadora_baixa to Águas Livres"
+  wm_res_amadora_baixa_aguas_livres = WaterMain(R = 21.52275)
+  "Trunk main res_amadora_baixa to Alfragide"
+  wm_res_amadora_baixa_alfragide = WaterMain(R = 36.57262)
+  "Trunk main res_amadora_baixa to Encosta do Sol"
+  wm_res_amadora_baixa_encosta_do_sol = WaterMain(R = 13.58844)
+  "Trunk main res_amadora_baixa to Falagueira-Venda Nova"
+  wm_res_amadora_baixa_falagueira_venda_nova = WaterMain(R = 5.671296)
+  "Distribution main Águas Livres - Alfragide"
+  wm_aguas_livres_alfragide = WaterMain(R = 1591.774)
+  "Distribution main Águas Livres - Falagueira-Venda Nova"
+  wm_aguas_livres_falagueira_venda_nova = WaterMain(R = 1818.087)
+  "Distribution main Águas Livres - Venteira"
+  wm_aguas_livres_venteira = WaterMain(R = 2538.731)
+  "Distribution main Alfragide - Venteira"
+  wm_alfragide_venteira = WaterMain(R = 3324.175)
+  "Distribution main Encosta do Sol - Falagueira-Venda Nova"
+  wm_encosta_do_sol_falagueira_venda_nova = WaterMain(R = 1735.291)
+  "Distribution main Encosta do Sol - Mina de Água"
+  wm_encosta_do_sol_mina_de_agua = WaterMain(R = 2824.035)
+  "Distribution main Falagueira-Venda Nova - Mina de Água"
+  wm_falagueira_venda_nova_mina_de_agua = WaterMain(R = 3419.274)
+  "Distribution main Falagueira-Venda Nova - Venteira"
+  wm_falagueira_venda_nova_venteira = WaterMain(R = 3040.463)
+  "Distribution main Mina de Água - Venteira"
+  wm_mina_de_agua_venteira = WaterMain(R = 4492.37)
+  "Roads Águas Livres - Alfragide"
+  road_aguas_livres_alfragide = MobilityRoad(k = 150.0)
+  "Roads Águas Livres - Falagueira-Venda Nova"
+  road_aguas_livres_falagueira_venda_nova = MobilityRoad(k = 150.0)
+  "Roads Águas Livres - Venteira"
+  road_aguas_livres_venteira = MobilityRoad(k = 150.0)
+  "Roads Alfragide - Venteira"
+  road_alfragide_venteira = MobilityRoad(k = 150.0)
+  "Roads Encosta do Sol - Falagueira-Venda Nova"
+  road_encosta_do_sol_falagueira_venda_nova = MobilityRoad(k = 150.0)
+  "Roads Encosta do Sol - Mina de Água"
+  road_encosta_do_sol_mina_de_agua = MobilityRoad(k = 150.0)
+  "Roads Falagueira-Venda Nova - Mina de Água"
+  road_falagueira_venda_nova_mina_de_agua = MobilityRoad(k = 150.0)
+  "Roads Falagueira-Venda Nova - Venteira"
+  road_falagueira_venda_nova_venteira = MobilityRoad(k = 150.0)
+  "Roads Mina de Água - Venteira"
+  road_mina_de_agua_venteira = MobilityRoad(k = 150.0)
+  "Metro line azul, Falagueira-Venda Nova - Encosta do Sol"
+  metro_azul_falagueira_venda_nova_encosta_do_sol = MobilityMetroLink(k = 300.0)
+  "Metro line linha_de_sintra_cp_lisboa, Venteira - Falagueira-Venda Nova"
+  metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova = MobilityMetroLink(k = 300.0)
+  "Metro line linha_de_sintra_cp_lisboa, Falagueira-Venda Nova - Águas Livres"
+  metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres = MobilityMetroLink(k = 300.0)
+  "Commuter corridor Odivelas (Pontinha e Famoes border; IC16 / Estrada Militar) into Encosta do Sol, 2182.0 people/day by default"
+  gw_odivelas = MobilityGateway(inflow_daily = inflow_gw_odivelas, t_week = t_week)
+  "Commuter corridor Loures (via CRIL IC17 / Odivelas) into Encosta do Sol, 1462.0 people/day by default"
+  gw_loures = MobilityGateway(inflow_daily = inflow_gw_loures, t_week = t_week)
+  "Commuter corridor Rest of Portugal (Mafra, Vila Franca, Setubal peninsula, ...) via IC16 / CRIL into Falagueira-Venda Nova, 5697.0 people/day by default"
+  gw_other_municipalities = MobilityGateway(inflow_daily = inflow_gw_other_municipalities, t_week = t_week)
+  "Commuter corridor commuters from Lisbon (modelled in the region) into Águas Livres, 4754.0 people/day by default"
+  gwx_lisbon = MobilityGateway(inflow_daily = inflow_gwx_lisbon, t_week = t_week)
+  "Commuter corridor commuters from Sintra (modelled in the region) into Mina de Água, 8062.0 people/day by default"
+  gwx_sintra = MobilityGateway(inflow_daily = inflow_gwx_sintra, t_week = t_week)
+  "Commuter corridor commuters from Cascais (modelled in the region) into Mina de Água, 1382.0 people/day by default"
+  gwx_cascais = MobilityGateway(inflow_daily = inflow_gwx_cascais, t_week = t_week)
+  "Commuter corridor commuters from Oeiras (modelled in the region) into Venteira, 2580.0 people/day by default"
+  gwx_oeiras = MobilityGateway(inflow_daily = inflow_gwx_oeiras, t_week = t_week)
+  "Overnight collection route from Águas Livres"
+  route_aguas_livres = WasteCollectionRoute(k = 16.5)
+  "Overnight collection route from Alfragide"
+  route_alfragide = WasteCollectionRoute(k = 7.41)
+  "Overnight collection route from Encosta do Sol"
+  route_encosta_do_sol = WasteCollectionRoute(k = 11.9)
+  "Overnight collection route from Falagueira-Venda Nova"
+  route_falagueira_venda_nova = WasteCollectionRoute(k = 9.15)
+  "Overnight collection route from Mina de Água"
+  route_mina_de_agua = WasteCollectionRoute(k = 18.9)
+  "Overnight collection route from Venteira"
+  route_venteira = WasteCollectionRoute(k = 11.5)
+  "Base (non-HVAC) electricity of all parishes since the start (J)"
+  variable E_base::Energy
+  "HVAC electricity of all parishes since the start (J)"
+  variable E_hvac::Energy
+  "Net electricity drawn by all parishes since the start (J)"
+  variable E_net::Energy
+  "Rooftop PV energy of all parishes since the start (Wh)"
+  variable E_pv::Real(units = "W*h")
+  "Energy stored in all community batteries (Wh)"
+  variable E_batt::Real(units = "W*h")
+  "Substation energy minus parish load energy minus feeder losses (J)"
+  variable E_balance::Energy
+  "Total net parish load (W)"
+  variable P_net::Power
+  "Total power delivered by the substations (W)"
+  variable P_substations::Power
+  "Power delivered by the REN grid supply point (W)"
+  variable P_gsp::Power
+  "Total feeder losses (W)"
+  variable P_loss::Power
+  "Total rooftop PV output (W)"
+  variable P_pv::Power
+  "Integrated bus-voltage excursion outside V_nom (1 +- V_band) (V.s)"
+  variable V_violation::Real(units = "V.s")
+  "Integrated pressure-head shortfall below each parish's h_min (m.s)"
+  variable p_violation::Real(units = "m.s")
+  "Water delivered to all parishes since the start (m^3)"
+  variable V_served::Real(units = "m3")
+  "Source volume minus delivered volume minus reservoir storage change (m^3)"
+  variable water_balance::Real(units = "m3")
+  "People in all parishes minus people held in the city by the gateways (people)"
+  variable people_total::Real
+  "People present in all parishes (people)"
+  variable people_present::Real
+  "Occupancy the parishes aim for at this hour, summed (people)"
+  variable people_target::Real
+  "Waste generated by all parishes since the start (kg)"
+  variable waste_generated::Mass
+  "Waste delivered to the shared plant since the start (kg)"
+  variable M_exported::Mass
+  "Waste generated minus waste in bins and delivered to the shared plant (kg)"
+  variable waste_balance::Mass
+relations
+  initial E_base = 0
+  initial E_hvac = 0
+  initial E_net = 0
+  initial V_violation = 0
+  initial p_violation = 0
+  initial M_exported = 0
+  connect(climate.T_amb, aguas_livres.T_amb, alfragide.T_amb, encosta_do_sol.T_amb, falagueira_venda_nova.T_amb, mina_de_agua.T_amb, venteira.T_amb)
+  connect(climate.G, aguas_livres.G, alfragide.G, encosta_do_sol.G, falagueira_venda_nova.G, mina_de_agua.G, venteira.G)
+  connect(se_venda_nova.p, pf_se_venda_nova.p)
+  connect(se_casal_de_sao_bras.p, pf_se_casal_de_sao_bras.p)
+  connect(se_venteira.p, pf_se_venteira.p)
+  connect(se_reboleira.p, pf_se_reboleira.p)
+  connect(aguas_livres.p, pf_aguas_livres_alfragide.p, pf_aguas_livres_falagueira_venda_nova.p, pf_aguas_livres_venteira.p)
+  connect(alfragide.p, pf_aguas_livres_alfragide.n, pf_alfragide_venteira.p)
+  connect(encosta_do_sol.p, pf_encosta_do_sol_falagueira_venda_nova.p, pf_encosta_do_sol_mina_de_agua.p)
+  connect(falagueira_venda_nova.p, pf_se_venda_nova.n, pf_aguas_livres_falagueira_venda_nova.n, pf_encosta_do_sol_falagueira_venda_nova.n, pf_falagueira_venda_nova_mina_de_agua.p, pf_falagueira_venda_nova_venteira.p)
+  connect(mina_de_agua.p, pf_se_casal_de_sao_bras.n, pf_encosta_do_sol_mina_de_agua.n, pf_falagueira_venda_nova_mina_de_agua.n, pf_mina_de_agua_venteira.p)
+  connect(venteira.p, pf_se_venteira.n, pf_se_reboleira.n, pf_aguas_livres_venteira.n, pf_alfragide_venteira.n, pf_falagueira_venda_nova_venteira.n, pf_mina_de_agua_venteira.n)
+  connect(gsp.p, se_venda_nova.hv_p, se_casal_de_sao_bras.hv_p, se_venteira.hv_p, se_reboleira.hv_p)
+  connect(ground.g, gsp.n, se_venda_nova.hv_n, se_casal_de_sao_bras.hv_n, se_venteira.hv_n, se_reboleira.hv_n, se_venda_nova.n, se_casal_de_sao_bras.n, se_venteira.n, se_reboleira.n, aguas_livres.n, alfragide.n, encosta_do_sol.n, falagueira_venda_nova.n, mina_de_agua.n, venteira.n)
+  connect(src_epal_amadora.port, aq_res_amadora_serra_da_mira.a, aq_res_amadora_baixa.a)
+  connect(res_amadora_serra_da_mira.port, aq_res_amadora_serra_da_mira.b, wm_res_amadora_serra_da_mira_mina_de_agua.a, wm_res_amadora_serra_da_mira_venteira.a)
+  connect(res_amadora_baixa.port, aq_res_amadora_baixa.b, wm_res_amadora_baixa_aguas_livres.a, wm_res_amadora_baixa_alfragide.a, wm_res_amadora_baixa_encosta_do_sol.a, wm_res_amadora_baixa_falagueira_venda_nova.a)
+  connect(aguas_livres.water, wm_res_amadora_baixa_aguas_livres.b, wm_aguas_livres_alfragide.a, wm_aguas_livres_falagueira_venda_nova.a, wm_aguas_livres_venteira.a)
+  connect(alfragide.water, wm_res_amadora_baixa_alfragide.b, wm_aguas_livres_alfragide.b, wm_alfragide_venteira.a)
+  connect(encosta_do_sol.water, wm_res_amadora_baixa_encosta_do_sol.b, wm_encosta_do_sol_falagueira_venda_nova.a, wm_encosta_do_sol_mina_de_agua.a)
+  connect(falagueira_venda_nova.water, wm_res_amadora_baixa_falagueira_venda_nova.b, wm_aguas_livres_falagueira_venda_nova.b, wm_encosta_do_sol_falagueira_venda_nova.b, wm_falagueira_venda_nova_mina_de_agua.a, wm_falagueira_venda_nova_venteira.a)
+  connect(mina_de_agua.water, wm_res_amadora_serra_da_mira_mina_de_agua.b, wm_encosta_do_sol_mina_de_agua.b, wm_falagueira_venda_nova_mina_de_agua.b, wm_mina_de_agua_venteira.a)
+  connect(venteira.water, wm_res_amadora_serra_da_mira_venteira.b, wm_aguas_livres_venteira.b, wm_alfragide_venteira.b, wm_falagueira_venda_nova_venteira.b, wm_mina_de_agua_venteira.b)
+  connect(aguas_livres.people, road_aguas_livres_alfragide.a, road_aguas_livres_falagueira_venda_nova.a, road_aguas_livres_venteira.a, metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres.b, gwx_lisbon.port)
+  connect(alfragide.people, road_aguas_livres_alfragide.b, road_alfragide_venteira.a)
+  connect(encosta_do_sol.people, road_encosta_do_sol_falagueira_venda_nova.a, road_encosta_do_sol_mina_de_agua.a, metro_azul_falagueira_venda_nova_encosta_do_sol.b, gw_odivelas.port, gw_loures.port)
+  connect(falagueira_venda_nova.people, road_aguas_livres_falagueira_venda_nova.b, road_encosta_do_sol_falagueira_venda_nova.b, road_falagueira_venda_nova_mina_de_agua.a, road_falagueira_venda_nova_venteira.a, metro_azul_falagueira_venda_nova_encosta_do_sol.a, metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova.b, metro_linha_de_sintra_cp_lisboa_falagueira_venda_nova_aguas_livres.a, gw_other_municipalities.port)
+  connect(mina_de_agua.people, road_encosta_do_sol_mina_de_agua.b, road_falagueira_venda_nova_mina_de_agua.b, road_mina_de_agua_venteira.a, gwx_sintra.port, gwx_cascais.port)
+  connect(venteira.people, road_aguas_livres_venteira.b, road_alfragide_venteira.b, road_falagueira_venda_nova_venteira.b, road_mina_de_agua_venteira.b, metro_linha_de_sintra_cp_lisboa_venteira_falagueira_venda_nova.a, gwx_oeiras.port)
+  connect(aguas_livres.waste, route_aguas_livres.a)
+  connect(alfragide.waste, route_alfragide.a)
+  connect(encosta_do_sol.waste, route_encosta_do_sol.a)
+  connect(falagueira_venda_nova.waste, route_falagueira_venda_nova.a)
+  connect(mina_de_agua.waste, route_mina_de_agua.a)
+  connect(venteira.waste, route_venteira.a)
+  connect(route_aguas_livres.b, route_alfragide.b, route_encosta_do_sol.b, route_falagueira_venda_nova.b, route_mina_de_agua.b, route_venteira.b, waste_plant)
+  der(E_base) = aguas_livres.P_base + alfragide.P_base + encosta_do_sol.P_base + falagueira_venda_nova.P_base + mina_de_agua.P_base + venteira.P_base
+  der(E_hvac) = aguas_livres.P_hvac + alfragide.P_hvac + encosta_do_sol.P_hvac + falagueira_venda_nova.P_hvac + mina_de_agua.P_hvac + venteira.P_hvac
+  der(E_net) = aguas_livres.P_net + alfragide.P_net + encosta_do_sol.P_net + falagueira_venda_nova.P_net + mina_de_agua.P_net + venteira.P_net
+  E_pv = aguas_livres.pv.E + alfragide.pv.E + encosta_do_sol.pv.E + falagueira_venda_nova.pv.E + mina_de_agua.pv.E + venteira.pv.E
+  E_batt = aguas_livres.battery.E + alfragide.battery.E + encosta_do_sol.battery.E + falagueira_venda_nova.battery.E + mina_de_agua.battery.E + venteira.battery.E
+  P_net = aguas_livres.P_net + alfragide.P_net + encosta_do_sol.P_net + falagueira_venda_nova.P_net + mina_de_agua.P_net + venteira.P_net
+  P_pv = aguas_livres.P_pv + alfragide.P_pv + encosta_do_sol.P_pv + falagueira_venda_nova.P_pv + mina_de_agua.P_pv + venteira.P_pv
+  P_substations = se_venda_nova.P + se_casal_de_sao_bras.P + se_venteira.P + se_reboleira.P
+  P_gsp = gsp.P
+  P_loss = pf_se_venda_nova.P_loss + pf_se_casal_de_sao_bras.P_loss + pf_se_venteira.P_loss + pf_se_reboleira.P_loss + pf_aguas_livres_alfragide.P_loss + pf_aguas_livres_falagueira_venda_nova.P_loss + pf_aguas_livres_venteira.P_loss + pf_alfragide_venteira.P_loss + pf_encosta_do_sol_falagueira_venda_nova.P_loss + pf_encosta_do_sol_mina_de_agua.P_loss + pf_falagueira_venda_nova_mina_de_agua.P_loss + pf_falagueira_venda_nova_venteira.P_loss + pf_mina_de_agua_venteira.P_loss
+  E_balance = se_venda_nova.E + se_casal_de_sao_bras.E + se_venteira.E + se_reboleira.E - (aguas_livres.load.E + alfragide.load.E + encosta_do_sol.load.E + falagueira_venda_nova.load.E + mina_de_agua.load.E + venteira.load.E) - (pf_se_venda_nova.E_loss + pf_se_casal_de_sao_bras.E_loss + pf_se_venteira.E_loss + pf_se_reboleira.E_loss + pf_aguas_livres_alfragide.E_loss + pf_aguas_livres_falagueira_venda_nova.E_loss + pf_aguas_livres_venteira.E_loss + pf_alfragide_venteira.E_loss + pf_encosta_do_sol_falagueira_venda_nova.E_loss + pf_encosta_do_sol_mina_de_agua.E_loss + pf_falagueira_venda_nova_mina_de_agua.E_loss + pf_falagueira_venda_nova_venteira.E_loss + pf_mina_de_agua_venteira.E_loss)
+  der(V_violation) = max(0, (1 - V_band) * V_nom - aguas_livres.load.v) + max(0, aguas_livres.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - alfragide.load.v) + max(0, alfragide.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - encosta_do_sol.load.v) + max(0, encosta_do_sol.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - falagueira_venda_nova.load.v) + max(0, falagueira_venda_nova.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - mina_de_agua.load.v) + max(0, mina_de_agua.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - venteira.load.v) + max(0, venteira.load.v - (1 + V_band) * V_nom)
+  der(p_violation) = max(0, aguas_livres.h_min - aguas_livres.p_water) + max(0, alfragide.h_min - alfragide.p_water) + max(0, encosta_do_sol.h_min - encosta_do_sol.p_water) + max(0, falagueira_venda_nova.h_min - falagueira_venda_nova.p_water) + max(0, mina_de_agua.h_min - mina_de_agua.p_water) + max(0, venteira.h_min - venteira.p_water)
+  V_served = aguas_livres.tap.V_served + alfragide.tap.V_served + encosta_do_sol.tap.V_served + falagueira_venda_nova.tap.V_served + mina_de_agua.tap.V_served + venteira.tap.V_served
+  water_balance = src_epal_amadora.V_supplied - V_served - (res_amadora_serra_da_mira.V - res_amadora_serra_da_mira.area * res_amadora_serra_da_mira.h0 + res_amadora_baixa.V - res_amadora_baixa.area * res_amadora_baixa.h0 + aguas_livres.storage.V - aguas_livres.storage.area * aguas_livres.storage.h0 + alfragide.storage.V - alfragide.storage.area * alfragide.storage.h0 + encosta_do_sol.storage.V - encosta_do_sol.storage.area * encosta_do_sol.storage.h0 + falagueira_venda_nova.storage.V - falagueira_venda_nova.storage.area * falagueira_venda_nova.storage.h0 + mina_de_agua.storage.V - mina_de_agua.storage.area * mina_de_agua.storage.h0 + venteira.storage.V - venteira.storage.area * venteira.storage.h0)
+  people_present = aguas_livres.district.N + alfragide.district.N + encosta_do_sol.district.N + falagueira_venda_nova.district.N + mina_de_agua.district.N + venteira.district.N
+  people_total = people_present - (gw_odivelas.C + gw_loures.C + gw_other_municipalities.C + gwx_lisbon.C + gwx_sintra.C + gwx_cascais.C + gwx_oeiras.C)
+  people_target = aguas_livres.district.N_target + alfragide.district.N_target + encosta_do_sol.district.N_target + falagueira_venda_nova.district.N_target + mina_de_agua.district.N_target + venteira.district.N_target
+  waste_generated = aguas_livres.bins.M_generated + alfragide.bins.M_generated + encosta_do_sol.bins.M_generated + falagueira_venda_nova.bins.M_generated + mina_de_agua.bins.M_generated + venteira.bins.M_generated
+  der(M_exported) = -(route_aguas_livres.b.m + route_alfragide.b.m + route_encosta_do_sol.b.m + route_falagueira_venda_nova.b.m + route_mina_de_agua.b.m + route_venteira.b.m)
+  waste_balance = waste_generated - (aguas_livres.bins.M - aguas_livres.bins.M0 + alfragide.bins.M - alfragide.bins.M0 + encosta_do_sol.bins.M - encosta_do_sol.bins.M0 + falagueira_venda_nova.bins.M - falagueira_venda_nova.bins.M0 + mina_de_agua.bins.M - mina_de_agua.bins.M0 + venteira.bins.M - venteira.bins.M0) - M_exported
+end

@@ -1,22 +1,23 @@
 # GENERATED FILE - do not edit by hand.
-# Written by scripts/generate_lisbon.jl from data/lisbon.json;
-# rerun `julia +1.13.2 --project=. scripts/generate_lisbon.jl --coupled` after editing the data.
+# Written by scripts/generate_region.jl from data/lisbon.json;
+# rerun the generator after editing the data (see CONTRIBUTING.md).
 
 """
-Lisbon for co-simulation with an agent-based simulation.
+The city of Lisbon, for co-simulation with an agent-based simulation.
 
-The power and water networks are those of `Lisbon`: 6 substations and a
-`PowerFeeder` on each of the 54 adjacency edges; EPAL sources, 5 zone
-reservoirs and the trunk and distribution mains. The 24 parishes are
-`CoupledParish`es. The agents set, between integration steps:
+The power and water networks are those of `Lisbon`: 6 substations on one
+REN grid supply point (`gsp`) and a `PowerFeeder` on each of the 54 adjacency edges;
+bulk sources, 5 zone reservoirs and the trunk and distribution mains. The
+24 parishes are `CoupledParish`es. The agents set, between integration steps:
 - `<parish>.district.N_ext`, people present (default: residents);
 - `<parish>.ev.P_ext`, vehicle charging demand (default: 10.0 W per resident);
-- `trucks.m_ext`, waste unloaded at Valorsul (default: the city's mean
-  generation).
+- `trucks.m_ext`, waste unloaded at Valorsul, Sao Joao da Talha (Loures) (default: the
+  municipality's mean generation).
 They read back `<parish>.v_bus`, `<parish>.P_net`, `climate.T_amb` and
-`valorsul.S`. The agents move the people, so there are no roads, metro
+`valorsul.S`. The agents move the people, so there are no roads, rail
 links or gateways, and they collect the waste, so there are no bins or
-routes. City-level balances are computed for the tests.
+routes. The bunker starts at the steady stock for the default deliveries.
+City-level balances are computed for the tests.
 """
 component LisbonCoupled
   "Day of year at time = 0 (1 = 1 January)"
@@ -25,86 +26,94 @@ component LisbonCoupled
   parameter t_week::Time = 0.0
   "Initial indoor temperature of every housing stock (K)"
   parameter T_in0::Temperature = 291.65
-  "Share of parish electricity used for heating and cooling (1)"
-  parameter hvac_share::Real(units = "1") = 0.15
   "Nominal bus voltage for the voltage-band check (V)"
   parameter V_nom::Voltage = 10000.0
   "Allowed relative deviation of bus voltages (1)"
   parameter V_band::Real(units = "1") = 0.1
-  "City-wide outdoor climate"
+  "Open-circuit voltage of the REN grid supply point (V)"
+  parameter V_hv::Voltage = 60000.0
+  "Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff"
+  parameter R_gsp::Resistance = 0.0
+  "Waste delivered to Valorsul, Sao Joao da Talha (Loures) by municipalities outside this component (kg/s)"
+  parameter waste_ext::MassFlowRate = 11.9732
+  "Waste in the Valorsul, Sao Joao da Talha (Loures) bunker at t = 0 (kg)"
+  parameter waste_S0::Mass = 179559.1
+  "Municipality-wide outdoor climate"
   climate = LisbonClimate(day_of_year = day_of_year)
   "Common electrical reference"
   ground = ElectricalComponents.Analog.Basic.Ground()
+  "REN grid supply point"
+  gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
   "Ajuda (Ocidental)"
-  ajuda = CoupledParish(households = 6560, E_annual = 7.6371e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 460554.0, E_batt = 921109.0, P_batt = 230277.0, Q_daily = 4020, z = 109.3, h0_water = 157.36, capacity = 41412.0, district(N_ext = 14306.0), ev(P_ext = 143060.0))
+  ajuda = CoupledParish(residents = 14306, households = 6560, E_annual = 7.6371e10, t_week = t_week, T_in0 = T_in0, P_peak = 460554.0, E_batt = 921109.0, P_batt = 230277.0, Q_daily = 4020, z = 109.3, h0_water = 157.348, jobs = 6400.0, f_out = 0.3927, district(N_ext = 14306.0), ev(P_ext = 143060.0))
   "Alcântara (Ocidental)"
-  alcantara = CoupledParish(households = 6673, E_annual = 7.5927e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 468488.0, E_batt = 936975.0, P_batt = 234244.0, Q_daily = 3892, z = 78.3, h0_water = 121.23, capacity = 61300.0, district(N_ext = 13850.0), ev(P_ext = 138500.0))
+  alcantara = CoupledParish(residents = 13850, households = 6673, E_annual = 7.5927e10, t_week = t_week, T_in0 = T_in0, P_peak = 468488.0, E_batt = 936975.0, P_batt = 234244.0, Q_daily = 3892, z = 78.3, h0_water = 121.219, jobs = 16800.0, f_out = 0.4381, district(N_ext = 13850.0), ev(P_ext = 138500.0))
   "Alvalade (Avenidas Novas/Centro)"
-  alvalade = CoupledParish(households = 14767, E_annual = 1.75426e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.036739e6, E_batt = 2.073477e6, P_batt = 518369.0, Q_daily = 9360, z = 87.4, h0_water = 127.14, capacity = 132618.0, district(N_ext = 33309.0), ev(P_ext = 333090.0))
+  alvalade = CoupledParish(residents = 33309, households = 14767, E_annual = 1.75426e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.036739e6, E_batt = 2.073477e6, P_batt = 518369.0, Q_daily = 9360, z = 87.4, h0_water = 127.214, jobs = 33000.0, f_out = 0.444, district(N_ext = 33309.0), ev(P_ext = 333090.0))
   "Areeiro (Avenidas Novas/Centro)"
-  areeiro = CoupledParish(households = 9453, E_annual = 1.1065e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 663662.0, E_batt = 1.327323e6, P_batt = 331831.0, Q_daily = 5946, z = 77.9, h0_water = 125.15, capacity = 80920.0, district(N_ext = 21160.0), ev(P_ext = 211600.0))
+  areeiro = CoupledParish(residents = 21160, households = 9453, E_annual = 1.1065e11, t_week = t_week, T_in0 = T_in0, P_peak = 663662.0, E_batt = 1.327323e6, P_batt = 331831.0, Q_daily = 5946, z = 77.9, h0_water = 125.056, jobs = 19300.0, f_out = 0.4505, district(N_ext = 21160.0), ev(P_ext = 211600.0))
   "Arroios (Avenidas Novas/Centro)"
-  arroios = CoupledParish(households = 15035, E_annual = 1.74281e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.055554e6, E_batt = 2.111108e6, P_batt = 527777.0, Q_daily = 9358, z = 68.3, h0_water = 117.69, capacity = 134604.0, district(N_ext = 33302.0), ev(P_ext = 333020.0))
+  arroios = CoupledParish(residents = 33302, households = 15035, E_annual = 1.74281e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.055554e6, E_batt = 2.111108e6, P_batt = 527777.0, Q_daily = 9358, z = 68.3, h0_water = 117.738, jobs = 34000.0, f_out = 0.4898, district(N_ext = 33302.0), ev(P_ext = 333020.0))
   "Avenidas Novas (Avenidas Novas/Centro)"
-  avenidas_novas = CoupledParish(households = 10434, E_annual = 1.22438e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 732534.0, E_batt = 1.465068e6, P_batt = 366267.0, Q_daily = 6536, z = 86.4, h0_water = 119.81, capacity = 185522.0, district(N_ext = 23261.0), ev(P_ext = 232610.0))
+  avenidas_novas = CoupledParish(residents = 23261, households = 10434, E_annual = 1.22438e11, t_week = t_week, T_in0 = T_in0, P_peak = 732534.0, E_batt = 1.465068e6, P_batt = 366267.0, Q_daily = 6536, z = 86.4, h0_water = 119.829, jobs = 69500.0, f_out = 0.4574, district(N_ext = 23261.0), ev(P_ext = 232610.0))
   "Beato (Oriental)"
-  beato = CoupledParish(households = 5714, E_annual = 6.4977e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 401160.0, E_batt = 802319.0, P_batt = 200580.0, Q_daily = 3423, z = 35.3, h0_water = 93.43, capacity = 37966.0, district(N_ext = 12183.0), ev(P_ext = 121830.0))
+  beato = CoupledParish(residents = 12183, households = 5714, E_annual = 6.4977e10, t_week = t_week, T_in0 = T_in0, P_peak = 401160.0, E_batt = 802319.0, P_batt = 200580.0, Q_daily = 3423, z = 35.3, h0_water = 93.308, jobs = 6800.0, f_out = 0.403, district(N_ext = 12183.0), ev(P_ext = 121830.0))
   "Belém (Ocidental)"
-  belem = CoupledParish(households = 7155, E_annual = 8.8446e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 502327.0, E_batt = 1.004654e6, P_batt = 251164.0, Q_daily = 4649, z = 46.3, h0_water = 93.81, capacity = 73692.0, district(N_ext = 16546.0), ev(P_ext = 165460.0))
+  belem = CoupledParish(residents = 16546, households = 7155, E_annual = 8.8446e10, t_week = t_week, T_in0 = T_in0, P_peak = 502327.0, E_batt = 1.004654e6, P_batt = 251164.0, Q_daily = 4649, z = 46.3, h0_water = 93.556, jobs = 20300.0, f_out = 0.4206, district(N_ext = 16546.0), ev(P_ext = 165460.0))
   "Benfica (Norte)"
-  benfica = CoupledParish(households = 16490, E_annual = 1.90178e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.157704e6, E_batt = 2.315409e6, P_batt = 578852.0, Q_daily = 9937, z = 126.7, h0_water = 157.6, capacity = 104724.0, district(N_ext = 35362.0), ev(P_ext = 353620.0))
+  benfica = CoupledParish(residents = 35362, households = 16490, E_annual = 1.90178e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.157704e6, E_batt = 2.315409e6, P_batt = 578852.0, Q_daily = 9937, z = 126.7, h0_water = 157.689, jobs = 17000.0, f_out = 0.4079, district(N_ext = 35362.0), ev(P_ext = 353620.0))
   "Campo de Ourique (Centro Histórico)"
-  campo_de_ourique = CoupledParish(households = 10370, E_annual = 1.17165e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 728041.0, E_batt = 1.456082e6, P_batt = 364020.0, Q_daily = 6221, z = 77.7, h0_water = 121.79, capacity = 71480.0, district(N_ext = 22140.0), ev(P_ext = 221400.0))
+  campo_de_ourique = CoupledParish(residents = 22140, households = 10370, E_annual = 1.17165e11, t_week = t_week, T_in0 = T_in0, P_peak = 728041.0, E_batt = 1.456082e6, P_batt = 364020.0, Q_daily = 6221, z = 77.7, h0_water = 121.733, jobs = 13600.0, f_out = 0.4304, district(N_ext = 22140.0), ev(P_ext = 221400.0))
   "Campolide (Avenidas Novas/Centro)"
-  campolide = CoupledParish(households = 6636, E_annual = 7.837e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 465890.0, E_batt = 931780.0, P_batt = 232945.0, Q_daily = 4155, z = 79.3, h0_water = 121.3, capacity = 71374.0, district(N_ext = 14787.0), ev(P_ext = 147870.0))
+  campolide = CoupledParish(residents = 14787, households = 6636, E_annual = 7.837e10, t_week = t_week, T_in0 = T_in0, P_peak = 465890.0, E_batt = 931780.0, P_batt = 232945.0, Q_daily = 4155, z = 79.3, h0_water = 121.29, jobs = 20900.0, f_out = 0.4348, district(N_ext = 14787.0), ev(P_ext = 147870.0))
   "Carnide (Norte)"
-  carnide = CoupledParish(households = 7430, E_annual = 9.3667e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 521634.0, E_batt = 1.043268e6, P_batt = 260817.0, Q_daily = 5066, z = 100.0, h0_water = 156.31, capacity = 65656.0, district(N_ext = 18028.0), ev(P_ext = 180280.0))
+  carnide = CoupledParish(residents = 18028, households = 7430, E_annual = 9.3667e10, t_week = t_week, T_in0 = T_in0, P_peak = 521634.0, E_batt = 1.043268e6, P_batt = 260817.0, Q_daily = 5066, z = 100.0, h0_water = 156.175, jobs = 14800.0, f_out = 0.417, district(N_ext = 18028.0), ev(P_ext = 180280.0))
   "Estrela (Centro Histórico)"
-  estrela = CoupledParish(households = 8929, E_annual = 1.06312e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 626873.0, E_batt = 1.253747e6, P_batt = 313437.0, Q_daily = 5695, z = 44.1, h0_water = 93.16, capacity = 90334.0, district(N_ext = 20267.0), ev(P_ext = 202670.0))
+  estrela = CoupledParish(residents = 20267, households = 8929, E_annual = 1.06312e11, t_week = t_week, T_in0 = T_in0, P_peak = 626873.0, E_batt = 1.253747e6, P_batt = 313437.0, Q_daily = 5695, z = 44.1, h0_water = 93.183, jobs = 24900.0, f_out = 0.4515, district(N_ext = 20267.0), ev(P_ext = 202670.0))
   "Lumiar (Norte)"
-  lumiar = CoupledParish(households = 19550, E_annual = 2.40457e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.372536e6, E_batt = 2.745072e6, P_batt = 686268.0, Q_daily = 13020, z = 98.9, h0_water = 149.13, capacity = 144468.0, district(N_ext = 46334.0), ev(P_ext = 463340.0))
+  lumiar = CoupledParish(residents = 46334, households = 19550, E_annual = 2.40457e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.372536e6, E_batt = 2.745072e6, P_batt = 686268.0, Q_daily = 13020, z = 98.9, h0_water = 148.685, jobs = 25900.0, f_out = 0.462, district(N_ext = 46334.0), ev(P_ext = 463340.0))
   "Marvila (Oriental)"
-  marvila = CoupledParish(households = 14127, E_annual = 1.82269e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 991806.0, E_batt = 1.983613e6, P_batt = 495903.0, Q_daily = 9970, z = 54.0, h0_water = 88.72, capacity = 97558.0, district(N_ext = 35479.0), ev(P_ext = 354790.0))
+  marvila = CoupledParish(residents = 35479, households = 14127, E_annual = 1.82269e11, t_week = t_week, T_in0 = T_in0, P_peak = 991806.0, E_batt = 1.983613e6, P_batt = 495903.0, Q_daily = 9970, z = 54.0, h0_water = 88.435, jobs = 13300.0, f_out = 0.3713, district(N_ext = 35479.0), ev(P_ext = 354790.0))
   "Misericórdia (Centro Histórico)"
-  misericordia = CoupledParish(households = 4864, E_annual = 5.2399e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 341484.0, E_batt = 682968.0, P_batt = 170742.0, Q_daily = 2714, z = 40.8, h0_water = 93.95, capacity = 67316.0, district(N_ext = 9658.0), ev(P_ext = 96580.0))
+  misericordia = CoupledParish(residents = 9658, households = 4864, E_annual = 5.2399e10, t_week = t_week, T_in0 = T_in0, P_peak = 341484.0, E_batt = 682968.0, P_batt = 170742.0, Q_daily = 2714, z = 40.8, h0_water = 93.917, jobs = 24000.0, f_out = 0.4524, district(N_ext = 9658.0), ev(P_ext = 96580.0))
   "Olivais (Oriental)"
-  olivais = CoupledParish(households = 13986, E_annual = 1.70394e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 981907.0, E_batt = 1.963815e6, P_batt = 490954.0, Q_daily = 9042, z = 82.8, h0_water = 123.9, capacity = 108358.0, district(N_ext = 32179.0), ev(P_ext = 321790.0))
+  olivais = CoupledParish(residents = 32179, households = 13986, E_annual = 1.70394e11, t_week = t_week, T_in0 = T_in0, P_peak = 981907.0, E_batt = 1.963815e6, P_batt = 490954.0, Q_daily = 9042, z = 82.8, h0_water = 123.737, jobs = 22000.0, f_out = 0.4024, district(N_ext = 32179.0), ev(P_ext = 321790.0))
   "Parque das Nações (Oriental)"
-  parque_das_nacoes = CoupledParish(households = 9023, E_annual = 1.15898e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 633473.0, E_batt = 1.266946e6, P_batt = 316736.0, Q_daily = 6289, z = 11.7, h0_water = 55.45, capacity = 125164.0, district(N_ext = 22382.0), ev(P_ext = 223820.0))
+  parque_das_nacoes = CoupledParish(residents = 22382, households = 9023, E_annual = 1.15898e11, t_week = t_week, T_in0 = T_in0, P_peak = 633473.0, E_batt = 1.266946e6, P_batt = 316736.0, Q_daily = 6289, z = 11.7, h0_water = 54.959, jobs = 40200.0, f_out = 0.4506, district(N_ext = 22382.0), ev(P_ext = 223820.0))
   "Penha de França (Centro Histórico)"
-  penha_de_franca = CoupledParish(households = 13245, E_annual = 1.50453e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 929884.0, E_batt = 1.859769e6, P_batt = 464942.0, Q_daily = 8001, z = 61.4, h0_water = 115.92, capacity = 76750.0, district(N_ext = 28475.0), ev(P_ext = 284750.0))
+  penha_de_franca = CoupledParish(residents = 28475, households = 13245, E_annual = 1.50453e11, t_week = t_week, T_in0 = T_in0, P_peak = 929884.0, E_batt = 1.859769e6, P_batt = 464942.0, Q_daily = 8001, z = 61.4, h0_water = 115.822, jobs = 9900.0, f_out = 0.4488, district(N_ext = 28475.0), ev(P_ext = 284750.0))
   "Santa Clara (Norte)"
-  santa_clara = CoupledParish(households = 9214, E_annual = 1.20355e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 646882.0, E_batt = 1.293764e6, P_batt = 323441.0, Q_daily = 6644, z = 113.6, h0_water = 152.19, capacity = 58090.0, district(N_ext = 23645.0), ev(P_ext = 236450.0))
+  santa_clara = CoupledParish(residents = 23645, households = 9214, E_annual = 1.20355e11, t_week = t_week, T_in0 = T_in0, P_peak = 646882.0, E_batt = 1.293764e6, P_batt = 323441.0, Q_daily = 6644, z = 113.6, h0_water = 151.488, jobs = 5400.0, f_out = 0.3839, district(N_ext = 23645.0), ev(P_ext = 236450.0))
   "Santa Maria Maior (Centro Histórico)"
-  santa_maria_maior = CoupledParish(households = 4545, E_annual = 5.3139e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 319088.0, E_batt = 638177.0, P_batt = 159544.0, Q_daily = 2824, z = 33.4, h0_water = 93.74, capacity = 101102.0, district(N_ext = 10051.0), ev(P_ext = 100510.0))
+  santa_maria_maior = CoupledParish(residents = 10051, households = 4545, E_annual = 5.3139e10, t_week = t_week, T_in0 = T_in0, P_peak = 319088.0, E_batt = 638177.0, P_batt = 159544.0, Q_daily = 2824, z = 33.4, h0_water = 93.704, jobs = 40500.0, f_out = 0.4492, district(N_ext = 10051.0), ev(P_ext = 100510.0))
   "Santo António (Avenidas Novas/Centro)"
-  santo_antonio = CoupledParish(households = 5163, E_annual = 5.8881e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 362476.0, E_batt = 724952.0, P_batt = 181238.0, Q_daily = 3108, z = 64.2, h0_water = 120.68, capacity = 117320.0, district(N_ext = 11060.0), ev(P_ext = 110600.0))
+  santo_antonio = CoupledParish(residents = 11060, households = 5163, E_annual = 5.8881e10, t_week = t_week, T_in0 = T_in0, P_peak = 362476.0, E_batt = 724952.0, P_batt = 181238.0, Q_daily = 3108, z = 64.2, h0_water = 120.649, jobs = 47600.0, f_out = 0.4759, district(N_ext = 11060.0), ev(P_ext = 110600.0))
   "São Domingos de Benfica (Norte)"
-  sao_domingos_de_benfica = CoupledParish(households = 15852, E_annual = 1.81056e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.112913e6, E_batt = 2.225825e6, P_batt = 556456.0, Q_daily = 9575, z = 88.7, h0_water = 128.0, capacity = 120952.0, district(N_ext = 34076.0), ev(P_ext = 340760.0))
+  sao_domingos_de_benfica = CoupledParish(residents = 34076, households = 15852, E_annual = 1.81056e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.112913e6, E_batt = 2.225825e6, P_batt = 556456.0, Q_daily = 9575, z = 88.7, h0_water = 128.09, jobs = 26400.0, f_out = 0.454, district(N_ext = 34076.0), ev(P_ext = 340760.0))
   "São Vicente (Centro Histórico)"
-  sao_vicente = CoupledParish(households = 6928, E_annual = 7.519e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 486390.0, E_batt = 972781.0, P_batt = 243195.0, Q_daily = 3922, z = 58.3, h0_water = 93.41, capacity = 42512.0, district(N_ext = 13956.0), ev(P_ext = 139560.0))
+  sao_vicente = CoupledParish(residents = 13956, households = 6928, E_annual = 7.519e10, t_week = t_week, T_in0 = T_in0, P_peak = 486390.0, E_batt = 972781.0, P_batt = 243195.0, Q_daily = 3922, z = 58.3, h0_water = 93.375, jobs = 7300.0, f_out = 0.4602, district(N_ext = 13956.0), ev(P_ext = 139560.0))
   "Primary substation Alto de Sao Joao (Oriental)"
-  se_alto_sao_joao = PowerSubstation()
+  se_alto_sao_joao = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Alto de Sao Joao (Oriental) to Penha de França"
   pf_se_alto_sao_joao = PowerFeeder(length = 500.0, n_parallel = 40.0)
   "Primary substation Sete Rios (Benfica)"
-  se_sete_rios = PowerSubstation()
+  se_sete_rios = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Sete Rios (Benfica) to São Domingos de Benfica"
   pf_se_sete_rios = PowerFeeder(length = 500.0, n_parallel = 40.0)
   "Primary substation Alcantara (Zona Ocidental)"
-  se_alcantara = PowerSubstation()
+  se_alcantara = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Alcantara (Zona Ocidental) to Alcântara"
   pf_se_alcantara = PowerFeeder(length = 500.0, n_parallel = 40.0)
   "Primary substation Lumiar (Norte)"
-  se_lumiar = PowerSubstation()
+  se_lumiar = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Lumiar (Norte) to Lumiar"
   pf_se_lumiar = PowerFeeder(length = 500.0, n_parallel = 40.0)
   "Primary substation Avenida (Centro)"
-  se_avenida = PowerSubstation()
+  se_avenida = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Avenida (Centro) to Santo António"
   pf_se_avenida = PowerFeeder(length = 500.0, n_parallel = 40.0)
   "Primary substation Cabo Ruivo (Olivais / Parque das Nacoes)"
-  se_cabo_ruivo = PowerSubstation()
+  se_cabo_ruivo = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Cabo Ruivo (Olivais / Parque das Nacoes) to Olivais"
   pf_se_cabo_ruivo = PowerFeeder(length = 500.0, n_parallel = 40.0)
   "10 kV feeder Ajuda - Alcântara"
@@ -220,24 +229,24 @@ component LisbonCoupled
   "Alviela aqueduct (Olhos de Agua)"
   src_alviela = WaterSource(h_source = 90.0)
   "Reservoir Monsanto (Zona Superior)"
-  res_monsanto = WaterReservoir(area = 18241.0, h0 = 4.0, z_base = 156.0)
-  "Aqueduct main src_castelo_do_bode to res_monsanto, sized for the mean zone demand"
+  res_monsanto = WaterReservoir(area = 18241.0, h0 = 3.9217, z_base = 156.0)
+  "Aqueduct main src_castelo_do_bode to res_monsanto, sized for the mean zone demand at mean level 4.0 m"
   aq_res_monsanto = WaterMain(R = 69.00063)
   "Reservoir Campo de Ourique (Zona Alta, west)"
-  res_campo_de_ourique = WaterReservoir(area = 19459.0, h0 = 4.0, z_base = 118.0)
-  "Aqueduct main src_castelo_do_bode to res_campo_de_ourique, sized for the mean zone demand"
+  res_campo_de_ourique = WaterReservoir(area = 19459.0, h0 = 3.9184, z_base = 118.0)
+  "Aqueduct main src_castelo_do_bode to res_campo_de_ourique, sized for the mean zone demand at mean level 4.0 m"
   aq_res_campo_de_ourique = WaterMain(R = 140.7693)
   "Reservoir Telheiras (Zona Alta, north; VFX-Telheiras main)"
-  res_telheiras = WaterReservoir(area = 15995.0, h0 = 4.0, z_base = 126.0)
-  "Aqueduct main src_castelo_do_bode to res_telheiras, sized for the mean zone demand"
+  res_telheiras = WaterReservoir(area = 15995.0, h0 = 3.9164, z_base = 126.0)
+  "Aqueduct main src_castelo_do_bode to res_telheiras, sized for the mean zone demand at mean level 4.0 m"
   aq_res_telheiras = WaterMain(R = 162.3634)
   "Reservoir Mae d'Agua das Amoreiras (Zona Media)"
-  res_amoreiras = WaterReservoir(area = 15652.0, h0 = 4.0, z_base = 90.0)
-  "Aqueduct main src_castelo_do_bode to res_amoreiras, sized for the mean zone demand"
+  res_amoreiras = WaterReservoir(area = 15652.0, h0 = 3.9196, z_base = 90.0)
+  "Aqueduct main src_castelo_do_bode to res_amoreiras, sized for the mean zone demand at mean level 4.0 m"
   aq_res_amoreiras = WaterMain(R = 638.9535)
   "Reservoir Barbadinhos (Zona Baixa, Alviela aqueduct end)"
-  res_barbadinhos = WaterReservoir(area = 2965.0, h0 = 4.0, z_base = 55.0)
-  "Aqueduct main src_alviela to res_barbadinhos, sized for the mean zone demand"
+  res_barbadinhos = WaterReservoir(area = 2965.0, h0 = 3.9254, z_base = 55.0)
+  "Aqueduct main src_alviela to res_barbadinhos, sized for the mean zone demand at mean level 4.0 m"
   aq_res_barbadinhos = WaterMain(R = 700.5648)
   "Trunk main res_monsanto to Ajuda"
   wm_res_monsanto_ajuda = WaterMain(R = 26.64299)
@@ -396,9 +405,9 @@ component LisbonCoupled
   "Distribution main Santa Maria Maior - São Vicente"
   wm_santa_maria_maior_sao_vicente = WaterMain(R = 1417.364)
   "Valorsul, Sao Joao da Talha (Loures)"
-  valorsul = WasteTreatmentPlant(capacity = 23.0)
+  valorsul = WasteTreatmentPlant(capacity = 23.33, S_cap = 6.048e6, m_ext = waste_ext, S0 = waste_S0)
   "Waste unloaded at Valorsul, Sao Joao da Talha (Loures) by the agent trucks"
-  trucks = CoupledWasteInflow(m_ext = 9.018647)
+  trucks = CoupledWasteInflow(m_ext = 9.018645)
   "Base (non-HVAC) electricity of all parishes since the start (J)"
   variable E_base::Energy
   "HVAC electricity of all parishes since the start (J)"
@@ -415,6 +424,8 @@ component LisbonCoupled
   variable P_net::Power
   "Total power delivered by the substations (W)"
   variable P_substations::Power
+  "Power delivered by the REN grid supply point (W)"
+  variable P_gsp::Power
   "Total feeder losses (W)"
   variable P_loss::Power
   "Total rooftop PV output (W)"
@@ -439,7 +450,7 @@ component LisbonCoupled
   variable people_total::Real
   "Waste unloaded by the agent trucks since the start (kg)"
   variable waste_delivered::Mass
-  "Waste delivered minus waste in the bunker and processed (kg)"
+  "Waste delivered plus external deliveries minus waste in the bunker and processed (kg)"
   variable waste_balance::Mass
 relations
   initial E_base = 0
@@ -480,7 +491,8 @@ relations
   connect(santo_antonio.p, pf_se_avenida.n, pf_arroios_santo_antonio.n, pf_avenidas_novas_santo_antonio.n, pf_campo_de_ourique_santo_antonio.n, pf_campolide_santo_antonio.n, pf_misericordia_santo_antonio.n, pf_santa_maria_maior_santo_antonio.n)
   connect(sao_domingos_de_benfica.p, pf_se_sete_rios.n, pf_alvalade_sao_domingos_de_benfica.n, pf_avenidas_novas_sao_domingos_de_benfica.n, pf_benfica_sao_domingos_de_benfica.n, pf_campolide_sao_domingos_de_benfica.n, pf_carnide_sao_domingos_de_benfica.n, pf_lumiar_sao_domingos_de_benfica.n)
   connect(sao_vicente.p, pf_arroios_sao_vicente.n, pf_penha_de_franca_sao_vicente.n, pf_santa_maria_maior_sao_vicente.n)
-  connect(ground.g, se_alto_sao_joao.n, se_sete_rios.n, se_alcantara.n, se_lumiar.n, se_avenida.n, se_cabo_ruivo.n, ajuda.n, alcantara.n, alvalade.n, areeiro.n, arroios.n, avenidas_novas.n, beato.n, belem.n, benfica.n, campo_de_ourique.n, campolide.n, carnide.n, estrela.n, lumiar.n, marvila.n, misericordia.n, olivais.n, parque_das_nacoes.n, penha_de_franca.n, santa_clara.n, santa_maria_maior.n, santo_antonio.n, sao_domingos_de_benfica.n, sao_vicente.n)
+  connect(gsp.p, se_alto_sao_joao.hv_p, se_sete_rios.hv_p, se_alcantara.hv_p, se_lumiar.hv_p, se_avenida.hv_p, se_cabo_ruivo.hv_p)
+  connect(ground.g, gsp.n, se_alto_sao_joao.hv_n, se_sete_rios.hv_n, se_alcantara.hv_n, se_lumiar.hv_n, se_avenida.hv_n, se_cabo_ruivo.hv_n, se_alto_sao_joao.n, se_sete_rios.n, se_alcantara.n, se_lumiar.n, se_avenida.n, se_cabo_ruivo.n, ajuda.n, alcantara.n, alvalade.n, areeiro.n, arroios.n, avenidas_novas.n, beato.n, belem.n, benfica.n, campo_de_ourique.n, campolide.n, carnide.n, estrela.n, lumiar.n, marvila.n, misericordia.n, olivais.n, parque_das_nacoes.n, penha_de_franca.n, santa_clara.n, santa_maria_maior.n, santo_antonio.n, sao_domingos_de_benfica.n, sao_vicente.n)
   connect(src_castelo_do_bode.port, aq_res_monsanto.a, aq_res_campo_de_ourique.a, aq_res_telheiras.a, aq_res_amoreiras.a)
   connect(src_alviela.port, aq_res_barbadinhos.a)
   connect(res_monsanto.port, aq_res_monsanto.b, wm_res_monsanto_ajuda.a, wm_res_monsanto_benfica.a, wm_res_monsanto_carnide.a, wm_res_monsanto_lumiar.a, wm_res_monsanto_santa_clara.a)
@@ -521,6 +533,7 @@ relations
   P_net = ajuda.P_net + alcantara.P_net + alvalade.P_net + areeiro.P_net + arroios.P_net + avenidas_novas.P_net + beato.P_net + belem.P_net + benfica.P_net + campo_de_ourique.P_net + campolide.P_net + carnide.P_net + estrela.P_net + lumiar.P_net + marvila.P_net + misericordia.P_net + olivais.P_net + parque_das_nacoes.P_net + penha_de_franca.P_net + santa_clara.P_net + santa_maria_maior.P_net + santo_antonio.P_net + sao_domingos_de_benfica.P_net + sao_vicente.P_net
   P_pv = ajuda.P_pv + alcantara.P_pv + alvalade.P_pv + areeiro.P_pv + arroios.P_pv + avenidas_novas.P_pv + beato.P_pv + belem.P_pv + benfica.P_pv + campo_de_ourique.P_pv + campolide.P_pv + carnide.P_pv + estrela.P_pv + lumiar.P_pv + marvila.P_pv + misericordia.P_pv + olivais.P_pv + parque_das_nacoes.P_pv + penha_de_franca.P_pv + santa_clara.P_pv + santa_maria_maior.P_pv + santo_antonio.P_pv + sao_domingos_de_benfica.P_pv + sao_vicente.P_pv
   P_substations = se_alto_sao_joao.P + se_sete_rios.P + se_alcantara.P + se_lumiar.P + se_avenida.P + se_cabo_ruivo.P
+  P_gsp = gsp.P
   P_loss = pf_se_alto_sao_joao.P_loss + pf_se_sete_rios.P_loss + pf_se_alcantara.P_loss + pf_se_lumiar.P_loss + pf_se_avenida.P_loss + pf_se_cabo_ruivo.P_loss + pf_ajuda_alcantara.P_loss + pf_ajuda_belem.P_loss + pf_ajuda_benfica.P_loss + pf_alcantara_belem.P_loss + pf_alcantara_benfica.P_loss + pf_alcantara_campo_de_ourique.P_loss + pf_alcantara_campolide.P_loss + pf_alcantara_estrela.P_loss + pf_alvalade_areeiro.P_loss + pf_alvalade_avenidas_novas.P_loss + pf_alvalade_lumiar.P_loss + pf_alvalade_marvila.P_loss + pf_alvalade_olivais.P_loss + pf_alvalade_sao_domingos_de_benfica.P_loss + pf_areeiro_arroios.P_loss + pf_areeiro_avenidas_novas.P_loss + pf_areeiro_beato.P_loss + pf_areeiro_marvila.P_loss + pf_areeiro_penha_de_franca.P_loss + pf_arroios_avenidas_novas.P_loss + pf_arroios_penha_de_franca.P_loss + pf_arroios_santa_maria_maior.P_loss + pf_arroios_santo_antonio.P_loss + pf_arroios_sao_vicente.P_loss + pf_avenidas_novas_campolide.P_loss + pf_avenidas_novas_santo_antonio.P_loss + pf_avenidas_novas_sao_domingos_de_benfica.P_loss + pf_beato_marvila.P_loss + pf_beato_penha_de_franca.P_loss + pf_belem_benfica.P_loss + pf_benfica_campolide.P_loss + pf_benfica_carnide.P_loss + pf_benfica_sao_domingos_de_benfica.P_loss + pf_campo_de_ourique_campolide.P_loss + pf_campo_de_ourique_estrela.P_loss + pf_campo_de_ourique_misericordia.P_loss + pf_campo_de_ourique_santo_antonio.P_loss + pf_campolide_santo_antonio.P_loss + pf_campolide_sao_domingos_de_benfica.P_loss + pf_carnide_lumiar.P_loss + pf_carnide_sao_domingos_de_benfica.P_loss + pf_estrela_misericordia.P_loss + pf_lumiar_olivais.P_loss + pf_lumiar_santa_clara.P_loss + pf_lumiar_sao_domingos_de_benfica.P_loss + pf_marvila_olivais.P_loss + pf_marvila_parque_das_nacoes.P_loss + pf_misericordia_santa_maria_maior.P_loss + pf_misericordia_santo_antonio.P_loss + pf_olivais_parque_das_nacoes.P_loss + pf_olivais_santa_clara.P_loss + pf_penha_de_franca_sao_vicente.P_loss + pf_santa_maria_maior_santo_antonio.P_loss + pf_santa_maria_maior_sao_vicente.P_loss
   E_balance = se_alto_sao_joao.E + se_sete_rios.E + se_alcantara.E + se_lumiar.E + se_avenida.E + se_cabo_ruivo.E - (ajuda.load.E + alcantara.load.E + alvalade.load.E + areeiro.load.E + arroios.load.E + avenidas_novas.load.E + beato.load.E + belem.load.E + benfica.load.E + campo_de_ourique.load.E + campolide.load.E + carnide.load.E + estrela.load.E + lumiar.load.E + marvila.load.E + misericordia.load.E + olivais.load.E + parque_das_nacoes.load.E + penha_de_franca.load.E + santa_clara.load.E + santa_maria_maior.load.E + santo_antonio.load.E + sao_domingos_de_benfica.load.E + sao_vicente.load.E) - (pf_se_alto_sao_joao.E_loss + pf_se_sete_rios.E_loss + pf_se_alcantara.E_loss + pf_se_lumiar.E_loss + pf_se_avenida.E_loss + pf_se_cabo_ruivo.E_loss + pf_ajuda_alcantara.E_loss + pf_ajuda_belem.E_loss + pf_ajuda_benfica.E_loss + pf_alcantara_belem.E_loss + pf_alcantara_benfica.E_loss + pf_alcantara_campo_de_ourique.E_loss + pf_alcantara_campolide.E_loss + pf_alcantara_estrela.E_loss + pf_alvalade_areeiro.E_loss + pf_alvalade_avenidas_novas.E_loss + pf_alvalade_lumiar.E_loss + pf_alvalade_marvila.E_loss + pf_alvalade_olivais.E_loss + pf_alvalade_sao_domingos_de_benfica.E_loss + pf_areeiro_arroios.E_loss + pf_areeiro_avenidas_novas.E_loss + pf_areeiro_beato.E_loss + pf_areeiro_marvila.E_loss + pf_areeiro_penha_de_franca.E_loss + pf_arroios_avenidas_novas.E_loss + pf_arroios_penha_de_franca.E_loss + pf_arroios_santa_maria_maior.E_loss + pf_arroios_santo_antonio.E_loss + pf_arroios_sao_vicente.E_loss + pf_avenidas_novas_campolide.E_loss + pf_avenidas_novas_santo_antonio.E_loss + pf_avenidas_novas_sao_domingos_de_benfica.E_loss + pf_beato_marvila.E_loss + pf_beato_penha_de_franca.E_loss + pf_belem_benfica.E_loss + pf_benfica_campolide.E_loss + pf_benfica_carnide.E_loss + pf_benfica_sao_domingos_de_benfica.E_loss + pf_campo_de_ourique_campolide.E_loss + pf_campo_de_ourique_estrela.E_loss + pf_campo_de_ourique_misericordia.E_loss + pf_campo_de_ourique_santo_antonio.E_loss + pf_campolide_santo_antonio.E_loss + pf_campolide_sao_domingos_de_benfica.E_loss + pf_carnide_lumiar.E_loss + pf_carnide_sao_domingos_de_benfica.E_loss + pf_estrela_misericordia.E_loss + pf_lumiar_olivais.E_loss + pf_lumiar_santa_clara.E_loss + pf_lumiar_sao_domingos_de_benfica.E_loss + pf_marvila_olivais.E_loss + pf_marvila_parque_das_nacoes.E_loss + pf_misericordia_santa_maria_maior.E_loss + pf_misericordia_santo_antonio.E_loss + pf_olivais_parque_das_nacoes.E_loss + pf_olivais_santa_clara.E_loss + pf_penha_de_franca_sao_vicente.E_loss + pf_santa_maria_maior_santo_antonio.E_loss + pf_santa_maria_maior_sao_vicente.E_loss)
   der(V_violation) = max(0, (1 - V_band) * V_nom - ajuda.load.v) + max(0, ajuda.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - alcantara.load.v) + max(0, alcantara.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - alvalade.load.v) + max(0, alvalade.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - areeiro.load.v) + max(0, areeiro.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - arroios.load.v) + max(0, arroios.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - avenidas_novas.load.v) + max(0, avenidas_novas.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - beato.load.v) + max(0, beato.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - belem.load.v) + max(0, belem.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - benfica.load.v) + max(0, benfica.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - campo_de_ourique.load.v) + max(0, campo_de_ourique.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - campolide.load.v) + max(0, campolide.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - carnide.load.v) + max(0, carnide.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - estrela.load.v) + max(0, estrela.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - lumiar.load.v) + max(0, lumiar.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - marvila.load.v) + max(0, marvila.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - misericordia.load.v) + max(0, misericordia.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - olivais.load.v) + max(0, olivais.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - parque_das_nacoes.load.v) + max(0, parque_das_nacoes.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - penha_de_franca.load.v) + max(0, penha_de_franca.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - santa_clara.load.v) + max(0, santa_clara.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - santa_maria_maior.load.v) + max(0, santa_maria_maior.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - santo_antonio.load.v) + max(0, santo_antonio.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - sao_domingos_de_benfica.load.v) + max(0, sao_domingos_de_benfica.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - sao_vicente.load.v) + max(0, sao_vicente.load.v - (1 + V_band) * V_nom)
@@ -533,5 +546,5 @@ relations
   people_exchanged = ajuda.district.C_ext + alcantara.district.C_ext + alvalade.district.C_ext + areeiro.district.C_ext + arroios.district.C_ext + avenidas_novas.district.C_ext + beato.district.C_ext + belem.district.C_ext + benfica.district.C_ext + campo_de_ourique.district.C_ext + campolide.district.C_ext + carnide.district.C_ext + estrela.district.C_ext + lumiar.district.C_ext + marvila.district.C_ext + misericordia.district.C_ext + olivais.district.C_ext + parque_das_nacoes.district.C_ext + penha_de_franca.district.C_ext + santa_clara.district.C_ext + santa_maria_maior.district.C_ext + santo_antonio.district.C_ext + sao_domingos_de_benfica.district.C_ext + sao_vicente.district.C_ext
   people_total = people_present - people_exchanged
   waste_delivered = trucks.M_delivered
-  waste_balance = waste_delivered - (valorsul.S - valorsul.S0) - valorsul.M_processed
+  waste_balance = waste_delivered - (valorsul.S - valorsul.S0) - valorsul.M_processed + valorsul.M_external
 end

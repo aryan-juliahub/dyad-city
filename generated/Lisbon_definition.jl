@@ -5,17 +5,19 @@
 
 
 @doc Markdown.doc"""
-   Lisbon(; name, day_of_year, t_week, T_in0, hvac_share, V_nom, V_band, __overrides)
+   Lisbon(; name, day_of_year, t_week, T_in0, V_nom, V_band, V_hv, R_gsp, waste_ext, waste_S0, out_modelled, inflow_gw_ponte_25_abril, inflow_gw_ponte_vasco_da_gama, inflow_gw_a1_norte, inflow_gw_a5_cascais, inflow_gw_ic19_sintra, inflow_gw_a8_oeste, __overrides)
 
 The city of Lisbon: all 24 freguesias wired into four city networks.
 
 One `LisbonClimate` drives every parish. Power: 6 primary substations feed
 their host parishes, and a `PowerFeeder` along each of the 54 adjacency edges
-meshes the 10 kV distribution. Water: EPAL sources fill 5 zone
+meshes the 10 kV distribution. The substations hang off one REN grid supply point
+(`gsp`, stiff unless `R_gsp > 0`), whose `p` pin is the municipality's HV bus.
+Water: bulk sources fill 5 zone
 reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
 on every adjacency edge distribute it. Mobility: a road on every edge, 20
-metro links along the four Metro lines and 6 commuter gateways.
-Waste: one overnight collection route per parish to the Valorsul plant.
+rail/metro links and 6 commuter gateways (inflows set by `inflow_<gateway>`).
+Waste: one overnight collection route per parish to the Valorsul, Sao Joao da Talha (Loures) plant.
 City-level balance variables (people, water, waste, energy) and integrated voltage
 and pressure violations are computed for the tests.
 
@@ -26,9 +28,19 @@ and pressure violations are computed for the tests.
 | `day_of_year`         | Day of year at time = 0 (1 = 1 January)                         | --  |   15.0 |
 | `t_week`         | Time since Monday 00:00 at simulation time 0 (s)                         | s  |   0.0 |
 | `T_in0`         | Initial indoor temperature of every housing stock (K)                         | K  |   291.65 |
-| `hvac_share`         | Share of parish electricity used for heating and cooling (1)                         | 1  |   0.15 |
 | `V_nom`         | Nominal bus voltage for the voltage-band check (V)                         | V  |   10000.0 |
 | `V_band`         | Allowed relative deviation of bus voltages (1)                         | 1  |   0.1 |
+| `V_hv`         | Open-circuit voltage of the REN grid supply point (V)                         | V  |   60000.0 |
+| `R_gsp`         | Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff                         | Ω  |   0.0 |
+| `waste_ext`         | Waste delivered to Valorsul, Sao Joao da Talha (Loures) by municipalities outside this component (kg/s)                         | kg/s  |   11.9732 |
+| `waste_S0`         | Waste in the Valorsul, Sao Joao da Talha (Loures) bunker at t = 0 (kg)                         | kg  |   466313.0 |
+| `out_modelled`         | Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)                         | --  |   0.0 |
+| `inflow_gw_ponte_25_abril`         | Commuters entering through Ponte 25 de Abril (A2) (people/day, negative = net outflow)                         | --  |   56505.0 |
+| `inflow_gw_ponte_vasco_da_gama`         | Commuters entering through Ponte Vasco da Gama (people/day, negative = net outflow)                         | --  |   23519.0 |
+| `inflow_gw_a1_norte`         | Commuters entering through A1 Norte (people/day, negative = net outflow)                         | --  |   77716.0 |
+| `inflow_gw_a5_cascais`         | Commuters entering through A5 Cascais (Duarte Pacheco) (people/day, negative = net outflow)                         | --  |   61557.0 |
+| `inflow_gw_ic19_sintra`         | Commuters entering through IC19 Sintra / 2a Circular (people/day, negative = net outflow)                         | --  |   51554.0 |
+| `inflow_gw_a8_oeste`         | Commuters entering through A8 / IC17 north (Calcada de Carriche) (people/day, negative = net outflow)                         | --  |   51554.0 |
 
 ## Variables
 
@@ -42,6 +54,7 @@ and pressure violations are computed for the tests.
 | `E_balance`         | Substation energy minus parish load energy minus feeder losses (J)                         | J  |
 | `P_net`         | Total net parish load (W)                         | W  |
 | `P_substations`         | Total power delivered by the substations (W)                         | W  |
+| `P_gsp`         | Power delivered by the REN grid supply point (W)                         | W  |
 | `P_loss`         | Total feeder losses (W)                         | W  |
 | `P_pv`         | Total rooftop PV output (W)                         | W  |
 | `V_violation`         | Integrated bus-voltage excursion outside V_nom (1 +- V_band) (V.s)                         | V.s  |
@@ -52,9 +65,9 @@ and pressure violations are computed for the tests.
 | `people_present`         | People present in all parishes (people)                         | --  |
 | `people_target`         | Occupancy the parishes aim for at this hour, summed (people)                         | --  |
 | `waste_generated`         | Waste generated by all parishes since the start (kg)                         | kg  |
-| `waste_balance`         | Waste generated minus waste in bins, in the bunker and processed (kg)                         | kg  |
+| `waste_balance`         | Waste generated plus external deliveries minus waste in bins, in the bunker and processed (kg)                         | kg  |
 """
-@component function Lisbon(; name = nothing, var"day_of_year"=Float64(15.0), var"t_week"=Float64(0.0), var"T_in0"=291.65, var"hvac_share"=0.15, var"V_nom"=Float64(10000.0), var"V_band"=0.1, __overrides = Dict{String, Any}())
+@component function Lisbon(; name = nothing, var"day_of_year"=Float64(15.0), var"t_week"=Float64(0.0), var"T_in0"=291.65, var"V_nom"=Float64(10000.0), var"V_band"=0.1, var"V_hv"=Float64(60000.0), var"R_gsp"=Float64(0.0), var"waste_ext"=11.9732, var"waste_S0"=Float64(466313.0), var"out_modelled"=Float64(0.0), var"inflow_gw_ponte_25_abril"=Float64(56505.0), var"inflow_gw_ponte_vasco_da_gama"=Float64(23519.0), var"inflow_gw_a1_norte"=Float64(77716.0), var"inflow_gw_a5_cascais"=Float64(61557.0), var"inflow_gw_ic19_sintra"=Float64(51554.0), var"inflow_gw_a8_oeste"=Float64(51554.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -76,9 +89,19 @@ and pressure violations are computed for the tests.
   haskey(__overrides, "day_of_year") && (day_of_year = pop!(__overrides, "day_of_year"))
   haskey(__overrides, "t_week") && (t_week = pop!(__overrides, "t_week"))
   haskey(__overrides, "T_in0") && (T_in0 = pop!(__overrides, "T_in0"))
-  haskey(__overrides, "hvac_share") && (hvac_share = pop!(__overrides, "hvac_share"))
   haskey(__overrides, "V_nom") && (V_nom = pop!(__overrides, "V_nom"))
   haskey(__overrides, "V_band") && (V_band = pop!(__overrides, "V_band"))
+  haskey(__overrides, "V_hv") && (V_hv = pop!(__overrides, "V_hv"))
+  haskey(__overrides, "R_gsp") && (R_gsp = pop!(__overrides, "R_gsp"))
+  haskey(__overrides, "waste_ext") && (waste_ext = pop!(__overrides, "waste_ext"))
+  haskey(__overrides, "waste_S0") && (waste_S0 = pop!(__overrides, "waste_S0"))
+  haskey(__overrides, "out_modelled") && (out_modelled = pop!(__overrides, "out_modelled"))
+  haskey(__overrides, "inflow_gw_ponte_25_abril") && (inflow_gw_ponte_25_abril = pop!(__overrides, "inflow_gw_ponte_25_abril"))
+  haskey(__overrides, "inflow_gw_ponte_vasco_da_gama") && (inflow_gw_ponte_vasco_da_gama = pop!(__overrides, "inflow_gw_ponte_vasco_da_gama"))
+  haskey(__overrides, "inflow_gw_a1_norte") && (inflow_gw_a1_norte = pop!(__overrides, "inflow_gw_a1_norte"))
+  haskey(__overrides, "inflow_gw_a5_cascais") && (inflow_gw_a5_cascais = pop!(__overrides, "inflow_gw_a5_cascais"))
+  haskey(__overrides, "inflow_gw_ic19_sintra") && (inflow_gw_ic19_sintra = pop!(__overrides, "inflow_gw_ic19_sintra"))
+  haskey(__overrides, "inflow_gw_a8_oeste") && (inflow_gw_a8_oeste = pop!(__overrides, "inflow_gw_a8_oeste"))
 
   ### Structural Parameters (functions)
 
@@ -102,15 +125,45 @@ and pressure violations are computed for the tests.
   __local__T_in0 = T_in0
   append!(__params, @parameters (T_in0::Real), [description = "Initial indoor temperature of every housing stock (K)", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, T_in0, __local__T_in0)
-  __local__hvac_share = hvac_share
-  append!(__params, @parameters (hvac_share::Real), [description = "Share of parish electricity used for heating and cooling (1)"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, hvac_share, __local__hvac_share)
   __local__V_nom = V_nom
   append!(__params, @parameters (V_nom::Real), [description = "Nominal bus voltage for the voltage-band check (V)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, V_nom, __local__V_nom)
   __local__V_band = V_band
   append!(__params, @parameters (V_band::Real), [description = "Allowed relative deviation of bus voltages (1)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, V_band, __local__V_band)
+  __local__V_hv = V_hv
+  append!(__params, @parameters (V_hv::Real), [description = "Open-circuit voltage of the REN grid supply point (V)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, V_hv, __local__V_hv)
+  __local__R_gsp = R_gsp
+  append!(__params, @parameters (R_gsp::Real), [description = "Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, R_gsp, __local__R_gsp)
+  __local__waste_ext = waste_ext
+  append!(__params, @parameters (waste_ext::Real), [description = "Waste delivered to Valorsul, Sao Joao da Talha (Loures) by municipalities outside this component (kg/s)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, waste_ext, __local__waste_ext)
+  __local__waste_S0 = waste_S0
+  append!(__params, @parameters (waste_S0::Real), [description = "Waste in the Valorsul, Sao Joao da Talha (Loures) bunker at t = 0 (kg)", bounds = (0, Inf)])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, waste_S0, __local__waste_S0)
+  __local__out_modelled = out_modelled
+  append!(__params, @parameters (out_modelled::Real), [description = "Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, out_modelled, __local__out_modelled)
+  __local__inflow_gw_ponte_25_abril = inflow_gw_ponte_25_abril
+  append!(__params, @parameters (inflow_gw_ponte_25_abril::Real), [description = "Commuters entering through Ponte 25 de Abril (A2) (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_ponte_25_abril, __local__inflow_gw_ponte_25_abril)
+  __local__inflow_gw_ponte_vasco_da_gama = inflow_gw_ponte_vasco_da_gama
+  append!(__params, @parameters (inflow_gw_ponte_vasco_da_gama::Real), [description = "Commuters entering through Ponte Vasco da Gama (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_ponte_vasco_da_gama, __local__inflow_gw_ponte_vasco_da_gama)
+  __local__inflow_gw_a1_norte = inflow_gw_a1_norte
+  append!(__params, @parameters (inflow_gw_a1_norte::Real), [description = "Commuters entering through A1 Norte (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_a1_norte, __local__inflow_gw_a1_norte)
+  __local__inflow_gw_a5_cascais = inflow_gw_a5_cascais
+  append!(__params, @parameters (inflow_gw_a5_cascais::Real), [description = "Commuters entering through A5 Cascais (Duarte Pacheco) (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_a5_cascais, __local__inflow_gw_a5_cascais)
+  __local__inflow_gw_ic19_sintra = inflow_gw_ic19_sintra
+  append!(__params, @parameters (inflow_gw_ic19_sintra::Real), [description = "Commuters entering through IC19 Sintra / 2a Circular (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_ic19_sintra, __local__inflow_gw_ic19_sintra)
+  __local__inflow_gw_a8_oeste = inflow_gw_a8_oeste
+  append!(__params, @parameters (inflow_gw_a8_oeste::Real), [description = "Commuters entering through A8 / IC17 north (Calcada de Carriche) (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_a8_oeste, __local__inflow_gw_a8_oeste)
 
   ### Final Parameters (assignments)
 
@@ -125,6 +178,7 @@ and pressure violations are computed for the tests.
   append!(__vars, @variables (E_balance(t)::Real), [description = "Substation energy minus parish load energy minus feeder losses (J)"])
   append!(__vars, @variables (P_net(t)::Real), [description = "Total net parish load (W)"])
   append!(__vars, @variables (P_substations(t)::Real), [description = "Total power delivered by the substations (W)"])
+  append!(__vars, @variables (P_gsp(t)::Real), [description = "Power delivered by the REN grid supply point (W)"])
   append!(__vars, @variables (P_loss(t)::Real), [description = "Total feeder losses (W)"])
   append!(__vars, @variables (P_pv(t)::Real), [description = "Total rooftop PV output (W)"])
   append!(__vars, @variables (V_violation(t)::Real), [description = "Integrated bus-voltage excursion outside V_nom (1 +- V_band) (V.s)"])
@@ -135,7 +189,7 @@ and pressure violations are computed for the tests.
   append!(__vars, @variables (people_present(t)::Real), [description = "People present in all parishes (people)"])
   append!(__vars, @variables (people_target(t)::Real), [description = "Occupancy the parishes aim for at this hour, summed (people)"])
   append!(__vars, @variables (waste_generated(t)::Real), [description = "Waste generated by all parishes since the start (kg)"])
-  append!(__vars, @variables (waste_balance(t)::Real), [description = "Waste generated minus waste in bins, in the bunker and processed (kg)"])
+  append!(__vars, @variables (waste_balance(t)::Real), [description = "Waste generated plus external deliveries minus waste in bins, in the bunker and processed (kg)"])
 
   ### Variables (assignments)
   __ovr_E_base = pop!(__overrides, "E_base", nothing); isnothing(__ovr_E_base) || push!(__eqs, E_base ~ __ovr_E_base)
@@ -162,6 +216,9 @@ and pressure violations are computed for the tests.
   __ovr_P_substations = pop!(__overrides, "P_substations", nothing); isnothing(__ovr_P_substations) || push!(__eqs, P_substations ~ __ovr_P_substations)
   __ovr_P_substations__initial = pop!(__overrides, "P_substations.initial", nothing); isnothing(__ovr_P_substations__initial) || (__initial_conditions[P_substations] = __ovr_P_substations__initial)
   __ovr_P_substations__guess = pop!(__overrides, "P_substations.guess", nothing)
+  __ovr_P_gsp = pop!(__overrides, "P_gsp", nothing); isnothing(__ovr_P_gsp) || push!(__eqs, P_gsp ~ __ovr_P_gsp)
+  __ovr_P_gsp__initial = pop!(__overrides, "P_gsp.initial", nothing); isnothing(__ovr_P_gsp__initial) || (__initial_conditions[P_gsp] = __ovr_P_gsp__initial)
+  __ovr_P_gsp__guess = pop!(__overrides, "P_gsp.guess", nothing)
   __ovr_P_loss = pop!(__overrides, "P_loss", nothing); isnothing(__ovr_P_loss) || push!(__eqs, P_loss ~ __ovr_P_loss)
   __ovr_P_loss__initial = pop!(__overrides, "P_loss.initial", nothing); isnothing(__ovr_P_loss__initial) || (__initial_conditions[P_loss] = __ovr_P_loss__initial)
   __ovr_P_loss__guess = pop!(__overrides, "P_loss.guess", nothing)
@@ -206,111 +263,186 @@ and pressure violations are computed for the tests.
   # Subcomponent ground of type ElectricalComponents.Analog.Basic.Ground
   ground_overrides = __pop_subcomponent_overrides!(__overrides, "ground")
   push!(__systems, @named ground = ElectricalComponents.Analog.Basic.Ground(; __overrides = ground_overrides))
+  # Subcomponent gsp of type DyadCity.PowerSubstation
+  gsp_overrides = __pop_subcomponent_overrides!(__overrides, "gsp")
+  push!(__systems, @named gsp = DyadCity.PowerSubstation(; V_nom=V_hv, R_int=R_gsp, __overrides = gsp_overrides))
   # Subcomponent ajuda of type DyadCity.Parish
   ajuda_overrides = __pop_subcomponent_overrides!(__overrides, "ajuda")
-  push!(__systems, @named ajuda = DyadCity.Parish(; population=Float64(14306), households=Float64(6560), E_annual=Float64(76371000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(460554.0), E_batt=Float64(921109.0), P_batt=Float64(230277.0), Q_daily=Float64(4020), z=109.3, h0_water=157.36, jobs=Float64(6400.0), f_out=0.3927, kg_per_capita_day=1.42766, __overrides = ajuda_overrides))
+  ajuda_dict = Dict{String, Any}()
+  ajuda_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(7075.06)
+  merge!(ajuda_dict, ajuda_overrides)
+  push!(__systems, @named ajuda = DyadCity.Parish(; population=Float64(14306), households=Float64(6560), E_annual=Float64(76371000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(460554.0), E_batt=Float64(921109.0), P_batt=Float64(230277.0), Q_daily=Float64(4020), z=109.3, h0_water=157.348, jobs=Float64(6400.0), f_out=0.3927 + out_modelled * 0.02366484 / 14306, kg_per_capita_day=1.42766, __overrides = ajuda_dict))
   # Subcomponent alcantara of type DyadCity.Parish
   alcantara_overrides = __pop_subcomponent_overrides!(__overrides, "alcantara")
-  push!(__systems, @named alcantara = DyadCity.Parish(; population=Float64(13850), households=Float64(6673), E_annual=Float64(75927000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(468488.0), E_batt=Float64(936975.0), P_batt=Float64(234244.0), Q_daily=Float64(3892), z=78.3, h0_water=121.23, jobs=Float64(16800.0), f_out=0.4381, kg_per_capita_day=1.42766, __overrides = alcantara_overrides))
+  alcantara_dict = Dict{String, Any}()
+  alcantara_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(6849.07)
+  merge!(alcantara_dict, alcantara_overrides)
+  push!(__systems, @named alcantara = DyadCity.Parish(; population=Float64(13850), households=Float64(6673), E_annual=Float64(75927000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(468488.0), E_batt=Float64(936975.0), P_batt=Float64(234244.0), Q_daily=Float64(3892), z=78.3, h0_water=121.219, jobs=Float64(16800.0), f_out=0.4381 + out_modelled * 0.02555986 / 13850, kg_per_capita_day=1.42766, __overrides = alcantara_dict))
   # Subcomponent alvalade of type DyadCity.Parish
   alvalade_overrides = __pop_subcomponent_overrides!(__overrides, "alvalade")
-  push!(__systems, @named alvalade = DyadCity.Parish(; population=Float64(33309), households=Float64(14767), E_annual=Float64(175426000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1036739.0), E_batt=Float64(2073477.0), P_batt=Float64(518369.0), Q_daily=Float64(9360), z=87.4, h0_water=127.14, jobs=Float64(33000.0), f_out=0.444, kg_per_capita_day=1.42766, __overrides = alvalade_overrides))
+  alvalade_dict = Dict{String, Any}()
+  alvalade_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(16420.6)
+  merge!(alvalade_dict, alvalade_overrides)
+  push!(__systems, @named alvalade = DyadCity.Parish(; population=Float64(33309), households=Float64(14767), E_annual=Float64(175426000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1036739.0), E_batt=Float64(2073477.0), P_batt=Float64(518369.0), Q_daily=Float64(9360), z=87.4, h0_water=127.214, jobs=Float64(33000.0), f_out=0.444 + out_modelled * 0.06230243 / 33309, kg_per_capita_day=1.42766, __overrides = alvalade_dict))
   # Subcomponent areeiro of type DyadCity.Parish
   areeiro_overrides = __pop_subcomponent_overrides!(__overrides, "areeiro")
-  push!(__systems, @named areeiro = DyadCity.Parish(; population=Float64(21160), households=Float64(9453), E_annual=Float64(110650000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(663662.0), E_batt=Float64(1327323.0), P_batt=Float64(331831.0), Q_daily=Float64(5946), z=77.9, h0_water=125.15, jobs=Float64(19300.0), f_out=0.4505, kg_per_capita_day=1.42766, __overrides = areeiro_overrides))
+  areeiro_dict = Dict{String, Any}()
+  areeiro_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(10458.5)
+  merge!(areeiro_dict, areeiro_overrides)
+  push!(__systems, @named areeiro = DyadCity.Parish(; population=Float64(21160), households=Float64(9453), E_annual=Float64(110650000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(663662.0), E_batt=Float64(1327323.0), P_batt=Float64(331831.0), Q_daily=Float64(5946), z=77.9, h0_water=125.056, jobs=Float64(19300.0), f_out=0.4505 + out_modelled * 0.0401536 / 21160, kg_per_capita_day=1.42766, __overrides = areeiro_dict))
   # Subcomponent arroios of type DyadCity.Parish
   arroios_overrides = __pop_subcomponent_overrides!(__overrides, "arroios")
-  push!(__systems, @named arroios = DyadCity.Parish(; population=Float64(33302), households=Float64(15035), E_annual=Float64(174281000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1055554.0), E_batt=Float64(2111108.0), P_batt=Float64(527777.0), Q_daily=Float64(9358), z=68.3, h0_water=117.69, jobs=Float64(34000.0), f_out=0.4898, kg_per_capita_day=1.42766, __overrides = arroios_overrides))
+  arroios_dict = Dict{String, Any}()
+  arroios_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(16414.2)
+  merge!(arroios_dict, arroios_overrides)
+  push!(__systems, @named arroios = DyadCity.Parish(; population=Float64(33302), households=Float64(15035), E_annual=Float64(174281000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1055554.0), E_batt=Float64(2111108.0), P_batt=Float64(527777.0), Q_daily=Float64(9358), z=68.3, h0_water=117.738, jobs=Float64(34000.0), f_out=0.4898 + out_modelled * 0.06871634 / 33302, kg_per_capita_day=1.42766, __overrides = arroios_dict))
   # Subcomponent avenidas_novas of type DyadCity.Parish
   avenidas_novas_overrides = __pop_subcomponent_overrides!(__overrides, "avenidas_novas")
-  push!(__systems, @named avenidas_novas = DyadCity.Parish(; population=Float64(23261), households=Float64(10434), E_annual=Float64(122438000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(732534.0), E_batt=Float64(1465068.0), P_batt=Float64(366267.0), Q_daily=Float64(6536), z=86.4, h0_water=119.81, jobs=Float64(69500.0), f_out=0.4574, kg_per_capita_day=1.42766, __overrides = avenidas_novas_overrides))
+  avenidas_novas_dict = Dict{String, Any}()
+  avenidas_novas_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(11530.1)
+  merge!(avenidas_novas_dict, avenidas_novas_overrides)
+  push!(__systems, @named avenidas_novas = DyadCity.Parish(; population=Float64(23261), households=Float64(10434), E_annual=Float64(122438000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(732534.0), E_batt=Float64(1465068.0), P_batt=Float64(366267.0), Q_daily=Float64(6536), z=86.4, h0_water=119.829, jobs=Float64(69500.0), f_out=0.4574 + out_modelled * 0.04481827 / 23261, kg_per_capita_day=1.42766, __overrides = avenidas_novas_dict))
   # Subcomponent beato of type DyadCity.Parish
   beato_overrides = __pop_subcomponent_overrides!(__overrides, "beato")
-  push!(__systems, @named beato = DyadCity.Parish(; population=Float64(12183), households=Float64(5714), E_annual=Float64(64977000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(401160.0), E_batt=Float64(802319.0), P_batt=Float64(200580.0), Q_daily=Float64(3423), z=35.3, h0_water=93.43, jobs=Float64(6800.0), f_out=0.403, kg_per_capita_day=1.42766, __overrides = beato_overrides))
+  beato_dict = Dict{String, Any}()
+  beato_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(6021.83)
+  merge!(beato_dict, beato_overrides)
+  push!(__systems, @named beato = DyadCity.Parish(; population=Float64(12183), households=Float64(5714), E_annual=Float64(64977000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(401160.0), E_batt=Float64(802319.0), P_batt=Float64(200580.0), Q_daily=Float64(3423), z=35.3, h0_water=93.308, jobs=Float64(6800.0), f_out=0.403 + out_modelled * 0.02068279 / 12183, kg_per_capita_day=1.42766, __overrides = beato_dict))
   # Subcomponent belem of type DyadCity.Parish
   belem_overrides = __pop_subcomponent_overrides!(__overrides, "belem")
-  push!(__systems, @named belem = DyadCity.Parish(; population=Float64(16546), households=Float64(7155), E_annual=Float64(88446000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(502327.0), E_batt=Float64(1004654.0), P_batt=Float64(251164.0), Q_daily=Float64(4649), z=46.3, h0_water=93.81, jobs=Float64(20300.0), f_out=0.4206, kg_per_capita_day=1.42766, __overrides = belem_overrides))
+  belem_dict = Dict{String, Any}()
+  belem_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(8177.94)
+  merge!(belem_dict, belem_overrides)
+  push!(__systems, @named belem = DyadCity.Parish(; population=Float64(16546), households=Float64(7155), E_annual=Float64(88446000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(502327.0), E_batt=Float64(1004654.0), P_batt=Float64(251164.0), Q_daily=Float64(4649), z=46.3, h0_water=93.556, jobs=Float64(20300.0), f_out=0.4206 + out_modelled * 0.02931658 / 16546, kg_per_capita_day=1.42766, __overrides = belem_dict))
   # Subcomponent benfica of type DyadCity.Parish
   benfica_overrides = __pop_subcomponent_overrides!(__overrides, "benfica")
-  push!(__systems, @named benfica = DyadCity.Parish(; population=Float64(35362), households=Float64(16490), E_annual=Float64(190178000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1157704.0), E_batt=Float64(2315409.0), P_batt=Float64(578852.0), Q_daily=Float64(9937), z=126.7, h0_water=157.6, jobs=Float64(17000.0), f_out=0.4079, kg_per_capita_day=1.42766, __overrides = benfica_overrides))
+  benfica_dict = Dict{String, Any}()
+  benfica_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(17438.4)
+  merge!(benfica_dict, benfica_overrides)
+  push!(__systems, @named benfica = DyadCity.Parish(; population=Float64(35362), households=Float64(16490), E_annual=Float64(190178000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1157704.0), E_batt=Float64(2315409.0), P_batt=Float64(578852.0), Q_daily=Float64(9937), z=126.7, h0_water=157.689, jobs=Float64(17000.0), f_out=0.4079 + out_modelled * 0.06076559 / 35362, kg_per_capita_day=1.42766, __overrides = benfica_dict))
   # Subcomponent campo_de_ourique of type DyadCity.Parish
   campo_de_ourique_overrides = __pop_subcomponent_overrides!(__overrides, "campo_de_ourique")
-  push!(__systems, @named campo_de_ourique = DyadCity.Parish(; population=Float64(22140), households=Float64(10370), E_annual=Float64(117165000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(728041.0), E_batt=Float64(1456082.0), P_batt=Float64(364020.0), Q_daily=Float64(6221), z=77.7, h0_water=121.79, jobs=Float64(13600.0), f_out=0.4304, kg_per_capita_day=1.42766, __overrides = campo_de_ourique_overrides))
+  campo_de_ourique_dict = Dict{String, Any}()
+  campo_de_ourique_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(10944.0)
+  merge!(campo_de_ourique_dict, campo_de_ourique_overrides)
+  push!(__systems, @named campo_de_ourique = DyadCity.Parish(; population=Float64(22140), households=Float64(10370), E_annual=Float64(117165000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(728041.0), E_batt=Float64(1456082.0), P_batt=Float64(364020.0), Q_daily=Float64(6221), z=77.7, h0_water=121.733, jobs=Float64(13600.0), f_out=0.4304 + out_modelled * 0.04014111 / 22140, kg_per_capita_day=1.42766, __overrides = campo_de_ourique_dict))
   # Subcomponent campolide of type DyadCity.Parish
   campolide_overrides = __pop_subcomponent_overrides!(__overrides, "campolide")
-  push!(__systems, @named campolide = DyadCity.Parish(; population=Float64(14787), households=Float64(6636), E_annual=Float64(78370000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(465890.0), E_batt=Float64(931780.0), P_batt=Float64(232945.0), Q_daily=Float64(4155), z=79.3, h0_water=121.3, jobs=Float64(20900.0), f_out=0.4348, kg_per_capita_day=1.42766, __overrides = campolide_overrides))
+  campolide_dict = Dict{String, Any}()
+  campolide_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(7304.77)
+  merge!(campolide_dict, campolide_overrides)
+  push!(__systems, @named campolide = DyadCity.Parish(; population=Float64(14787), households=Float64(6636), E_annual=Float64(78370000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(465890.0), E_batt=Float64(931780.0), P_batt=Float64(232945.0), Q_daily=Float64(4155), z=79.3, h0_water=121.29, jobs=Float64(20900.0), f_out=0.4348 + out_modelled * 0.02708421 / 14787, kg_per_capita_day=1.42766, __overrides = campolide_dict))
   # Subcomponent carnide of type DyadCity.Parish
   carnide_overrides = __pop_subcomponent_overrides!(__overrides, "carnide")
-  push!(__systems, @named carnide = DyadCity.Parish(; population=Float64(18028), households=Float64(7430), E_annual=Float64(93667000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(521634.0), E_batt=Float64(1043268.0), P_batt=Float64(260817.0), Q_daily=Float64(5066), z=Float64(100.0), h0_water=156.31, jobs=Float64(14800.0), f_out=0.417, kg_per_capita_day=1.42766, __overrides = carnide_overrides))
+  carnide_dict = Dict{String, Any}()
+  carnide_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(8912.4)
+  merge!(carnide_dict, carnide_overrides)
+  push!(__systems, @named carnide = DyadCity.Parish(; population=Float64(18028), households=Float64(7430), E_annual=Float64(93667000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(521634.0), E_batt=Float64(1043268.0), P_batt=Float64(260817.0), Q_daily=Float64(5066), z=Float64(100.0), h0_water=156.175, jobs=Float64(14800.0), f_out=0.417 + out_modelled * 0.03166974 / 18028, kg_per_capita_day=1.42766, __overrides = carnide_dict))
   # Subcomponent estrela of type DyadCity.Parish
   estrela_overrides = __pop_subcomponent_overrides!(__overrides, "estrela")
-  push!(__systems, @named estrela = DyadCity.Parish(; population=Float64(20267), households=Float64(8929), E_annual=Float64(106312000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(626873.0), E_batt=Float64(1253747.0), P_batt=Float64(313437.0), Q_daily=Float64(5695), z=44.1, h0_water=93.16, jobs=Float64(24900.0), f_out=0.4515, kg_per_capita_day=1.42766, __overrides = estrela_overrides))
+  estrela_dict = Dict{String, Any}()
+  estrela_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(10014.4)
+  merge!(estrela_dict, estrela_overrides)
+  push!(__systems, @named estrela = DyadCity.Parish(; population=Float64(20267), households=Float64(8929), E_annual=Float64(106312000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(626873.0), E_batt=Float64(1253747.0), P_batt=Float64(313437.0), Q_daily=Float64(5695), z=44.1, h0_water=93.183, jobs=Float64(24900.0), f_out=0.4515 + out_modelled * 0.03854179 / 20267, kg_per_capita_day=1.42766, __overrides = estrela_dict))
   # Subcomponent lumiar of type DyadCity.Parish
   lumiar_overrides = __pop_subcomponent_overrides!(__overrides, "lumiar")
-  push!(__systems, @named lumiar = DyadCity.Parish(; population=Float64(46334), households=Float64(19550), E_annual=Float64(240457000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1372536.0), E_batt=Float64(2745072.0), P_batt=Float64(686268.0), Q_daily=Float64(13020), z=98.9, h0_water=149.13, jobs=Float64(25900.0), f_out=0.462, kg_per_capita_day=1.42766, __overrides = lumiar_overrides))
+  lumiar_dict = Dict{String, Any}()
+  lumiar_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(22887.7)
+  merge!(lumiar_dict, lumiar_overrides)
+  push!(__systems, @named lumiar = DyadCity.Parish(; population=Float64(46334), households=Float64(19550), E_annual=Float64(240457000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1372536.0), E_batt=Float64(2745072.0), P_batt=Float64(686268.0), Q_daily=Float64(13020), z=98.9, h0_water=148.685, jobs=Float64(25900.0), f_out=0.462 + out_modelled * 0.0901738 / 46334, kg_per_capita_day=1.42766, __overrides = lumiar_dict))
   # Subcomponent marvila of type DyadCity.Parish
   marvila_overrides = __pop_subcomponent_overrides!(__overrides, "marvila")
-  push!(__systems, @named marvila = DyadCity.Parish(; population=Float64(35479), households=Float64(14127), E_annual=Float64(182269000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(991806.0), E_batt=Float64(1983613.0), P_batt=Float64(495903.0), Q_daily=Float64(9970), z=Float64(54.0), h0_water=88.72, jobs=Float64(13300.0), f_out=0.3713, kg_per_capita_day=1.42766, __overrides = marvila_overrides))
+  marvila_dict = Dict{String, Any}()
+  marvila_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(17545.5)
+  merge!(marvila_dict, marvila_overrides)
+  push!(__systems, @named marvila = DyadCity.Parish(; population=Float64(35479), households=Float64(14127), E_annual=Float64(182269000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(991806.0), E_batt=Float64(1983613.0), P_batt=Float64(495903.0), Q_daily=Float64(9970), z=Float64(54.0), h0_water=88.435, jobs=Float64(13300.0), f_out=0.3713 + out_modelled * 0.05548869 / 35479, kg_per_capita_day=1.42766, __overrides = marvila_dict))
   # Subcomponent misericordia of type DyadCity.Parish
   misericordia_overrides = __pop_subcomponent_overrides!(__overrides, "misericordia")
-  push!(__systems, @named misericordia = DyadCity.Parish(; population=Float64(9658), households=Float64(4864), E_annual=Float64(52399000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(341484.0), E_batt=Float64(682968.0), P_batt=Float64(170742.0), Q_daily=Float64(2714), z=40.8, h0_water=93.95, jobs=Float64(24000.0), f_out=0.4524, kg_per_capita_day=1.42766, __overrides = misericordia_overrides))
+  misericordia_dict = Dict{String, Any}()
+  misericordia_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(4772.92)
+  merge!(misericordia_dict, misericordia_overrides)
+  push!(__systems, @named misericordia = DyadCity.Parish(; population=Float64(9658), households=Float64(4864), E_annual=Float64(52399000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(341484.0), E_batt=Float64(682968.0), P_batt=Float64(170742.0), Q_daily=Float64(2714), z=40.8, h0_water=93.917, jobs=Float64(24000.0), f_out=0.4524 + out_modelled * 0.0184046 / 9658, kg_per_capita_day=1.42766, __overrides = misericordia_dict))
   # Subcomponent olivais of type DyadCity.Parish
   olivais_overrides = __pop_subcomponent_overrides!(__overrides, "olivais")
-  push!(__systems, @named olivais = DyadCity.Parish(; population=Float64(32179), households=Float64(13986), E_annual=Float64(170394000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(981907.0), E_batt=Float64(1963815.0), P_batt=Float64(490954.0), Q_daily=Float64(9042), z=82.8, h0_water=123.9, jobs=Float64(22000.0), f_out=0.4024, kg_per_capita_day=1.42766, __overrides = olivais_overrides))
+  olivais_dict = Dict{String, Any}()
+  olivais_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(15864.7)
+  merge!(olivais_dict, olivais_overrides)
+  push!(__systems, @named olivais = DyadCity.Parish(; population=Float64(32179), households=Float64(13986), E_annual=Float64(170394000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(981907.0), E_batt=Float64(1963815.0), P_batt=Float64(490954.0), Q_daily=Float64(9042), z=82.8, h0_water=123.737, jobs=Float64(22000.0), f_out=0.4024 + out_modelled * 0.05454742 / 32179, kg_per_capita_day=1.42766, __overrides = olivais_dict))
   # Subcomponent parque_das_nacoes of type DyadCity.Parish
   parque_das_nacoes_overrides = __pop_subcomponent_overrides!(__overrides, "parque_das_nacoes")
-  push!(__systems, @named parque_das_nacoes = DyadCity.Parish(; population=Float64(22382), households=Float64(9023), E_annual=Float64(115898000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(633473.0), E_batt=Float64(1266946.0), P_batt=Float64(316736.0), Q_daily=Float64(6289), z=11.7, h0_water=55.45, jobs=Float64(40200.0), f_out=0.4506, kg_per_capita_day=1.42766, __overrides = parque_das_nacoes_overrides))
+  parque_das_nacoes_dict = Dict{String, Any}()
+  parque_das_nacoes_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(11060.3)
+  merge!(parque_das_nacoes_dict, parque_das_nacoes_overrides)
+  push!(__systems, @named parque_das_nacoes = DyadCity.Parish(; population=Float64(22382), households=Float64(9023), E_annual=Float64(115898000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(633473.0), E_batt=Float64(1266946.0), P_batt=Float64(316736.0), Q_daily=Float64(6289), z=11.7, h0_water=54.959, jobs=Float64(40200.0), f_out=0.4506 + out_modelled * 0.04248593 / 22382, kg_per_capita_day=1.42766, __overrides = parque_das_nacoes_dict))
   # Subcomponent penha_de_franca of type DyadCity.Parish
   penha_de_franca_overrides = __pop_subcomponent_overrides!(__overrides, "penha_de_franca")
-  push!(__systems, @named penha_de_franca = DyadCity.Parish(; population=Float64(28475), households=Float64(13245), E_annual=Float64(150453000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(929884.0), E_batt=Float64(1859769.0), P_batt=Float64(464942.0), Q_daily=Float64(8001), z=61.4, h0_water=115.92, jobs=Float64(9900.0), f_out=0.4488, kg_per_capita_day=1.42766, __overrides = penha_de_franca_overrides))
+  penha_de_franca_dict = Dict{String, Any}()
+  penha_de_franca_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(14101.4)
+  merge!(penha_de_franca_dict, penha_de_franca_overrides)
+  push!(__systems, @named penha_de_franca = DyadCity.Parish(; population=Float64(28475), households=Float64(13245), E_annual=Float64(150453000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(929884.0), E_batt=Float64(1859769.0), P_batt=Float64(464942.0), Q_daily=Float64(8001), z=61.4, h0_water=115.822, jobs=Float64(9900.0), f_out=0.4488 + out_modelled * 0.05383523 / 28475, kg_per_capita_day=1.42766, __overrides = penha_de_franca_dict))
   # Subcomponent santa_clara of type DyadCity.Parish
   santa_clara_overrides = __pop_subcomponent_overrides!(__overrides, "santa_clara")
-  push!(__systems, @named santa_clara = DyadCity.Parish(; population=Float64(23645), households=Float64(9214), E_annual=Float64(120355000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(646882.0), E_batt=Float64(1293764.0), P_batt=Float64(323441.0), Q_daily=Float64(6644), z=113.6, h0_water=152.19, jobs=Float64(5400.0), f_out=0.3839, kg_per_capita_day=1.42766, __overrides = santa_clara_overrides))
+  santa_clara_dict = Dict{String, Any}()
+  santa_clara_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(11690.0)
+  merge!(santa_clara_dict, santa_clara_overrides)
+  push!(__systems, @named santa_clara = DyadCity.Parish(; population=Float64(23645), households=Float64(9214), E_annual=Float64(120355000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(646882.0), E_batt=Float64(1293764.0), P_batt=Float64(323441.0), Q_daily=Float64(6644), z=113.6, h0_water=151.488, jobs=Float64(5400.0), f_out=0.3839 + out_modelled * 0.03824192 / 23645, kg_per_capita_day=1.42766, __overrides = santa_clara_dict))
   # Subcomponent santa_maria_maior of type DyadCity.Parish
   santa_maria_maior_overrides = __pop_subcomponent_overrides!(__overrides, "santa_maria_maior")
-  push!(__systems, @named santa_maria_maior = DyadCity.Parish(; population=Float64(10051), households=Float64(4545), E_annual=Float64(53139000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(319088.0), E_batt=Float64(638177.0), P_batt=Float64(159544.0), Q_daily=Float64(2824), z=33.4, h0_water=93.74, jobs=Float64(40500.0), f_out=0.4492, kg_per_capita_day=1.42766, __overrides = santa_maria_maior_overrides))
+  santa_maria_maior_dict = Dict{String, Any}()
+  santa_maria_maior_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(4969.96)
+  merge!(santa_maria_maior_dict, santa_maria_maior_overrides)
+  push!(__systems, @named santa_maria_maior = DyadCity.Parish(; population=Float64(10051), households=Float64(4545), E_annual=Float64(53139000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(319088.0), E_batt=Float64(638177.0), P_batt=Float64(159544.0), Q_daily=Float64(2824), z=33.4, h0_water=93.704, jobs=Float64(40500.0), f_out=0.4492 + out_modelled * 0.01901684 / 10051, kg_per_capita_day=1.42766, __overrides = santa_maria_maior_dict))
   # Subcomponent santo_antonio of type DyadCity.Parish
   santo_antonio_overrides = __pop_subcomponent_overrides!(__overrides, "santo_antonio")
-  push!(__systems, @named santo_antonio = DyadCity.Parish(; population=Float64(11060), households=Float64(5163), E_annual=Float64(58881000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(362476.0), E_batt=Float64(724952.0), P_batt=Float64(181238.0), Q_daily=Float64(3108), z=64.2, h0_water=120.68, jobs=Float64(47600.0), f_out=0.4759, kg_per_capita_day=1.42766, __overrides = santo_antonio_overrides))
+  santo_antonio_dict = Dict{String, Any}()
+  santo_antonio_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(5462.85)
+  merge!(santo_antonio_dict, santo_antonio_overrides)
+  push!(__systems, @named santo_antonio = DyadCity.Parish(; population=Float64(11060), households=Float64(5163), E_annual=Float64(58881000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(362476.0), E_batt=Float64(724952.0), P_batt=Float64(181238.0), Q_daily=Float64(3108), z=64.2, h0_water=120.649, jobs=Float64(47600.0), f_out=0.4759 + out_modelled * 0.02216965 / 11060, kg_per_capita_day=1.42766, __overrides = santo_antonio_dict))
   # Subcomponent sao_domingos_de_benfica of type DyadCity.Parish
   sao_domingos_de_benfica_overrides = __pop_subcomponent_overrides!(__overrides, "sao_domingos_de_benfica")
-  push!(__systems, @named sao_domingos_de_benfica = DyadCity.Parish(; population=Float64(34076), households=Float64(15852), E_annual=Float64(181056000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1112913.0), E_batt=Float64(2225825.0), P_batt=Float64(556456.0), Q_daily=Float64(9575), z=88.7, h0_water=Float64(128.0), jobs=Float64(26400.0), f_out=0.454, kg_per_capita_day=1.42766, __overrides = sao_domingos_de_benfica_overrides))
+  sao_domingos_de_benfica_dict = Dict{String, Any}()
+  sao_domingos_de_benfica_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(16835.5)
+  merge!(sao_domingos_de_benfica_dict, sao_domingos_de_benfica_overrides)
+  push!(__systems, @named sao_domingos_de_benfica = DyadCity.Parish(; population=Float64(34076), households=Float64(15852), E_annual=Float64(181056000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1112913.0), E_batt=Float64(2225825.0), P_batt=Float64(556456.0), Q_daily=Float64(9575), z=88.7, h0_water=128.09, jobs=Float64(26400.0), f_out=0.454 + out_modelled * 0.0651637 / 34076, kg_per_capita_day=1.42766, __overrides = sao_domingos_de_benfica_dict))
   # Subcomponent sao_vicente of type DyadCity.Parish
   sao_vicente_overrides = __pop_subcomponent_overrides!(__overrides, "sao_vicente")
-  push!(__systems, @named sao_vicente = DyadCity.Parish(; population=Float64(13956), households=Float64(6928), E_annual=Float64(75190000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(486390.0), E_batt=Float64(972781.0), P_batt=Float64(243195.0), Q_daily=Float64(3922), z=58.3, h0_water=93.41, jobs=Float64(7300.0), f_out=0.4602, kg_per_capita_day=1.42766, __overrides = sao_vicente_overrides))
-  # Subcomponent se_alto_sao_joao of type DyadCity.PowerSubstation
+  sao_vicente_dict = Dict{String, Any}()
+  sao_vicente_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(6898.24)
+  merge!(sao_vicente_dict, sao_vicente_overrides)
+  push!(__systems, @named sao_vicente = DyadCity.Parish(; population=Float64(13956), households=Float64(6928), E_annual=Float64(75190000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(486390.0), E_batt=Float64(972781.0), P_batt=Float64(243195.0), Q_daily=Float64(3922), z=58.3, h0_water=93.375, jobs=Float64(7300.0), f_out=0.4602 + out_modelled * 0.02705506 / 13956, kg_per_capita_day=1.42766, __overrides = sao_vicente_dict))
+  # Subcomponent se_alto_sao_joao of type DyadCity.PowerHVSubstation
   se_alto_sao_joao_overrides = __pop_subcomponent_overrides!(__overrides, "se_alto_sao_joao")
-  push!(__systems, @named se_alto_sao_joao = DyadCity.PowerSubstation(; __overrides = se_alto_sao_joao_overrides))
+  push!(__systems, @named se_alto_sao_joao = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_alto_sao_joao_overrides))
   # Subcomponent pf_se_alto_sao_joao of type DyadCity.PowerFeeder
   pf_se_alto_sao_joao_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_alto_sao_joao")
   push!(__systems, @named pf_se_alto_sao_joao = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_alto_sao_joao_overrides))
-  # Subcomponent se_sete_rios of type DyadCity.PowerSubstation
+  # Subcomponent se_sete_rios of type DyadCity.PowerHVSubstation
   se_sete_rios_overrides = __pop_subcomponent_overrides!(__overrides, "se_sete_rios")
-  push!(__systems, @named se_sete_rios = DyadCity.PowerSubstation(; __overrides = se_sete_rios_overrides))
+  push!(__systems, @named se_sete_rios = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_sete_rios_overrides))
   # Subcomponent pf_se_sete_rios of type DyadCity.PowerFeeder
   pf_se_sete_rios_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_sete_rios")
   push!(__systems, @named pf_se_sete_rios = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_sete_rios_overrides))
-  # Subcomponent se_alcantara of type DyadCity.PowerSubstation
+  # Subcomponent se_alcantara of type DyadCity.PowerHVSubstation
   se_alcantara_overrides = __pop_subcomponent_overrides!(__overrides, "se_alcantara")
-  push!(__systems, @named se_alcantara = DyadCity.PowerSubstation(; __overrides = se_alcantara_overrides))
+  push!(__systems, @named se_alcantara = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_alcantara_overrides))
   # Subcomponent pf_se_alcantara of type DyadCity.PowerFeeder
   pf_se_alcantara_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_alcantara")
   push!(__systems, @named pf_se_alcantara = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_alcantara_overrides))
-  # Subcomponent se_lumiar of type DyadCity.PowerSubstation
+  # Subcomponent se_lumiar of type DyadCity.PowerHVSubstation
   se_lumiar_overrides = __pop_subcomponent_overrides!(__overrides, "se_lumiar")
-  push!(__systems, @named se_lumiar = DyadCity.PowerSubstation(; __overrides = se_lumiar_overrides))
+  push!(__systems, @named se_lumiar = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_lumiar_overrides))
   # Subcomponent pf_se_lumiar of type DyadCity.PowerFeeder
   pf_se_lumiar_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_lumiar")
   push!(__systems, @named pf_se_lumiar = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_lumiar_overrides))
-  # Subcomponent se_avenida of type DyadCity.PowerSubstation
+  # Subcomponent se_avenida of type DyadCity.PowerHVSubstation
   se_avenida_overrides = __pop_subcomponent_overrides!(__overrides, "se_avenida")
-  push!(__systems, @named se_avenida = DyadCity.PowerSubstation(; __overrides = se_avenida_overrides))
+  push!(__systems, @named se_avenida = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_avenida_overrides))
   # Subcomponent pf_se_avenida of type DyadCity.PowerFeeder
   pf_se_avenida_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_avenida")
   push!(__systems, @named pf_se_avenida = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_avenida_overrides))
-  # Subcomponent se_cabo_ruivo of type DyadCity.PowerSubstation
+  # Subcomponent se_cabo_ruivo of type DyadCity.PowerHVSubstation
   se_cabo_ruivo_overrides = __pop_subcomponent_overrides!(__overrides, "se_cabo_ruivo")
-  push!(__systems, @named se_cabo_ruivo = DyadCity.PowerSubstation(; __overrides = se_cabo_ruivo_overrides))
+  push!(__systems, @named se_cabo_ruivo = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_cabo_ruivo_overrides))
   # Subcomponent pf_se_cabo_ruivo of type DyadCity.PowerFeeder
   pf_se_cabo_ruivo_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_cabo_ruivo")
   push!(__systems, @named pf_se_cabo_ruivo = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_cabo_ruivo_overrides))
@@ -484,31 +616,31 @@ and pressure violations are computed for the tests.
   push!(__systems, @named src_alviela = DyadCity.WaterSource(; h_source=Float64(90.0), __overrides = src_alviela_overrides))
   # Subcomponent res_monsanto of type DyadCity.WaterReservoir
   res_monsanto_overrides = __pop_subcomponent_overrides!(__overrides, "res_monsanto")
-  push!(__systems, @named res_monsanto = DyadCity.WaterReservoir(; area=Float64(18241.0), h0=Float64(4.0), z_base=Float64(156.0), __overrides = res_monsanto_overrides))
+  push!(__systems, @named res_monsanto = DyadCity.WaterReservoir(; area=Float64(18241.0), h0=3.9217, z_base=Float64(156.0), __overrides = res_monsanto_overrides))
   # Subcomponent aq_res_monsanto of type DyadCity.WaterMain
   aq_res_monsanto_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_monsanto")
   push!(__systems, @named aq_res_monsanto = DyadCity.WaterMain(; R=69.00063, __overrides = aq_res_monsanto_overrides))
   # Subcomponent res_campo_de_ourique of type DyadCity.WaterReservoir
   res_campo_de_ourique_overrides = __pop_subcomponent_overrides!(__overrides, "res_campo_de_ourique")
-  push!(__systems, @named res_campo_de_ourique = DyadCity.WaterReservoir(; area=Float64(19459.0), h0=Float64(4.0), z_base=Float64(118.0), __overrides = res_campo_de_ourique_overrides))
+  push!(__systems, @named res_campo_de_ourique = DyadCity.WaterReservoir(; area=Float64(19459.0), h0=3.9184, z_base=Float64(118.0), __overrides = res_campo_de_ourique_overrides))
   # Subcomponent aq_res_campo_de_ourique of type DyadCity.WaterMain
   aq_res_campo_de_ourique_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_campo_de_ourique")
   push!(__systems, @named aq_res_campo_de_ourique = DyadCity.WaterMain(; R=140.7693, __overrides = aq_res_campo_de_ourique_overrides))
   # Subcomponent res_telheiras of type DyadCity.WaterReservoir
   res_telheiras_overrides = __pop_subcomponent_overrides!(__overrides, "res_telheiras")
-  push!(__systems, @named res_telheiras = DyadCity.WaterReservoir(; area=Float64(15995.0), h0=Float64(4.0), z_base=Float64(126.0), __overrides = res_telheiras_overrides))
+  push!(__systems, @named res_telheiras = DyadCity.WaterReservoir(; area=Float64(15995.0), h0=3.9164, z_base=Float64(126.0), __overrides = res_telheiras_overrides))
   # Subcomponent aq_res_telheiras of type DyadCity.WaterMain
   aq_res_telheiras_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_telheiras")
   push!(__systems, @named aq_res_telheiras = DyadCity.WaterMain(; R=162.3634, __overrides = aq_res_telheiras_overrides))
   # Subcomponent res_amoreiras of type DyadCity.WaterReservoir
   res_amoreiras_overrides = __pop_subcomponent_overrides!(__overrides, "res_amoreiras")
-  push!(__systems, @named res_amoreiras = DyadCity.WaterReservoir(; area=Float64(15652.0), h0=Float64(4.0), z_base=Float64(90.0), __overrides = res_amoreiras_overrides))
+  push!(__systems, @named res_amoreiras = DyadCity.WaterReservoir(; area=Float64(15652.0), h0=3.9196, z_base=Float64(90.0), __overrides = res_amoreiras_overrides))
   # Subcomponent aq_res_amoreiras of type DyadCity.WaterMain
   aq_res_amoreiras_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_amoreiras")
   push!(__systems, @named aq_res_amoreiras = DyadCity.WaterMain(; R=638.9535, __overrides = aq_res_amoreiras_overrides))
   # Subcomponent res_barbadinhos of type DyadCity.WaterReservoir
   res_barbadinhos_overrides = __pop_subcomponent_overrides!(__overrides, "res_barbadinhos")
-  push!(__systems, @named res_barbadinhos = DyadCity.WaterReservoir(; area=Float64(2965.0), h0=Float64(4.0), z_base=Float64(55.0), __overrides = res_barbadinhos_overrides))
+  push!(__systems, @named res_barbadinhos = DyadCity.WaterReservoir(; area=Float64(2965.0), h0=3.9254, z_base=Float64(55.0), __overrides = res_barbadinhos_overrides))
   # Subcomponent aq_res_barbadinhos of type DyadCity.WaterMain
   aq_res_barbadinhos_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_barbadinhos")
   push!(__systems, @named aq_res_barbadinhos = DyadCity.WaterMain(; R=700.5648, __overrides = aq_res_barbadinhos_overrides))
@@ -970,25 +1102,25 @@ and pressure violations are computed for the tests.
   push!(__systems, @named metro_vermelha_areeiro_avenidas_novas = DyadCity.MobilityMetroLink(; k=Float64(300.0), __overrides = metro_vermelha_areeiro_avenidas_novas_overrides))
   # Subcomponent gw_ponte_25_abril of type DyadCity.MobilityGateway
   gw_ponte_25_abril_overrides = __pop_subcomponent_overrides!(__overrides, "gw_ponte_25_abril")
-  push!(__systems, @named gw_ponte_25_abril = DyadCity.MobilityGateway(; inflow_daily=Float64(56505.0), __overrides = gw_ponte_25_abril_overrides))
+  push!(__systems, @named gw_ponte_25_abril = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_ponte_25_abril, t_week=t_week, __overrides = gw_ponte_25_abril_overrides))
   # Subcomponent gw_ponte_vasco_da_gama of type DyadCity.MobilityGateway
   gw_ponte_vasco_da_gama_overrides = __pop_subcomponent_overrides!(__overrides, "gw_ponte_vasco_da_gama")
-  push!(__systems, @named gw_ponte_vasco_da_gama = DyadCity.MobilityGateway(; inflow_daily=Float64(23519.0), __overrides = gw_ponte_vasco_da_gama_overrides))
+  push!(__systems, @named gw_ponte_vasco_da_gama = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_ponte_vasco_da_gama, t_week=t_week, __overrides = gw_ponte_vasco_da_gama_overrides))
   # Subcomponent gw_a1_norte of type DyadCity.MobilityGateway
   gw_a1_norte_overrides = __pop_subcomponent_overrides!(__overrides, "gw_a1_norte")
-  push!(__systems, @named gw_a1_norte = DyadCity.MobilityGateway(; inflow_daily=Float64(77716.0), __overrides = gw_a1_norte_overrides))
+  push!(__systems, @named gw_a1_norte = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_a1_norte, t_week=t_week, __overrides = gw_a1_norte_overrides))
   # Subcomponent gw_a5_cascais of type DyadCity.MobilityGateway
   gw_a5_cascais_overrides = __pop_subcomponent_overrides!(__overrides, "gw_a5_cascais")
-  push!(__systems, @named gw_a5_cascais = DyadCity.MobilityGateway(; inflow_daily=Float64(61557.0), __overrides = gw_a5_cascais_overrides))
+  push!(__systems, @named gw_a5_cascais = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_a5_cascais, t_week=t_week, __overrides = gw_a5_cascais_overrides))
   # Subcomponent gw_ic19_sintra of type DyadCity.MobilityGateway
   gw_ic19_sintra_overrides = __pop_subcomponent_overrides!(__overrides, "gw_ic19_sintra")
-  push!(__systems, @named gw_ic19_sintra = DyadCity.MobilityGateway(; inflow_daily=Float64(51554.0), __overrides = gw_ic19_sintra_overrides))
+  push!(__systems, @named gw_ic19_sintra = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_ic19_sintra, t_week=t_week, __overrides = gw_ic19_sintra_overrides))
   # Subcomponent gw_a8_oeste of type DyadCity.MobilityGateway
   gw_a8_oeste_overrides = __pop_subcomponent_overrides!(__overrides, "gw_a8_oeste")
-  push!(__systems, @named gw_a8_oeste = DyadCity.MobilityGateway(; inflow_daily=Float64(51554.0), __overrides = gw_a8_oeste_overrides))
+  push!(__systems, @named gw_a8_oeste = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_a8_oeste, t_week=t_week, __overrides = gw_a8_oeste_overrides))
   # Subcomponent valorsul of type DyadCity.WasteTreatmentPlant
   valorsul_overrides = __pop_subcomponent_overrides!(__overrides, "valorsul")
-  push!(__systems, @named valorsul = DyadCity.WasteTreatmentPlant(; capacity=Float64(23.0), __overrides = valorsul_overrides))
+  push!(__systems, @named valorsul = DyadCity.WasteTreatmentPlant(; capacity=23.33, S_cap=Float64(6048000.0), m_ext=waste_ext, S0=waste_S0, __overrides = valorsul_overrides))
   # Subcomponent route_ajuda of type DyadCity.WasteCollectionRoute
   route_ajuda_overrides = __pop_subcomponent_overrides!(__overrides, "route_ajuda")
   push!(__systems, @named route_ajuda = DyadCity.WasteCollectionRoute(; k=6.29, __overrides = route_ajuda_overrides))
@@ -1074,6 +1206,7 @@ and pressure violations are computed for the tests.
   isnothing(__ovr_E_balance__guess) || (__guesses[E_balance] = __ovr_E_balance__guess)
   isnothing(__ovr_P_net__guess) || (__guesses[P_net] = __ovr_P_net__guess)
   isnothing(__ovr_P_substations__guess) || (__guesses[P_substations] = __ovr_P_substations__guess)
+  isnothing(__ovr_P_gsp__guess) || (__guesses[P_gsp] = __ovr_P_gsp__guess)
   isnothing(__ovr_P_loss__guess) || (__guesses[P_loss] = __ovr_P_loss__guess)
   isnothing(__ovr_P_pv__guess) || (__guesses[P_pv] = __ovr_P_pv__guess)
   isnothing(__ovr_V_violation__guess) || (__guesses[V_violation] = __ovr_V_violation__guess)
@@ -1105,6 +1238,7 @@ and pressure violations are computed for the tests.
   push!(__eqs, P_net ~ ajuda.P_net + alcantara.P_net + alvalade.P_net + areeiro.P_net + arroios.P_net + avenidas_novas.P_net + beato.P_net + belem.P_net + benfica.P_net + campo_de_ourique.P_net + campolide.P_net + carnide.P_net + estrela.P_net + lumiar.P_net + marvila.P_net + misericordia.P_net + olivais.P_net + parque_das_nacoes.P_net + penha_de_franca.P_net + santa_clara.P_net + santa_maria_maior.P_net + santo_antonio.P_net + sao_domingos_de_benfica.P_net + sao_vicente.P_net)
   push!(__eqs, P_pv ~ ajuda.P_pv + alcantara.P_pv + alvalade.P_pv + areeiro.P_pv + arroios.P_pv + avenidas_novas.P_pv + beato.P_pv + belem.P_pv + benfica.P_pv + campo_de_ourique.P_pv + campolide.P_pv + carnide.P_pv + estrela.P_pv + lumiar.P_pv + marvila.P_pv + misericordia.P_pv + olivais.P_pv + parque_das_nacoes.P_pv + penha_de_franca.P_pv + santa_clara.P_pv + santa_maria_maior.P_pv + santo_antonio.P_pv + sao_domingos_de_benfica.P_pv + sao_vicente.P_pv)
   push!(__eqs, P_substations ~ se_alto_sao_joao.P + se_sete_rios.P + se_alcantara.P + se_lumiar.P + se_avenida.P + se_cabo_ruivo.P)
+  push!(__eqs, P_gsp ~ gsp.P)
   push!(__eqs, P_loss ~ pf_se_alto_sao_joao.P_loss + pf_se_sete_rios.P_loss + pf_se_alcantara.P_loss + pf_se_lumiar.P_loss + pf_se_avenida.P_loss + pf_se_cabo_ruivo.P_loss + pf_ajuda_alcantara.P_loss + pf_ajuda_belem.P_loss + pf_ajuda_benfica.P_loss + pf_alcantara_belem.P_loss + pf_alcantara_benfica.P_loss + pf_alcantara_campo_de_ourique.P_loss + pf_alcantara_campolide.P_loss + pf_alcantara_estrela.P_loss + pf_alvalade_areeiro.P_loss + pf_alvalade_avenidas_novas.P_loss + pf_alvalade_lumiar.P_loss + pf_alvalade_marvila.P_loss + pf_alvalade_olivais.P_loss + pf_alvalade_sao_domingos_de_benfica.P_loss + pf_areeiro_arroios.P_loss + pf_areeiro_avenidas_novas.P_loss + pf_areeiro_beato.P_loss + pf_areeiro_marvila.P_loss + pf_areeiro_penha_de_franca.P_loss + pf_arroios_avenidas_novas.P_loss + pf_arroios_penha_de_franca.P_loss + pf_arroios_santa_maria_maior.P_loss + pf_arroios_santo_antonio.P_loss + pf_arroios_sao_vicente.P_loss + pf_avenidas_novas_campolide.P_loss + pf_avenidas_novas_santo_antonio.P_loss + pf_avenidas_novas_sao_domingos_de_benfica.P_loss + pf_beato_marvila.P_loss + pf_beato_penha_de_franca.P_loss + pf_belem_benfica.P_loss + pf_benfica_campolide.P_loss + pf_benfica_carnide.P_loss + pf_benfica_sao_domingos_de_benfica.P_loss + pf_campo_de_ourique_campolide.P_loss + pf_campo_de_ourique_estrela.P_loss + pf_campo_de_ourique_misericordia.P_loss + pf_campo_de_ourique_santo_antonio.P_loss + pf_campolide_santo_antonio.P_loss + pf_campolide_sao_domingos_de_benfica.P_loss + pf_carnide_lumiar.P_loss + pf_carnide_sao_domingos_de_benfica.P_loss + pf_estrela_misericordia.P_loss + pf_lumiar_olivais.P_loss + pf_lumiar_santa_clara.P_loss + pf_lumiar_sao_domingos_de_benfica.P_loss + pf_marvila_olivais.P_loss + pf_marvila_parque_das_nacoes.P_loss + pf_misericordia_santa_maria_maior.P_loss + pf_misericordia_santo_antonio.P_loss + pf_olivais_parque_das_nacoes.P_loss + pf_olivais_santa_clara.P_loss + pf_penha_de_franca_sao_vicente.P_loss + pf_santa_maria_maior_santo_antonio.P_loss + pf_santa_maria_maior_sao_vicente.P_loss)
   push!(__eqs, E_balance ~ se_alto_sao_joao.E + se_sete_rios.E + se_alcantara.E + se_lumiar.E + se_avenida.E + se_cabo_ruivo.E - (ajuda.load.E + alcantara.load.E + alvalade.load.E + areeiro.load.E + arroios.load.E + avenidas_novas.load.E + beato.load.E + belem.load.E + benfica.load.E + campo_de_ourique.load.E + campolide.load.E + carnide.load.E + estrela.load.E + lumiar.load.E + marvila.load.E + misericordia.load.E + olivais.load.E + parque_das_nacoes.load.E + penha_de_franca.load.E + santa_clara.load.E + santa_maria_maior.load.E + santo_antonio.load.E + sao_domingos_de_benfica.load.E + sao_vicente.load.E) - (pf_se_alto_sao_joao.E_loss + pf_se_sete_rios.E_loss + pf_se_alcantara.E_loss + pf_se_lumiar.E_loss + pf_se_avenida.E_loss + pf_se_cabo_ruivo.E_loss + pf_ajuda_alcantara.E_loss + pf_ajuda_belem.E_loss + pf_ajuda_benfica.E_loss + pf_alcantara_belem.E_loss + pf_alcantara_benfica.E_loss + pf_alcantara_campo_de_ourique.E_loss + pf_alcantara_campolide.E_loss + pf_alcantara_estrela.E_loss + pf_alvalade_areeiro.E_loss + pf_alvalade_avenidas_novas.E_loss + pf_alvalade_lumiar.E_loss + pf_alvalade_marvila.E_loss + pf_alvalade_olivais.E_loss + pf_alvalade_sao_domingos_de_benfica.E_loss + pf_areeiro_arroios.E_loss + pf_areeiro_avenidas_novas.E_loss + pf_areeiro_beato.E_loss + pf_areeiro_marvila.E_loss + pf_areeiro_penha_de_franca.E_loss + pf_arroios_avenidas_novas.E_loss + pf_arroios_penha_de_franca.E_loss + pf_arroios_santa_maria_maior.E_loss + pf_arroios_santo_antonio.E_loss + pf_arroios_sao_vicente.E_loss + pf_avenidas_novas_campolide.E_loss + pf_avenidas_novas_santo_antonio.E_loss + pf_avenidas_novas_sao_domingos_de_benfica.E_loss + pf_beato_marvila.E_loss + pf_beato_penha_de_franca.E_loss + pf_belem_benfica.E_loss + pf_benfica_campolide.E_loss + pf_benfica_carnide.E_loss + pf_benfica_sao_domingos_de_benfica.E_loss + pf_campo_de_ourique_campolide.E_loss + pf_campo_de_ourique_estrela.E_loss + pf_campo_de_ourique_misericordia.E_loss + pf_campo_de_ourique_santo_antonio.E_loss + pf_campolide_santo_antonio.E_loss + pf_campolide_sao_domingos_de_benfica.E_loss + pf_carnide_lumiar.E_loss + pf_carnide_sao_domingos_de_benfica.E_loss + pf_estrela_misericordia.E_loss + pf_lumiar_olivais.E_loss + pf_lumiar_santa_clara.E_loss + pf_lumiar_sao_domingos_de_benfica.E_loss + pf_marvila_olivais.E_loss + pf_marvila_parque_das_nacoes.E_loss + pf_misericordia_santa_maria_maior.E_loss + pf_misericordia_santo_antonio.E_loss + pf_olivais_parque_das_nacoes.E_loss + pf_olivais_santa_clara.E_loss + pf_penha_de_franca_sao_vicente.E_loss + pf_santa_maria_maior_santo_antonio.E_loss + pf_santa_maria_maior_sao_vicente.E_loss))
   push!(__eqs, ModelingToolkit.D_nounits(V_violation) ~ max(0, (1 - V_band) * V_nom - ajuda.load.v) + max(0, ajuda.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - alcantara.load.v) + max(0, alcantara.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - alvalade.load.v) + max(0, alvalade.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - areeiro.load.v) + max(0, areeiro.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - arroios.load.v) + max(0, arroios.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - avenidas_novas.load.v) + max(0, avenidas_novas.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - beato.load.v) + max(0, beato.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - belem.load.v) + max(0, belem.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - benfica.load.v) + max(0, benfica.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - campo_de_ourique.load.v) + max(0, campo_de_ourique.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - campolide.load.v) + max(0, campolide.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - carnide.load.v) + max(0, carnide.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - estrela.load.v) + max(0, estrela.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - lumiar.load.v) + max(0, lumiar.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - marvila.load.v) + max(0, marvila.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - misericordia.load.v) + max(0, misericordia.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - olivais.load.v) + max(0, olivais.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - parque_das_nacoes.load.v) + max(0, parque_das_nacoes.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - penha_de_franca.load.v) + max(0, penha_de_franca.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - santa_clara.load.v) + max(0, santa_clara.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - santa_maria_maior.load.v) + max(0, santa_maria_maior.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - santo_antonio.load.v) + max(0, santo_antonio.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - sao_domingos_de_benfica.load.v) + max(0, sao_domingos_de_benfica.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - sao_vicente.load.v) + max(0, sao_vicente.load.v - (1 + V_band) * V_nom))
@@ -1115,7 +1249,7 @@ and pressure violations are computed for the tests.
   push!(__eqs, people_total ~ people_present - (gw_ponte_25_abril.C + gw_ponte_vasco_da_gama.C + gw_a1_norte.C + gw_a5_cascais.C + gw_ic19_sintra.C + gw_a8_oeste.C))
   push!(__eqs, people_target ~ ajuda.district.N_target + alcantara.district.N_target + alvalade.district.N_target + areeiro.district.N_target + arroios.district.N_target + avenidas_novas.district.N_target + beato.district.N_target + belem.district.N_target + benfica.district.N_target + campo_de_ourique.district.N_target + campolide.district.N_target + carnide.district.N_target + estrela.district.N_target + lumiar.district.N_target + marvila.district.N_target + misericordia.district.N_target + olivais.district.N_target + parque_das_nacoes.district.N_target + penha_de_franca.district.N_target + santa_clara.district.N_target + santa_maria_maior.district.N_target + santo_antonio.district.N_target + sao_domingos_de_benfica.district.N_target + sao_vicente.district.N_target)
   push!(__eqs, waste_generated ~ ajuda.bins.M_generated + alcantara.bins.M_generated + alvalade.bins.M_generated + areeiro.bins.M_generated + arroios.bins.M_generated + avenidas_novas.bins.M_generated + beato.bins.M_generated + belem.bins.M_generated + benfica.bins.M_generated + campo_de_ourique.bins.M_generated + campolide.bins.M_generated + carnide.bins.M_generated + estrela.bins.M_generated + lumiar.bins.M_generated + marvila.bins.M_generated + misericordia.bins.M_generated + olivais.bins.M_generated + parque_das_nacoes.bins.M_generated + penha_de_franca.bins.M_generated + santa_clara.bins.M_generated + santa_maria_maior.bins.M_generated + santo_antonio.bins.M_generated + sao_domingos_de_benfica.bins.M_generated + sao_vicente.bins.M_generated)
-  push!(__eqs, waste_balance ~ waste_generated - (ajuda.bins.M - ajuda.bins.M0 + alcantara.bins.M - alcantara.bins.M0 + alvalade.bins.M - alvalade.bins.M0 + areeiro.bins.M - areeiro.bins.M0 + arroios.bins.M - arroios.bins.M0 + avenidas_novas.bins.M - avenidas_novas.bins.M0 + beato.bins.M - beato.bins.M0 + belem.bins.M - belem.bins.M0 + benfica.bins.M - benfica.bins.M0 + campo_de_ourique.bins.M - campo_de_ourique.bins.M0 + campolide.bins.M - campolide.bins.M0 + carnide.bins.M - carnide.bins.M0 + estrela.bins.M - estrela.bins.M0 + lumiar.bins.M - lumiar.bins.M0 + marvila.bins.M - marvila.bins.M0 + misericordia.bins.M - misericordia.bins.M0 + olivais.bins.M - olivais.bins.M0 + parque_das_nacoes.bins.M - parque_das_nacoes.bins.M0 + penha_de_franca.bins.M - penha_de_franca.bins.M0 + santa_clara.bins.M - santa_clara.bins.M0 + santa_maria_maior.bins.M - santa_maria_maior.bins.M0 + santo_antonio.bins.M - santo_antonio.bins.M0 + sao_domingos_de_benfica.bins.M - sao_domingos_de_benfica.bins.M0 + sao_vicente.bins.M - sao_vicente.bins.M0) - (valorsul.S - valorsul.S0) - valorsul.M_processed)
+  push!(__eqs, waste_balance ~ waste_generated - (ajuda.bins.M - ajuda.bins.M0 + alcantara.bins.M - alcantara.bins.M0 + alvalade.bins.M - alvalade.bins.M0 + areeiro.bins.M - areeiro.bins.M0 + arroios.bins.M - arroios.bins.M0 + avenidas_novas.bins.M - avenidas_novas.bins.M0 + beato.bins.M - beato.bins.M0 + belem.bins.M - belem.bins.M0 + benfica.bins.M - benfica.bins.M0 + campo_de_ourique.bins.M - campo_de_ourique.bins.M0 + campolide.bins.M - campolide.bins.M0 + carnide.bins.M - carnide.bins.M0 + estrela.bins.M - estrela.bins.M0 + lumiar.bins.M - lumiar.bins.M0 + marvila.bins.M - marvila.bins.M0 + misericordia.bins.M - misericordia.bins.M0 + olivais.bins.M - olivais.bins.M0 + parque_das_nacoes.bins.M - parque_das_nacoes.bins.M0 + penha_de_franca.bins.M - penha_de_franca.bins.M0 + santa_clara.bins.M - santa_clara.bins.M0 + santa_maria_maior.bins.M - santa_maria_maior.bins.M0 + santo_antonio.bins.M - santo_antonio.bins.M0 + sao_domingos_de_benfica.bins.M - sao_domingos_de_benfica.bins.M0 + sao_vicente.bins.M - sao_vicente.bins.M0) - (valorsul.S - valorsul.S0) - valorsul.M_processed + valorsul.M_external)
   push!(__eqs, connect(climate.T_amb, ajuda.T_amb, alcantara.T_amb, alvalade.T_amb, areeiro.T_amb, arroios.T_amb, avenidas_novas.T_amb, beato.T_amb, belem.T_amb, benfica.T_amb, campo_de_ourique.T_amb, campolide.T_amb, carnide.T_amb, estrela.T_amb, lumiar.T_amb, marvila.T_amb, misericordia.T_amb, olivais.T_amb, parque_das_nacoes.T_amb, penha_de_franca.T_amb, santa_clara.T_amb, santa_maria_maior.T_amb, santo_antonio.T_amb, sao_domingos_de_benfica.T_amb, sao_vicente.T_amb))
   push!(__eqs, connect(climate.G, ajuda.G, alcantara.G, alvalade.G, areeiro.G, arroios.G, avenidas_novas.G, beato.G, belem.G, benfica.G, campo_de_ourique.G, campolide.G, carnide.G, estrela.G, lumiar.G, marvila.G, misericordia.G, olivais.G, parque_das_nacoes.G, penha_de_franca.G, santa_clara.G, santa_maria_maior.G, santo_antonio.G, sao_domingos_de_benfica.G, sao_vicente.G))
   push!(__eqs, connect(se_alto_sao_joao.p, pf_se_alto_sao_joao.p))
@@ -1148,7 +1282,8 @@ and pressure violations are computed for the tests.
   push!(__eqs, connect(santo_antonio.p, pf_se_avenida.n, pf_arroios_santo_antonio.n, pf_avenidas_novas_santo_antonio.n, pf_campo_de_ourique_santo_antonio.n, pf_campolide_santo_antonio.n, pf_misericordia_santo_antonio.n, pf_santa_maria_maior_santo_antonio.n))
   push!(__eqs, connect(sao_domingos_de_benfica.p, pf_se_sete_rios.n, pf_alvalade_sao_domingos_de_benfica.n, pf_avenidas_novas_sao_domingos_de_benfica.n, pf_benfica_sao_domingos_de_benfica.n, pf_campolide_sao_domingos_de_benfica.n, pf_carnide_sao_domingos_de_benfica.n, pf_lumiar_sao_domingos_de_benfica.n))
   push!(__eqs, connect(sao_vicente.p, pf_arroios_sao_vicente.n, pf_penha_de_franca_sao_vicente.n, pf_santa_maria_maior_sao_vicente.n))
-  push!(__eqs, connect(ground.g, se_alto_sao_joao.n, se_sete_rios.n, se_alcantara.n, se_lumiar.n, se_avenida.n, se_cabo_ruivo.n, ajuda.n, alcantara.n, alvalade.n, areeiro.n, arroios.n, avenidas_novas.n, beato.n, belem.n, benfica.n, campo_de_ourique.n, campolide.n, carnide.n, estrela.n, lumiar.n, marvila.n, misericordia.n, olivais.n, parque_das_nacoes.n, penha_de_franca.n, santa_clara.n, santa_maria_maior.n, santo_antonio.n, sao_domingos_de_benfica.n, sao_vicente.n))
+  push!(__eqs, connect(gsp.p, se_alto_sao_joao.hv_p, se_sete_rios.hv_p, se_alcantara.hv_p, se_lumiar.hv_p, se_avenida.hv_p, se_cabo_ruivo.hv_p))
+  push!(__eqs, connect(ground.g, gsp.n, se_alto_sao_joao.hv_n, se_sete_rios.hv_n, se_alcantara.hv_n, se_lumiar.hv_n, se_avenida.hv_n, se_cabo_ruivo.hv_n, se_alto_sao_joao.n, se_sete_rios.n, se_alcantara.n, se_lumiar.n, se_avenida.n, se_cabo_ruivo.n, ajuda.n, alcantara.n, alvalade.n, areeiro.n, arroios.n, avenidas_novas.n, beato.n, belem.n, benfica.n, campo_de_ourique.n, campolide.n, carnide.n, estrela.n, lumiar.n, marvila.n, misericordia.n, olivais.n, parque_das_nacoes.n, penha_de_franca.n, santa_clara.n, santa_maria_maior.n, santo_antonio.n, sao_domingos_de_benfica.n, sao_vicente.n))
   push!(__eqs, connect(src_castelo_do_bode.port, aq_res_monsanto.a, aq_res_campo_de_ourique.a, aq_res_telheiras.a, aq_res_amoreiras.a))
   push!(__eqs, connect(src_alviela.port, aq_res_barbadinhos.a))
   push!(__eqs, connect(res_monsanto.port, aq_res_monsanto.b, wm_res_monsanto_ajuda.a, wm_res_monsanto_benfica.a, wm_res_monsanto_carnide.a, wm_res_monsanto_lumiar.a, wm_res_monsanto_santa_clara.a))

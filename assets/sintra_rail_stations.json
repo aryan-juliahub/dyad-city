@@ -1,0 +1,130 @@
+[
+ {
+  "name": "Lisboa - Rossio",
+  "lat": 38.714212,
+  "lon": -9.14142,
+  "sintra_parish": null,
+  "other_parish": null,
+  "osm_node": 1932413786
+ },
+ {
+  "name": "Campolide",
+  "lat": 38.732785,
+  "lon": -9.167881,
+  "sintra_parish": null,
+  "other_parish": null,
+  "osm_node": 5515611438
+ },
+ {
+  "name": "Benfica",
+  "lat": 38.744286,
+  "lon": -9.199627,
+  "sintra_parish": null,
+  "other_parish": null,
+  "osm_node": 4358116470
+ },
+ {
+  "name": "Santa Cruz - Damaia",
+  "lat": 38.746841,
+  "lon": -9.213281,
+  "sintra_parish": null,
+  "other_parish": "aguas_livres",
+  "osm_node": 287342640
+ },
+ {
+  "name": "Reboleira",
+  "lat": 38.751105,
+  "lon": -9.223942,
+  "sintra_parish": null,
+  "other_parish": "falagueira_venda_nova",
+  "osm_node": 4358242077
+ },
+ {
+  "name": "Amadora",
+  "lat": 38.76012,
+  "lon": -9.23682,
+  "sintra_parish": null,
+  "other_parish": "mina_de_agua",
+  "osm_node": 4630858901
+ },
+ {
+  "name": "Queluz-Belas",
+  "lat": 38.758618,
+  "lon": -9.256786,
+  "sintra_parish": "queluz_e_belas",
+  "other_parish": null,
+  "osm_node": 289538875
+ },
+ {
+  "name": "Monte Abraão",
+  "lat": 38.755407,
+  "lon": -9.265185,
+  "sintra_parish": "massama_e_monte_abraao",
+  "other_parish": null,
+  "osm_node": 289806642
+ },
+ {
+  "name": "Massamá-Barcarena",
+  "lat": 38.751479,
+  "lon": -9.28391,
+  "sintra_parish": "massama_e_monte_abraao",
+  "other_parish": null,
+  "osm_node": 290037995
+ },
+ {
+  "name": "Agualva-Cacém",
+  "lat": 38.766511,
+  "lon": -9.29849,
+  "sintra_parish": "agualva_e_mira_sintra",
+  "other_parish": null,
+  "osm_node": 5515436231
+ },
+ {
+  "name": "Rio de Mouro",
+  "lat": 38.784589,
+  "lon": -9.322095,
+  "sintra_parish": "rio_de_mouro",
+  "other_parish": null,
+  "osm_node": 290560687
+ },
+ {
+  "name": "Mercês",
+  "lat": 38.793489,
+  "lon": -9.331306,
+  "sintra_parish": "algueirao_mem_martins",
+  "other_parish": null,
+  "osm_node": 1146426324
+ },
+ {
+  "name": "Algueirão-Mem Martins",
+  "lat": 38.797503,
+  "lon": -9.34221,
+  "sintra_parish": "algueirao_mem_martins",
+  "other_parish": null,
+  "osm_node": 1146426061
+ },
+ {
+  "name": "Portela de Sintra",
+  "lat": 38.802228,
+  "lon": -9.376372,
+  "sintra_parish": "sintra_vila",
+  "other_parish": null,
+  "osm_node": 1422199979
+ },
+ {
+  "name": "Sintra",
+  "lat": 38.79929,
+  "lon": -9.385394,
+  "sintra_parish": "sintra_vila",
+  "other_parish": null,
+  "osm_node": 1146426351
+ },
+ {
+  "name": "Mira Sintra-Meleças",
+  "lat": 38.789586,
+  "lon": -9.312673,
+  "sintra_parish": "queluz_e_belas",
+  "other_parish": null,
+  "osm_node": 290295600
+ }
+]

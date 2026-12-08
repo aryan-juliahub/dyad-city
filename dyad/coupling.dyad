@@ -80,12 +80,15 @@ end
 """
 A `Parish` driven by an external agent-based simulation.
 
-Power, water, buildings, solar and the battery are as in `Parish`. The
-people present come from a `CoupledDistrict` (input `district.N_ext`),
-and charging of agent vehicles from a `CoupledEVLoad` (input `ev.P_ext`)
-adds to the net load. Waste is generated and collected by the agents, so
-there are no bins and no waste port; the trucks deliver straight to the
-plant through a `CoupledWasteInflow`.
+Power, water, buildings, services, solar and the battery are as in
+`Parish`. The people present come from a `CoupledDistrict` (input
+`district.N_ext`), and charging of agent vehicles from a `CoupledEVLoad`
+(input `ev.P_ext`) adds to the net load. The services stock sees the
+people present over `N_expected`, the occupancy `MobilityDistrict` would
+aim for at this hour, so agents who report more people than usual warm
+the offices. Waste is generated and collected by the agents, so there are
+no bins and no waste port; the trucks deliver straight to the plant
+through a `CoupledWasteInflow`.
 
 Variables the agent simulation reads back: `v_bus` (bus voltage) and
 `P_net`.
@@ -103,12 +106,20 @@ component CoupledParish
   T_amb = RealInput()
   "Global horizontal irradiance (W/m^2)"
   G = RealInput()
+  "Resident population (people), INE Censos 2021"
+  parameter residents::Real = 22700.0
   "Private households (1), INE Censos 2021"
   parameter households::Real = 10100.0
   "Annual electricity consumption including HVAC (Wh/yr)"
   parameter E_annual::Real(units = "W.h") = 120e9
-  "Share of E_annual used for space heating and cooling (1)"
-  parameter hvac_share::Real(units = "1") = 0.15
+  "Annual HVAC electricity per household of the default BuildingStock in a typical Lisbon year (Wh/yr)"
+  parameter e_hvac_household::Real(units = "W.h") = 666.5e3
+  "Air-conditioned services floor area per job (m^2)"
+  parameter a_job_ac::Area = 20.0
+  "Annual HVAC electricity per m^2 of the default ServicesStock in a typical Lisbon year (Wh/yr)"
+  parameter e_hvac_services::Real(units = "W.h") = 12.64e3
+  "Annual services HVAC electricity taken off the base demand (Wh/yr)"
+  parameter E_hvac_services::Real(units = "W.h") = jobs * a_job_ac * e_hvac_services
   "Weekday evening peak of the base demand over its annual mean (1)"
   parameter peak_ratio::Real(units = "1") = 1.6
   "Time since Monday 00:00 at simulation time 0 (s)"
@@ -120,7 +131,7 @@ component CoupledParish
   "Annual PV yield used to size the prosumer load (h, i.e. Wh/Wp/yr)"
   parameter pv_yield::Real(units = "h") = 1450.0
   "Share of the base demand behind PV meters; prosumers consume their annual PV yield (1)"
-  parameter f_prosumer::Real(units = "1") = P_peak * pv_yield / (E_annual * (1 - hvac_share))
+  parameter f_prosumer::Real(units = "1") = P_peak * pv_yield / (E_annual - households * e_hvac_household - E_hvac_services)
   "Community battery usable capacity (Wh)"
   parameter E_batt::Real(units = "W*h") = 1.4e6
   "Community battery charge and discharge rating (W)"
@@ -131,11 +142,17 @@ component CoupledParish
   parameter z::Length = 50.0
   "Minimum service pressure head (m)"
   parameter h_min::Length = 20.0
+  "Jobs and other daytime attractions (people)"
+  parameter jobs::Real = 15000.0
+  "Share of residents who leave the parish during working hours (1)"
+  parameter f_out::Real(units = "1") = 0.5
+  "Weekend commuting as a fraction of weekday commuting (1), as in MobilityDistrict"
+  parameter f_weekend::Real(units = "1") = 0.36
   "Physical capacity for the crowding index (people)"
-  parameter capacity::Real = 60000.0
+  parameter capacity::Real = 2 * (residents + jobs)
   "Lumped capacitance of the parish 10 kV bus (F); numerical, keeps bus voltage a state"
   parameter C_bus::Capacitance = 0.05
-  "Initial bus voltage (V)"
+  "Guess for the initial bus voltage (V); the actual start is the steady state"
   parameter V0::Voltage = 9900.0
   "Plan area of the lumped local storage at the parish water node (m^2)"
   parameter A_store::Area = 50.0
@@ -143,8 +160,14 @@ component CoupledParish
   parameter h0_water::Length = z + h_min + 20
   "Base (non-HVAC) electricity demand (W)"
   variable P_base::Power
-  "HVAC electricity demand of the housing stock (W)"
+  "HVAC electricity demand of the housing and services stocks (W)"
   variable P_hvac::Power
+  "HVAC electricity demand of the housing stock (W)"
+  variable P_hvac_res::Power
+  "HVAC electricity demand of the services stock (W)"
+  variable P_hvac_svc::Power
+  "Heat the housing stock needs beyond its heating capacity (W)"
+  variable Q_heat_unmet::Power
   "Rooftop PV output (W)"
   variable P_pv::Power
   "Base demand of the prosumers behind PV meters (W)"
@@ -157,12 +180,19 @@ component CoupledParish
   variable v_bus::Voltage
   "Indoor temperature of the housing stock (K)"
   variable T_in::Temperature
+  "Indoor temperature of the services stock (K)"
+  variable T_svc::Temperature
+  "Commuting activity of MobilityDistrict: working-hours profile scaled down at weekends (1)"
+  variable a::Real
+  "Occupancy MobilityDistrict would aim for at this hour (people)"
+  variable N_expected::Real
   "People present over capacity (1)"
   variable crowding::Real(units = "1")
   "Pressure head at the parish (m)"
   variable p_water::Length
-  demand = PowerDemandProfile(E_annual = E_annual * (1 - hvac_share), peak_ratio = peak_ratio, t_start = t_week)
+  demand = PowerDemandProfile(E_annual = E_annual - households * e_hvac_household - E_hvac_services, peak_ratio = peak_ratio, t_start = t_week)
   stock = BuildingStock(households = households, T_in0 = T_in0)
+  services = ServicesStock(A = jobs * a_job_ac, t_week = t_week, T0 = T_in0 + 1.5)
   pv = RooftopPV(P_peak = P_peak)
   battery = SolarBattery(E_max = E_batt, P_charge_max = P_batt, P_discharge_max = P_batt)
   load = PowerParishLoad()
@@ -173,15 +203,22 @@ component CoupledParish
   ev = CoupledEVLoad()
 relations
   guess p_water = h_min + 20
-  initial bus.v = V0
+  guess bus.v = V0
+  initial bus.i = 0
   connect(p, load.p, bus.p)
   connect(n, load.n, bus.n)
   connect(water, tap.port, storage.port)
   connect(people, district.port)
-  connect(T_amb, stock.T_amb, pv.T_amb)
-  connect(G, stock.G, pv.G)
+  connect(T_amb, stock.T_amb, services.T_amb, pv.T_amb)
+  connect(G, stock.G, services.G, pv.G)
+  a = (1 - (1 - f_weekend) * 0.5 * (1 + tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))) * 0.5 * (1 + tanh(4.0 * (cos(2 * pi * (time + t_week - 46800.0) / 86400) - cos(pi * 36000.0 / 86400))))
+  N_expected = residents * (1 - f_out * a) + jobs * a
+  services.presence = district.N / N_expected
   P_base = demand.P
-  P_hvac = stock.P_elec
+  P_hvac_res = stock.P_elec
+  P_hvac_svc = services.P_elec
+  P_hvac = P_hvac_res + P_hvac_svc
+  Q_heat_unmet = stock.Q_unmet
   P_pv = pv.P
   P_prosumer = f_prosumer * P_base
   P_ev = ev.P
@@ -190,6 +227,7 @@ relations
   load.P = P_net
   v_bus = load.v
   T_in = stock.T_in
+  T_svc = services.T_in
   crowding = district.crowding
   p_water = tap.p
 end
@@ -243,10 +281,10 @@ Agent trucks unloading a steady 9 kg/s into a Valorsul plant for two days.
 
 Expected values: delivered = 9 x 172,800 = 1,555,200 kg. The bunker
 settles where burning equals delivery, `capacity S / (S + S_half) =
-m_ext`, so `S = m_ext S_half / (capacity - m_ext)` = 9e5 / 14 =
-64,285.7 kg; its time constant there is `(S + S_half)^2 / (capacity
-S_half)` = 3.3 h, so after 48 h (about 15 time constants) the gap is well
-under 1 kg. Delivered minus (bunker + burned) is zero.
+m_ext`, so `S = m_ext S_half / (capacity - m_ext)` = 1.8e5 / 14.33 =
+12,561.1 kg; its time constant there is `(S + S_half)^2 / (capacity
+S_half)` = 0.63 h, so after 48 h the gap is well under 1 kg. Delivered
+minus (bunker + burned) is zero.
 """
 test component CoupledWasteTest
   trucks = CoupledWasteInflow(m_ext = 9.0)
@@ -263,7 +301,7 @@ metadata {
         "stop": 172800,
         "atol": {"trucks.M_delivered": 0.1, "plant.S": 1.0, "balance": 0.1},
         "expect": {
-          "final": {"trucks.M_delivered": 1555200.0, "plant.S": 64285.7, "balance": 0.0}
+          "final": {"trucks.M_delivered": 1555200.0, "plant.S": 12561.1, "balance": 0.0}
         }
       }
     }

@@ -1,0 +1,57 @@
+{
+ "agualva_e_mira_sintra": {
+  "poi": 207,
+  "landuse_ha": 40.9,
+  "index": 247.9
+ },
+ "algueirao_mem_martins": {
+  "poi": 385,
+  "landuse_ha": 55.5,
+  "index": 440.5
+ },
+ "almargem_do_bispo_pero_pinheiro_e_montelavar": {
+  "poi": 86,
+  "landuse_ha": 100.5,
+  "index": 186.5
+ },
+ "cacem_e_sao_marcos": {
+  "poi": 116,
+  "landuse_ha": 91.5,
+  "index": 207.5
+ },
+ "casal_de_cambra": {
+  "poi": 25,
+  "landuse_ha": 3.1,
+  "index": 28.1
+ },
+ "colares": {
+  "poi": 203,
+  "landuse_ha": 1.9,
+  "index": 204.9
+ },
+ "massama_e_monte_abraao": {
+  "poi": 209,
+  "landuse_ha": 14.7,
+  "index": 223.7
+ },
+ "queluz_e_belas": {
+  "poi": 278,
+  "landuse_ha": 20.4,
+  "index": 298.4
+ },
+ "rio_de_mouro": {
+  "poi": 300,
+  "landuse_ha": 184.7,
+  "index": 484.7
+ },
+ "sao_joao_das_lampas_e_terrugem": {
+  "poi": 128,
+  "landuse_ha": 87.8,
+  "index": 215.8
+ },
+ "sintra_vila": {
+  "poi": 529,
+  "landuse_ha": 296.3,
+  "index": 825.3
+ }
+}

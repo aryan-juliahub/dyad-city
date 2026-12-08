@@ -1,0 +1,26 @@
+{
+ "barcarena": [
+  "carnaxide_e_queijas",
+  "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+  "porto_salvo"
+ ],
+ "porto_salvo": [
+  "barcarena",
+  "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias"
+ ],
+ "alges_linda_a_velha_e_cruz_quebrada_dafundo": [
+  "carnaxide_e_queijas",
+  "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias"
+ ],
+ "carnaxide_e_queijas": [
+  "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+  "barcarena",
+  "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias"
+ ],
+ "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias": [
+  "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+  "barcarena",
+  "carnaxide_e_queijas",
+  "porto_salvo"
+ ]
+}

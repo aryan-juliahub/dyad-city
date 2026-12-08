@@ -47,6 +47,17 @@ $h_{min} - 4w$. It is smooth everywhere, so there are no events.
 | `R` | 20 s/m² | Linearised loss of a few km of DN600 main at nominal flow |
 | `h_min`, `w` | 20 m, 2 m | Assumed service-pressure threshold (~2 bar) |
 
+## Generated networks
+
+`scripts/generate_region.jl` sizes each aqueduct main so its inflow at the
+reservoir's mean level (`h0` in the data) equals the mean demand of the zone.
+It then solves the linear network for the two demand harmonics as phasors
+and starts every reservoir and parish node at its 00:00 value on that daily
+orbit, so each level is back at its start after whole days (the week-long
+city and region tests check this to 2 mm). Starting at the mean level
+instead leaves a transient with a time constant of area × aqueduct R
+(two to three weeks), which shows up as a slow drift over a week.
+
 ## Tests
 
 - `WaterDemoNetwork`: source → aqueduct → reservoir → Lumiar (13,020),
