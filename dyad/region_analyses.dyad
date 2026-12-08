@@ -5,21 +5,27 @@ mid-January week, Monday 00:00 to Monday 00:00.
 Expected values, worked out by hand from data/lisbon.json,
 data/sintra.json, data/cascais.json, data/oeiras.json and
 data/amadora.json; the generator prints these sums:
-- base electricity: sum of E_annual (2,874,699 + 1,025,296 + 730,428
-  + 636,506 + 463,581 MWh) x 0.85 x 168 h / 8760 h, exact over a week;
-- net electricity: base + HVAC - PV. Lisbon alone 207.9 TJ. The other
-  four: base 167.6 TJ; HVAC 386,271 households x 274 W x 604,800 s
-  = 64.0 TJ; PV 66.6 MWp x 2.23 kWh/m^2/day x 0.99 x 7 days = 3.7 TJ.
-  About 436 TJ;
+- base electricity: (sum of E_annual 5,730,510 MWh - 628,414 households
+  x 666.3 kWh of housing-stock HVAC = 5,311,798 MWh) x 168 h / 8760 h
+  = 366.73 TJ, exact over a week;
+- net electricity: base + HVAC - PV. Lisbon alone 228.1 TJ (see
+  `LisbonWinterWeekTest`). The other four: base (2,855,811 MWh - 386,271
+  households x 666.3 kWh) x 168 / 8760 = 179.4 TJ; HVAC 386,271
+  households x 285.1 W x 604,800 s = 66.6 TJ; PV 66.6 MWp x 2.23
+  kWh/m^2/day x 0.99 x 7 days = 3.7 TJ. About 470 TJ; Cascais's cooler
+  climate shifts the HVAC part by a few per cent, hence rtol 0.03;
 - water: every parish fully served, so 7 x 321,058 m^3;
 - waste: 7 x 2,093,976 kg (residents x per-capita rate, per municipality);
-- at 13:00 the commuters are in. In-commuters between the five come from
-  the census matrix (destination's figure first): Lisbon's gateways lose
-  the 124,316 from the other four, and the region's gateways still bring
-  239,903 people a day from unmodelled municipalities, so people present
-  = 1,488,638 + 239,903 x (w(13 h) - w(0)) = 1,727,891.2; the summed
-  targets are 1,727,918.6. Lisbon gains 124,316 - 20,394 (its residents
-  working in the other four) = 103,922 people a day, 103,640.5 by 13:00;
+- commuting activity a(t) = s(t) w(t) as in `LisbonWinterWeekTest`:
+  a(Monday 13:00) = 0.997347, a(0) = 3.78e-5. Commuters between the five
+  follow the census matrix (destination's figure first) on
+  `MobilityCommuterFlow`s, each holding daily x (a - a(0)) people;
+- Monday 13:00: the region's gateways bring 239,903 people a day from
+  unmodelled municipalities, so people present = 1,488,638 + 239,903 x
+  (a - a(0)) = 1,727,895.5; the summed targets are 1,727,918.6. Lisbon
+  gains 124,316 (from the other four) - 20,394 (its residents working
+  there) = 103,922 a day, x (a - a(0)) = 103,642.4. The single Sintra ->
+  Lisbon flow (Linha de Sintra + IC19, 52,244 a day) holds 52,103.4;
 - people, water, waste and energy balances close (the energy balance
   includes the HV interties); no bus leaves 10 kV +- 10 % and no parish
   falls below its 20 m service head.
@@ -31,14 +37,15 @@ metadata {
     "tests": {
       "noon": {
         "stop": 46800,
-        "rtol": {"region.people_target": 1e-4, "region.people_in_lisbon": 1e-3},
-        "atol": {"region.people_present": 1.0, "region.people_total": 0.1},
+        "rtol": {"region.people_target": 1e-4},
+        "atol": {"region.people_present": 1.0, "region.people_total": 0.1, "region.people_in_lisbon": 1.0, "region.od_sintra_to_lisbon_1.transferred": 1.0},
         "expect": {
           "final": {
-            "region.people_present": 1727891.2,
+            "region.people_present": 1727895.5,
             "region.people_target": 1727918.6,
             "region.people_total": 1488638.0,
-            "region.people_in_lisbon": 103640.5
+            "region.people_in_lisbon": 103642.4,
+            "region.od_sintra_to_lisbon_1.transferred": 52103.4
           }
         }
       },
@@ -55,8 +62,8 @@ metadata {
         },
         "expect": {
           "final": {
-            "region.E_base": 3.3629459e14,
-            "region.E_net": 4.358e14,
+            "region.E_base": 3.6673234e14,
+            "region.E_net": 4.70e14,
             "region.V_served": 2247406.0,
             "region.waste_generated": 14657832.7,
             "region.people_total": 1488638.0,
@@ -77,11 +84,12 @@ end
 The region over two mid-July days (day 200), Tuesday and Wednesday.
 
 Expected values, worked out by hand as for the winter week:
-- base electricity: sum of E_annual x 0.85 / 8760 h x 48 h / (1 - 0.1 x
-  0.285277), the weekday level of PowerDemandProfile;
-- net electricity: Lisbon's 53.3 TJ plus the other four: base 49.3 TJ,
-  HVAC 386,271 households x 107.8 W x 172,800 s = 7.2 TJ, PV 66.6 MWp
-  x 7.62 kWh/m^2/day x 0.87 x 2 days = 3.2 TJ. About 106.6 TJ;
+- base electricity: 5,311,798 MWh / 8760 h x 48 h / (1 - 0.1 x
+  0.285277), the weekday level of PowerDemandProfile: 107.86 TJ;
+- net electricity: Lisbon's 54.7 TJ (see `LisbonSummerDayTest`) plus the
+  other four: base 52.8 TJ, HVAC 386,271 households x 10.0 W x 172,800 s
+  = 0.7 TJ (only the 17.2 % of homes with air conditioning cool), PV
+  66.6 MWp x 7.62 kWh/m^2/day x 0.87 x 2 days = 3.2 TJ. About 105.0 TJ;
 - water, waste, people and the balances as in the winter week.
 """
 test component RegionSummerDayTest
@@ -102,8 +110,8 @@ metadata {
         },
         "expect": {
           "final": {
-            "region.E_base": 9.890572e13,
-            "region.E_net": 1.066e14,
+            "region.E_base": 1.0785760e14,
+            "region.E_net": 1.050e14,
             "region.V_served": 642116.0,
             "region.waste_generated": 4187952.2,
             "region.people_total": 1488638.0,
@@ -135,13 +143,29 @@ end
 """
 A mid-July week, Monday to Monday, 8 K hotter than each municipality's
 climatological mean, the region-wide counterpart of `LisbonHeatwave`.
+Homes start at the cooling set point.
 """
 component RegionHeatwave
-  region = LisbonRegion(day_of_year = 200.0, t_week = 0.0, T_in0 = 299.15, lisbon(climate(T_mean = 298.61)), sintra(climate(T_mean = 298.61)), cascais(climate(T_mean = 297.54)), oeiras(climate(T_mean = 298.61)), amadora(climate(T_mean = 298.61)))
+  region = LisbonRegion(day_of_year = 200.0, t_week = 0.0, T_in0 = 298.65, lisbon(climate(T_mean = 298.61)), sintra(climate(T_mean = 298.61)), cascais(climate(T_mean = 297.54)), oeiras(climate(T_mean = 298.61)), amadora(climate(T_mean = 298.61)))
 end
 
 """The region through a heatwave week: peak demand and intertie flows per municipality."""
 analysis RegionHeatwaveWeek
   extends CityAnalysis(stop = 604800)
   model = RegionHeatwave()
+end
+
+"""
+A mid-January week, Monday to Monday, 6 K colder than each municipality's
+climatological mean, the region-wide counterpart of `LisbonColdSnap`.
+Homes start at the heating set point.
+"""
+component RegionColdSnap
+  region = LisbonRegion(day_of_year = 15.0, t_week = 0.0, T_in0 = 291.65, lisbon(climate(T_mean = 284.61)), sintra(climate(T_mean = 284.61)), cascais(climate(T_mean = 283.54)), oeiras(climate(T_mean = 284.61)), amadora(climate(T_mean = 284.61)))
+end
+
+"""The region through a cold-snap week: peak heating demand per municipality."""
+analysis RegionColdSnapWeek
+  extends CityAnalysis(stop = 604800)
+  model = RegionColdSnap()
 end
