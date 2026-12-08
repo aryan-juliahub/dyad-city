@@ -139,15 +139,15 @@ the doc strings):
 | Water / waste / energy balances | 0 | 0 |
 | Integrated bus-voltage excursion outside 10 kV ± 10 % | 0 | 0 |
 | Integrated pressure shortfall below h_min | 0 | 0 |
-| At 13:00: people present / summed targets | 867,328 / 867,351 | — |
+| At Monday 13:00: people present / summed targets | 867,333.5 / 867,351.1 | — |
 
-Voltages stay between 9.69 and 9.95 kV. The substations peak at 493 MW
-(winter) and 503 MW (summer), against the city's estimated peak of
-about 560 MW.
+The lowest bus voltage is 9.66 kV (winter) and 9.69 kV (summer). The
+substations peak at 555 MW (winter, Thursday 20:15) and 498 MW (summer,
+Tuesday 20:00), against the city's estimated peak of 500-650 MW.
 
 Mutation check: raising Lumiar's `E_annual` from 240,457 to 250,457
 MWh in `data/lisbon.json` and regenerating makes both `E_base` tests
-fail (120/122). After reverting, all 122 tests pass.
+fail. After reverting, they pass again.
 
 ## Performance
 
@@ -203,7 +203,7 @@ it, and how gateways, power, waste and water are joined, is in
 Tests: `RegionWinterWeekTest` and `RegionSummerDayTest` in
 `dyad/region_analyses.dyad`. Analyses (all `CityAnalysis`, reported per
 municipality): `RegionWinterWeek`, `RegionSummerDay`, `RegionHeatwaveWeek`,
-`RegionColdSnapWeek`. A first call takes about 80 s
+`RegionColdSnapWeek`. A first call takes about 110 s
 (`LisbonWinterWeek`: about 42 s), a re-run 6-8 s.
 
 Each origin-destination total is split over the boundary links that the
