@@ -1,7 +1,7 @@
 municipality,parishes,residents,jobs,peak_P_net_MW,peak_P_net_when,E_net_GWh,E_hvac_GWh,E_hvac_services_GWh,peak_hvac_services_MW,pv_share_pct,peak_people,peak_people_when,max_people_per_resident,min_head_m,min_head_parish
-"Lisbon",24,545796,559800,599.4,"day 5 (Fri) 12:00",68.61,20.03,16.06,248.5,1.091,847133,"day 5 (Fri) 13:00",4.781,29.97,"Benfica (Lisbon)"
-"Sintra",11,385606,106261,182.3,"day 1 (Mon) 19:15",21.68,5.561,3.048,47.17,4.836,385606,"day 1 (Mon) 00:30",1.162,42.11,"Algueirão-Mem Martins (Sintra)"
-"Cascais",4,214124,73390,124.4,"day 4 (Thu) 19:30",14.34,2.773,1.787,28.45,6.513,214124,"day 1 (Mon) 00:30",1.015,32.86,"São Domingos de Rana (Cascais)"
-"Oeiras",5,171658,83714,116.1,"day 5 (Fri) 11:45",13.94,3.599,2.401,37.16,3.73,188456,"day 5 (Fri) 13:00",1.834,34.14,"Oeiras e São Julião da Barra, Paço de Arcos e Caxias (Oeiras)"
-"Amadora",6,171454,51040,83.54,"day 1 (Mon) 19:15",10.04,2.67,1.464,22.66,3.256,171454,"day 1 (Mon) 00:30",1,33.71,"Mina de Água (Amadora)"
-"All",50,1.48864e+06,874205,1089,"day 5 (Fri) 11:45",128.6,34.63,24.75,383.9,2.823,1.728e+06,"day 5 (Fri) 13:00",4.781,29.97,"Benfica (Lisbon)"
+"Lisbon",24,545796,559800,599.3,"day 5 (Fri) 12:00",68.61,20.03,16.06,248.5,1.091,846995,"day 2 (Tue) 13:00",4.777,29.91,"Benfica (Lisbon)"
+"Sintra",11,385606,106261,182.3,"day 1 (Mon) 19:15",21.68,5.561,3.048,47.17,4.836,385607,"day 7 (Sun) 01:00",1.169,42.03,"Algueirão-Mem Martins (Sintra)"
+"Cascais",4,214124,73390,124.4,"day 4 (Thu) 19:30",14.35,2.773,1.787,28.45,6.513,214124,"day 7 (Sun) 01:00",1.045,32.8,"São Domingos de Rana (Cascais)"
+"Oeiras",5,171658,83714,116.1,"day 5 (Fri) 11:45",13.94,3.599,2.401,37.16,3.73,188449,"day 2 (Tue) 13:00",1.859,33.97,"Oeiras e São Julião da Barra, Paço de Arcos e Caxias (Oeiras)"
+"Amadora",6,171454,51040,83.54,"day 1 (Mon) 19:15",10.04,2.67,1.464,22.66,3.256,171454,"day 7 (Sun) 01:00",1,33.67,"Mina de Água (Amadora)"
+"All",50,1.48864e+06,874205,1089,"day 5 (Fri) 11:45",128.6,34.63,24.75,383.9,2.823,1.7279e+06,"day 2 (Tue) 13:00",4.777,29.91,"Benfica (Lisbon)"

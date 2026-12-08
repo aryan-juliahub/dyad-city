@@ -13,7 +13,7 @@ Metro links and collection routes join them into one component per municipality 
 `Sintra`, `Cascais`, `Oeiras`, `Amadora`). `LisbonRegion` then joins those with 60 kV interties,
 the census commuter matrix and shared waste plants. Parameters come from census, energy and
 utility data. The region compiles to a single system of equations and simulates a January
-week in under two minutes. 220 tests check conservation laws and hand-derived values.
+week in under two minutes. 265 tests check conservation laws and hand-derived values.
 
 <p align="center">
   <img src="assets/results/lisbon_day.gif" alt="A Monday in Lisbon: people present per resident and net electrical load per km², hour by hour" width="90%">
@@ -101,10 +101,10 @@ which write [`results/`](results/).
 |---|---|---|
 | ⚡ | Region peak net demand: January week / July days / heatwave / cold snap | **1,072 / 937 / 1,089 / 1,333 MW** |
 | ⚡ | Lisbon peak substation load, January (Thursday 20:15) / July (Tuesday 19:30) / heatwave (Friday 12:00) | **528 / 487 / 604 MW** |
-| 🚇 | Commuters from the other four municipalities in Lisbon at weekday 13:00 | **123,980** (census 124,316 a day) |
-| 🚇 | People present in the region at weekday 13:00 (1,488,638 residents) | **1,727,890** |
+| 🚇 | Commuters from the other four municipalities in Lisbon at weekday 13:00 | **123,981** (census 124,316 a day) |
+| 🚇 | People present in the region at weekday 13:00 (1,488,638 residents) | **1,727,895** |
 | ☀️ | Rooftop PV share of demand, region, July Tuesday and Wednesday (61 MW peak) | **3.4 %** |
-| 💧 | Lowest pressure head over the week (Benfica; minimum is 20 m) | **30.0 m** |
+| 💧 | Lowest pressure head over the week (Benfica; minimum is 20 m) | **29.9 m** |
 
 For scale, the source data put Lisbon's real peak at 500–650 MW. No published municipal figure exists.
 E-REDES 2025 substation loads put Lisbon's summer peak at 1.03 × its winter peak and the other four at
@@ -122,7 +122,7 @@ E-REDES 2025 substation loads put Lisbon's summer peak at 1.03 × its winter pea
 | Cascais | 4 | 214,124 | 138 | 114 | 124 | 174 | 18,539 (18,589) |
 | Oeiras | 5 | 171,658 | 120 | 104 | 116 | 151 | 24,504 (24,570) |
 | Amadora | 6 | 171,454 | 91 | 74 | 84 | 121 | 28,835 (28,913) |
-| **Region** | **50** | **1,488,638** | **1,072** | **937** | **1,089** | **1,333** | **123,980 (124,316)** |
+| **Region** | **50** | **1,488,638** | **1,072** | **937** | **1,089** | **1,333** | **123,981 (124,316)** |
 
 The model holds 99.73 % of a day's commuters at 13:00, because the working-hours profile is
 smooth. Every origin-destination pair, including the 16 not shown, is in
@@ -148,14 +148,14 @@ overview. The other artifacts are:
 
 | Analysis | Scenario | Peak load | Other result |
 |---|---|---|---|
-| `LisbonWinterWeek` | Mid-January week | 528 MW substations, Thu 20:15 | 867,330 people at 13:00; home heating peaks at 132 MW, services at 41 MW (Monday warm-up); lowest head 30.0 m (Benfica) |
+| `LisbonWinterWeek` | Mid-January week | 528 MW substations, Thu 20:15 | 867,333 people at 13:00; home heating peaks at 132 MW, services at 41 MW (Monday warm-up); lowest head 29.9 m (Benfica) |
 | `LisbonSummerDay` | Mid-July Tuesday and Wednesday | 487 MW, Tue 19:30 | Rooftop PV peaks at 12.3 MW, 1.3 % of demand; cooling 151 MW in services, 15 MW in homes |
 | `LisbonHeatwaveWeek` | July week, 8 K above normal | 604 MW, Fri 12:00 | Services cooling peaks at 249 MW, homes at 47 MW. Only 17 % of homes can cool: 826 degree-hours above 26 °C per household, homes without AC reach 34.2 °C |
 | `LisbonColdSnapWeek` | January week, 6 K below normal | 630 MW, Thu 20:15 | Home heating peaks at 236 MW with no unmet heat; homes hold 18.0 °C; services warm-up 108 MW on Monday morning |
 | `LisbonSubstationOutageWeek` | January week, Alto São João out (N-1) | 531 MW, Thu 20:15 | Avenida carries 120 MW; losses rise from 0.48 % to 0.79 %; lowest bus 9.55 kV (Beato) |
 | `RegionWinterWeek` | Five municipalities, mid-January week | 1,077 MW substations, Thu 20:30 | 1.73 M people present at 13:00 (847,000 in Lisbon); home heating 340 MW; PV 1.0 % |
 | `RegionSummerDay` | Five municipalities, mid-July Tuesday and Wednesday | 941 MW, Tue 19:45 | Rooftop PV peaks at 61 MW, 3.4 % of demand (Cascais 7.6 %); services cooling 232 MW |
-| `RegionHeatwaveWeek` | Five municipalities, July week, 8 K above normal | 1,095 MW, Fri 11:45 | Services cooling peaks at 384 MW, homes at 118 MW; 788 degree-hours above 26 °C per household |
+| `RegionHeatwaveWeek` | Five municipalities, July week, 8 K above normal | 1,095 MW, Thu 11:45 | Services cooling peaks at 384 MW, homes at 118 MW; 788 degree-hours above 26 °C per household |
 | `RegionColdSnapWeek` | Five municipalities, January week, 6 K below normal | 1,340 MW, Thu 20:30 | Home heating peaks at 610 MW with no unmet heat; lowest bus 9.34 kV (Parque das Nações) |
 | `ParishPairTransient` | Arroios and Santa Maria Maior, one January Tuesday | | The smallest `CityAnalysis`, used by the tests |
 
@@ -211,7 +211,7 @@ export JULIA_EXECUTABLE="$(julia +1.13.2 -e 'print(joinpath(Sys.BINDIR, "julia")
 # Compile dyad/*.dyad into generated/
 dyad compile .
 
-# Run the 220 tests (about 4 min)
+# Run the 265 tests (about 4 min)
 julia +1.13.2 --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 ```
 

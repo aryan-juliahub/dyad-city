@@ -95,7 +95,7 @@ m³), split by zone demand. The edge mains are deliberately weak (1000
 m/(m³/s) per km), standing in for the valves between pressure zones.
 The generator solves the network at mean demand and sizes each aqueduct
 so that its reservoir's inflow equals its outflow at the initial level.
-The weakest service head is Benfica's: 30.9 m at mean demand and 30.0 m
+The weakest service head is Benfica's: 30.9 m at mean demand and 29.9 m
 over the runs, against `h_min` = 20 m.
 
 **Mobility calibration.** Jobs (560,000 in total, estimated per parish
