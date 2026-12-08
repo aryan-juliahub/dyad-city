@@ -1,0 +1,7 @@
+municipality,parishes,residents,jobs,peak_P_net_MW,peak_P_net_when,E_net_GWh,E_hvac_GWh,pv_share_pct,peak_people,peak_people_when,max_people_per_resident,min_head_m,min_head_parish
+"Lisbon",24,545796,559800,651.1,"day 4 (Thu) 20:15",80.05,28.29,0.3345,846995,"day 2 (Tue) 13:00",4.78,29.97,"Benfica (Lisbon)"
+"Sintra",11,385606,106261,267.9,"day 4 (Thu) 20:30",35.21,17.9,1.098,385611,"day 7 (Sun) 01:00",1.162,42.11,"Algueirão-Mem Martins (Sintra)"
+"Cascais",4,214124,73390,177,"day 4 (Thu) 20:30",22.4,9.851,1.541,214125,"day 7 (Sun) 01:00",1.015,32.86,"São Domingos de Rana (Cascais)"
+"Oeiras",5,171658,83714,154.5,"day 4 (Thu) 20:30",19.61,8.531,0.968,188449,"day 2 (Tue) 13:00",1.834,34.14,"Oeiras e São Julião da Barra, Paço de Arcos e Caxias (Oeiras)"
+"Amadora",6,171454,51040,123.5,"day 4 (Thu) 20:30",16.42,8.591,0.7253,171455,"day 7 (Sun) 01:00",1,33.71,"Mina de Água (Amadora)"
+"All",50,1.48864e+06,874205,1374,"day 4 (Thu) 20:30",173.7,73.16,0.7553,1.7279e+06,"day 2 (Tue) 13:00",4.78,29.97,"Benfica (Lisbon)"
