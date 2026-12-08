@@ -56,3 +56,22 @@ end
     @test p.lines[end].y ≈ fill(sum(1.0:27.0), length(t))
     @test length(DyadCity.CityAnalyses.group_panel(d, "substation_P", "Level"; lowest = true).lines) == 8
 end
+
+@testset "Commuting gateways hold their schedule through a heatwave week" begin
+    d = LisbonHeatwaveWeek().data
+    k = DyadCity.CityAnalyses.at_hour(d, 13, false)
+    N = d.city["N"][k]
+    @test length(k) == 5
+    @test maximum(N) - minimum(N) < 1.0
+end
+
+@testset "Figures list each series once, in one colour" begin
+    sol = ParishPairTransient()
+    for kind in (:overview, :power, :mobility, :water, :waste)
+        fig = DyadCity.CityAnalyses.figure(sol.data, kind)
+        ls = reduce(vcat, [p.lines for p in fig.panels])
+        shown = reduce(vcat, DyadCity.CityAnalyses.legend_listed(fig))
+        @test allunique([l.label for (l, s) in zip(ls, shown) if s])
+        @test allunique([(l.color, l.style) for (l, s) in zip(ls, shown) if s])
+    end
+end

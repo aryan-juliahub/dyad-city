@@ -40,7 +40,7 @@ __dyad_run_test_case!(
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
   expected_final=Tuple[
-    (m -> m.city.people_present, "city.people_present", 661543.4, 30, 1e-5),
+    (m -> m.city.people_present, "city.people_present", 661543.4, 1, 1e-5),
     (m -> m.city.people_target, "city.people_target", 661557.5, 1e-5, 0.0001),
     (m -> m.city.people_total, "city.people_total", 545796, 0.1, 1e-5),
   ],

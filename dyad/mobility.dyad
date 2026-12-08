@@ -107,9 +107,11 @@ External commuter corridor (bridge or motorway). It injects
 in the evening, so the people it holds in the city follow
 `inflow_daily * a(t)`, with `a` the commuting activity of
 `MobilityDistrict` (`f_weekend` of the weekday flow on Saturday and
-Sunday). `n_in` is the exact time derivative of that, so
-`C = inflow_daily * (a(t) - a(0))`, within a few people of zero every
-night. Connect it to a district, which sets the potential.
+Sunday). `n_in` is the exact time derivative of that plus
+`(C_sched - C) / tau`, which pulls the integrated count back onto
+`C_sched = inflow_daily * (a(t) - a(0))`: solver error decays in about
+`tau` instead of piling up over the week. Connect it to a district,
+which sets the potential.
 """
 component MobilityGateway
   port = MobilityPort()
@@ -137,12 +139,19 @@ component MobilityGateway
   variable weekend::Real
   "Day-type factor: 1 on weekdays, f_weekend at weekends (1)"
   variable s::Real
+  "Commuting activity at time 0 (1)"
+  parameter a0::Real = (1 - (1 - f_weekend) * 0.5 * (1 + tanh((cos(2 * pi * (t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))) * 0.5 * (1 + tanh(beta * (cos(2 * pi * (t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
+  "Time constant that pulls `C` back onto its schedule (s)"
+  parameter tau::Time = 3600.0
+  "Scheduled value of `C`: inflow_daily * (a(t) - a(0)) (people)"
+  variable C_sched::Real
 relations
   initial C = 0
+  C_sched = inflow_daily * (s * w - a0)
   w = 0.5 * (1 + tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
   weekend = 0.5 * (1 + tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))
   s = 1 - (1 - f_weekend) * weekend
-  n_in = inflow_daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (time + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05)
+  n_in = inflow_daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (time + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05) + (C_sched - C) / tau
   port.n = -n_in
   der(C) = n_in
 end

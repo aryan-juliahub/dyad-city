@@ -29,8 +29,8 @@ Expected values, worked out by hand from data/lisbon.json:
   237,390 out-commuters) x a = 867,351.1 agree with it to 0.002 %;
 - Saturday 13:00: a = 0.36 x 0.997347 = 0.359050, so 661,543.4 present and
   661,557.5 targeted: weekend in-commuting is 36 % of a weekday's. The
-  integrated gateway flow drifts about 20 people over five commute cycles
-  at reltol 1e-6, hence the wider tolerance;
+  gateways pull their integrated count back onto this schedule, so it
+  holds to within a person after five commute cycles;
 - people, water, waste and energy balances close; no bus leaves
   10 kV +- 10 % and no parish falls below its 20 m service head.
 """

@@ -107,7 +107,9 @@ origin-destination figure rather than a potential difference. It moves
 parishes `a[i]` in proportion to `w_a` and into the destination parishes
 `b[j]` in proportion to `w_b`. Both weight vectors are normalised here, so
 people are conserved exactly whatever their scale, and the weekday 13:00
-flow is the census figure. `transferred` is the net number of people moved.
+flow is the census figure. `transferred` is the net number of people moved;
+as in `MobilityGateway`, `(transferred_sched - transferred) / tau` keeps it
+on schedule instead of letting solver error accumulate.
 """
 component MobilityCommuterFlow
   "Origin parish nodes"
@@ -150,12 +152,19 @@ component MobilityCommuterFlow
   variable weekend::Real
   "Day-type factor: 1 on weekdays, f_weekend at weekends (1)"
   variable s::Real
+  "Commuting activity at time 0 (1)"
+  parameter a0::Real = (1 - (1 - f_weekend) * 0.5 * (1 + tanh((cos(2 * pi * (t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))) * 0.5 * (1 + tanh(beta * (cos(2 * pi * (t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
+  "Time constant that pulls `transferred` back onto its schedule (s)"
+  parameter tau::Time = 3600.0
+  "Scheduled value of `transferred`: daily * (a(t) - a(0)) (people)"
+  variable transferred_sched::Real
 relations
   initial transferred = 0
+  transferred_sched = daily * (s * w - a0)
   w = 0.5 * (1 + tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
   weekend = 0.5 * (1 + tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))
   s = 1 - (1 - f_weekend) * weekend
-  n = daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (time + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05)
+  n = daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (time + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05) + (transferred_sched - transferred) / tau
   for i in 1:n_a
     a[i].n = w_a[i] / W_a * n
   end
