@@ -13,7 +13,7 @@ Water: bulk sources fill 4 zone
 reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
 on every adjacency edge distribute it. Mobility: a road on every edge, 6
 rail/metro links and 8 commuter gateways (inflows set by `inflow_<gateway>`).
-Waste: one overnight collection route per parish to the shared plant Tratolixo Ecoparque de Trajouce (Cascais), MBT,
+Waste: one overnight collection route per parish to the shared plant Tratolixo, Ecoparque de Trajouce (São Domingos de Rana),
 which lives outside this component: connect `waste_plant` to it.
 City-level balance variables (people, water, waste, energy) and integrated voltage
 and pressure violations are computed for the tests.
@@ -60,27 +60,27 @@ component Sintra
   "REN grid supply point"
   gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
   "Agualva e Mira-Sintra (Linha de Sintra (centro))"
-  agualva_e_mira_sintra = Parish(population = 41323, households = 16861, E_annual = 7.2368e10, t_week = t_week, T_in0 = T_in0, P_peak = 1370820, E_batt = 2741640, P_batt = 685410, Q_daily = 6548, z = 173.1, h0_water = 227.92, jobs = 9370.0, f_out = 0.1947 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  agualva_e_mira_sintra = Parish(population = 41323, households = 16861, E_annual = 7.2368e10, t_week = t_week, T_in0 = T_in0, P_peak = 1370820, E_batt = 2741640, P_batt = 685410, Q_daily = 6548, z = 173.1, h0_water = 227.938, jobs = 9370.0, f_out = 0.1947 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 24823.6))
   "Algueirão-Mem Martins (Linha de Sintra (centro))"
-  algueirao_mem_martins = Parish(population = 68649, households = 26950, E_annual = 1.12851e11, t_week = t_week, T_in0 = T_in0, P_peak = 1953520, E_batt = 3907040, P_batt = 976760, Q_daily = 10878, z = 178.2, h0_water = 223.7, jobs = 16590.0, f_out = 0.2068 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  algueirao_mem_martins = Parish(population = 68649, households = 26950, E_annual = 1.12851e11, t_week = t_week, T_in0 = T_in0, P_peak = 1953520, E_batt = 3907040, P_batt = 976760, Q_daily = 10878, z = 178.2, h0_water = 223.547, jobs = 16590.0, f_out = 0.2068 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 41268.7))
   "Almargem do Bispo, Pêro Pinheiro e Montelavar (Rural norte)"
-  almargem_do_bispo_pero_pinheiro_e_montelavar = Parish(population = 17262, households = 6872, E_annual = 8.5116e10, t_week = t_week, T_in0 = T_in0, P_peak = 2352920, E_batt = 4705840, P_batt = 1176460, Q_daily = 2735, z = 210.3, h0_water = 290.45, jobs = 5240.0, f_out = 0.1962 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  almargem_do_bispo_pero_pinheiro_e_montelavar = Parish(population = 17262, households = 6872, E_annual = 8.5116e10, t_week = t_week, T_in0 = T_in0, P_peak = 2352920, E_batt = 4705840, P_batt = 1176460, Q_daily = 2735, z = 210.3, h0_water = 290.25, jobs = 5240.0, f_out = 0.1962 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 10372.0))
   "Cacém e São Marcos (Linha de Sintra (centro))"
-  cacem_e_sao_marcos = Parish(population = 39683, households = 15894, E_annual = 7.1921e10, t_week = t_week, T_in0 = T_in0, P_peak = 995720, E_batt = 1991440, P_batt = 497860, Q_daily = 6288, z = 155.6, h0_water = 227.43, jobs = 9160.0, f_out = 0.2185 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  cacem_e_sao_marcos = Parish(population = 39683, households = 15894, E_annual = 7.1921e10, t_week = t_week, T_in0 = T_in0, P_peak = 995720, E_batt = 1991440, P_batt = 497860, Q_daily = 6288, z = 155.6, h0_water = 227.451, jobs = 9160.0, f_out = 0.2185 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 23819.6))
   "Casal de Cambra (Linha de Sintra (nascente))"
-  casal_de_cambra = Parish(population = 13347, households = 5049, E_annual = 1.7891e10, t_week = t_week, T_in0 = T_in0, P_peak = 418340, E_batt = 836680, P_batt = 209170, Q_daily = 2115, z = 239.8, h0_water = 292.98, jobs = 2270.0, f_out = 0.2017 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  casal_de_cambra = Parish(population = 13347, households = 5049, E_annual = 1.7891e10, t_week = t_week, T_in0 = T_in0, P_peak = 418340, E_batt = 836680, P_batt = 209170, Q_daily = 2115, z = 239.8, h0_water = 292.903, jobs = 2270.0, f_out = 0.2017 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 8024.97))
   "Colares (Serra e Vila)"
-  colares = Parish(population = 7746, households = 3195, E_annual = 3.0131e10, t_week = t_week, T_in0 = T_in0, P_peak = 738310, E_batt = 1476620, P_batt = 369155, Q_daily = 1227, z = 152.0, h0_water = 242.86, jobs = 4210.0, f_out = 0.1856 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  colares = Parish(population = 7746, households = 3195, E_annual = 3.0131e10, t_week = t_week, T_in0 = T_in0, P_peak = 738310, E_batt = 1476620, P_batt = 369155, Q_daily = 1227, z = 152.0, h0_water = 242.733, jobs = 4210.0, f_out = 0.1856 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 4654.53))
   "Massamá e Monte Abraão (Linha de Sintra (nascente))"
-  massama_e_monte_abraao = Parish(population = 47804, households = 19627, E_annual = 7.7438e10, t_week = t_week, T_in0 = T_in0, P_peak = 888040, E_batt = 1776080, P_batt = 444020, Q_daily = 7575, z = 154.5, h0_water = 225.51, jobs = 10070.0, f_out = 0.2015 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  massama_e_monte_abraao = Parish(population = 47804, households = 19627, E_annual = 7.7438e10, t_week = t_week, T_in0 = T_in0, P_peak = 888040, E_batt = 1776080, P_batt = 444020, Q_daily = 7575, z = 154.5, h0_water = 225.395, jobs = 10070.0, f_out = 0.2015 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 28763.0))
   "Queluz e Belas (Linha de Sintra (nascente))"
-  queluz_e_belas = Parish(population = 52414, households = 20866, E_annual = 9.4071e10, t_week = t_week, T_in0 = T_in0, P_peak = 1679970, E_batt = 3359940, P_batt = 839985, Q_daily = 8306, z = 199.3, h0_water = 290.71, jobs = 11890.0, f_out = 0.2018 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  queluz_e_belas = Parish(population = 52414, households = 20866, E_annual = 9.4071e10, t_week = t_week, T_in0 = T_in0, P_peak = 1679970, E_batt = 3359940, P_batt = 839985, Q_daily = 8306, z = 199.3, h0_water = 290.769, jobs = 11890.0, f_out = 0.2018 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 31473.4))
   "Rio de Mouro (Linha de Sintra (centro))"
-  rio_de_mouro = Parish(population = 49489, households = 19269, E_annual = 1.8494e11, t_week = t_week, T_in0 = T_in0, P_peak = 4500970, E_batt = 9001940, P_batt = 2250485, Q_daily = 7842, z = 142.9, h0_water = 226.9, jobs = 14690.0, f_out = 0.2095 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  rio_de_mouro = Parish(population = 49489, households = 19269, E_annual = 1.8494e11, t_week = t_week, T_in0 = T_in0, P_peak = 4500970, E_batt = 9001940, P_batt = 2250485, Q_daily = 7842, z = 142.9, h0_water = 226.947, jobs = 14690.0, f_out = 0.2095 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 29726.2))
   "São João das Lampas e Terrugem (Rural norte)"
-  sao_joao_das_lampas_e_terrugem = Parish(population = 17993, households = 7141, E_annual = 9.5691e10, t_week = t_week, T_in0 = T_in0, P_peak = 3316020, E_batt = 6632040, P_batt = 1658010, Q_daily = 2851, z = 127.4, h0_water = 183.97, jobs = 5760.0, f_out = 0.1922 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  sao_joao_das_lampas_e_terrugem = Parish(population = 17993, households = 7141, E_annual = 9.5691e10, t_week = t_week, T_in0 = T_in0, P_peak = 3316020, E_batt = 6632040, P_batt = 1658010, Q_daily = 2851, z = 127.4, h0_water = 183.884, jobs = 5760.0, f_out = 0.1922 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 10812.7))
   "Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim) (Serra e Vila)"
-  sintra_vila = Parish(population = 29896, households = 11498, E_annual = 1.82878e11, t_week = t_week, T_in0 = T_in0, P_peak = 6518350, E_batt = 13036700, P_batt = 3259175, Q_daily = 4737, z = 187.8, h0_water = 243.02, jobs = 17011.0, f_out = 0.1964 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  sintra_vila = Parish(population = 29896, households = 11498, E_annual = 1.82878e11, t_week = t_week, T_in0 = T_in0, P_peak = 6518350, E_batt = 13036700, P_batt = 3259175, Q_daily = 4737, z = 187.8, h0_water = 242.999, jobs = 17011.0, f_out = 0.1964 + out_modelled / 385606.0, kg_per_capita_day = 1.345205, bins(M0 = 17931.5))
   "Primary substation Cacém"
   se_cacem = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Cacém to Agualva e Mira-Sintra"
@@ -170,20 +170,20 @@ component Sintra
   "EPAL Castelo do Bode system via Alto de Carenque reservoir"
   src_epal_carenque = WaterSource(h_source = 340.0)
   "Reservoir Zona alta nascente (Belas / Casal de Cambra / Almargem; EPAL Alto de Carenque inlet)"
-  res_sintra_superior = WaterReservoir(area = 5217, h0 = 4.0, z_base = 290.0)
-  "Aqueduct main src_epal_carenque to res_sintra_superior, sized for the mean zone demand"
+  res_sintra_superior = WaterReservoir(area = 5217, h0 = 3.9038, z_base = 290.0)
+  "Aqueduct main src_epal_carenque to res_sintra_superior, sized for the mean zone demand at mean level 4.0 m"
   aq_res_sintra_superior = WaterMain(R = 203.8332)
   "Reservoir Zona Linha de Sintra (Agualva, Cacém, Massamá, Rio de Mouro, Mem Martins)"
-  res_sintra_linha = WaterReservoir(area = 15516, h0 = 4.0, z_base = 225.0)
-  "Aqueduct main src_epal_carenque to res_sintra_linha, sized for the mean zone demand"
+  res_sintra_linha = WaterReservoir(area = 15516, h0 = 3.9029, z_base = 225.0)
+  "Aqueduct main src_epal_carenque to res_sintra_linha, sized for the mean zone demand at mean level 4.0 m"
   aq_res_sintra_linha = WaterMain(R = 287.2308)
   "Reservoir Zona Serra e Vila de Sintra / Colares"
-  res_sintra_serra = WaterReservoir(area = 2365, h0 = 4.0, z_base = 240.0)
-  "Aqueduct main src_epal_carenque to res_sintra_serra, sized for the mean zone demand"
+  res_sintra_serra = WaterReservoir(area = 2365, h0 = 3.9036, z_base = 240.0)
+  "Aqueduct main src_epal_carenque to res_sintra_serra, sized for the mean zone demand at mean level 4.0 m"
   aq_res_sintra_serra = WaterMain(R = 1198.961)
   "Reservoir Zona rural norte (São João das Lampas e Terrugem)"
-  res_sintra_norte = WaterReservoir(area = 1130, h0 = 4.0, z_base = 180.0)
-  "Aqueduct main src_epal_carenque to res_sintra_norte, sized for the mean zone demand"
+  res_sintra_norte = WaterReservoir(area = 1130, h0 = 3.9047, z_base = 180.0)
+  "Aqueduct main src_epal_carenque to res_sintra_norte, sized for the mean zone demand at mean level 4.0 m"
   aq_res_sintra_norte = WaterMain(R = 10395.73)
   "Trunk main res_sintra_superior to Casal de Cambra"
   wm_res_sintra_superior_casal_de_cambra = WaterMain(R = 40.38609)

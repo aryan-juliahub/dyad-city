@@ -206,6 +206,7 @@ const GROUPS = [
     ("source_V", :WaterSource, :V_supplied),
     ("plant_S", :WasteTreatmentPlant, :S),
     ("plant_processed", :WasteTreatmentPlant, :M_processed),
+    ("plant_external", :WasteTreatmentPlant, :M_external),
     ("od_transferred", :MobilityCommuterFlow, :transferred),
 ]
 
@@ -438,6 +439,7 @@ function kpis(d::CityData)
                 held = (d.city["M_bins"][end] - d.city["M_bins"][1]) +
                        (d.city["plant_S"][end] - d.city["plant_S"][1]) +
                        (d.city["plant_processed"][end] - d.city["plant_processed"][1])
+                has(d, "plant_external") && (held -= d.city["plant_external"][end] - d.city["plant_external"][1])
                 add("Waste balance residual (generated - held - processed)", G[end] - held, "kg")
             end
         end
@@ -829,9 +831,11 @@ function figure(d::CityData, kind::Symbol)
     elseif kind === :waste
         gen = series(d, "M_generated", 1e-3)
         proc = series(d, "plant_processed", 1e-3)
+        ext = series(d, "plant_external", 1e-3)
+        proc !== nothing && ext !== nothing && (proc = proc .- ext)
         cum = Panel("Cumulative waste since the start (t)", lines(
             maybe("Generated", gen === nothing ? nothing : gen .- gen[1], SERIES[1]),
-            maybe("Processed at the plant", proc === nothing ? nothing : proc .- proc[1], SERIES[3])))
+            maybe("Processed at the plant, less external deliveries", proc === nothing ? nothing : proc .- proc[1], SERIES[3])))
         fill_ = 100 .* d.parish["fill"]
         bins = Panel("Bin fill (% of capacity)", [
             Line("Fullest parish", vec(maximum(fill_; dims = 2)), SERIES[8]),

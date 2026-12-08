@@ -141,6 +141,18 @@ export RegionWinterWeek__System
   #   climate shifts the HVAC part by a few per cent, hence rtol 0.03;
   # - water: every parish fully served, so 7 x 321,058 m^3;
   # - waste: 7 x 2,093,976 kg (residents x per-capita rate, per municipality);
+  # - reservoirs: each starts at its 00:00 level on the daily orbit (the
+  #   generator's water pre-solve) and its aqueduct carries the mean zone
+  #   demand at the mean level, so after 7 whole days every level is back at
+  #   its start: drift below 2 mm in all 17;
+  # - plants: each burns its whole annual intake (data) evenly over the year,
+  #   so a week processes 7/365 of it: Valorsul 662,000 t -> 12,695.9 t,
+  #   Tratolixo 469,898 t -> 9,011.7 t. Waste from unmodelled municipalities
+  #   (Valorsul 9.745 kg/s, Tratolixo 1.911 kg/s) is intake minus modelled
+  #   generation. Bunkers start at their 00:00 orbit stock (generator's waste
+  #   pre-solve: 575.0 t and 648.8 t) and are back there after a week (+- 1 t);
+  #   each holds at most about one night of deliveries (~0.7 kt) against
+  #   6,048 t and 4,427 t of bunker, so neither ever overflows;
   # - commuting activity a(t) = s(t) w(t) as in `LisbonWinterWeekTest`:
   #   a(Monday 13:00) = 0.997347, a(0) = 3.78e-5. Commuters between the five
   #   follow the census matrix (destination's figure first) on

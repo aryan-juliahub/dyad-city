@@ -13,7 +13,7 @@ Water: bulk sources fill 4 zone
 reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
 on every adjacency edge distribute it. Mobility: a road on every edge, 1
 rail/metro links and 6 commuter gateways (inflows set by `inflow_<gateway>`).
-Waste: one overnight collection route per parish to the shared plant Tratolixo, Ecoparque de Trajouce (Cascais),
+Waste: one overnight collection route per parish to the shared plant Tratolixo, Ecoparque de Trajouce (São Domingos de Rana),
 which lives outside this component: connect `waste_plant` to it.
 City-level balance variables (people, water, waste, energy) and integrated voltage
 and pressure violations are computed for the tests.
@@ -56,15 +56,15 @@ component Oeiras
   "REN grid supply point"
   gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
   "Algés, Linda-a-Velha e Cruz Quebrada-Dafundo (Oeiras Oriental)"
-  alges_linda_a_velha_e_cruz_quebrada_dafundo = Parish(population = 47936, households = 21100, E_annual = 1.36949e11, t_week = t_week, T_in0 = T_in0, P_peak = 2.478182e6, E_batt = 4.956364e6, P_batt = 1.239091e6, Q_daily = 8786, z = 49.4, h0_water = 103.8, jobs = 14913.0, f_out = 0.1882 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  alges_linda_a_velha_e_cruz_quebrada_dafundo = Parish(population = 47936, households = 21100, E_annual = 1.36949e11, t_week = t_week, T_in0 = T_in0, P_peak = 2.478182e6, E_batt = 4.956364e6, P_batt = 1.239091e6, Q_daily = 8786, z = 49.4, h0_water = 103.676, jobs = 14913.0, f_out = 0.1882 + out_modelled / 171658.0, kg_per_capita_day = 1.243836, bins(M0 = 25397.2))
   "Barcarena (Oeiras Norte)"
-  barcarena = Parish(population = 14451, households = 5792, E_annual = 6.5759e10, t_week = t_week, T_in0 = T_in0, P_peak = 1.273758e6, E_batt = 2.547516e6, P_batt = 636879.0, Q_daily = 2649, z = 109.2, h0_water = 147.8, jobs = 9461.0, f_out = 0.1977 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  barcarena = Parish(population = 14451, households = 5792, E_annual = 6.5759e10, t_week = t_week, T_in0 = T_in0, P_peak = 1.273758e6, E_batt = 2.547516e6, P_batt = 636879.0, Q_daily = 2649, z = 109.2, h0_water = 147.641, jobs = 9461.0, f_out = 0.1977 + out_modelled / 171658.0, kg_per_capita_day = 1.243836, bins(M0 = 7657.0))
   "Carnaxide e Queijas (Oeiras Oriental)"
-  carnaxide_e_queijas = Parish(population = 36079, households = 14573, E_annual = 1.37913e11, t_week = t_week, T_in0 = T_in0, P_peak = 2.668959e6, E_batt = 5.337918e6, P_batt = 1.33448e6, Q_daily = 6613, z = 98.6, h0_water = 162.69, jobs = 18958.0, f_out = 0.1871 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  carnaxide_e_queijas = Parish(population = 36079, households = 14573, E_annual = 1.37913e11, t_week = t_week, T_in0 = T_in0, P_peak = 2.668959e6, E_batt = 5.337918e6, P_batt = 1.33448e6, Q_daily = 6613, z = 98.6, h0_water = 162.571, jobs = 18958.0, f_out = 0.1871 + out_modelled / 171658.0, kg_per_capita_day = 1.243836, bins(M0 = 19101.5))
   "Oeiras e São Julião da Barra, Paço de Arcos e Caxias (Oeiras Litoral)"
-  oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = Parish(population = 58094, households = 25746, E_annual = 1.867e11, t_week = t_week, T_in0 = T_in0, P_peak = 3.437657e6, E_batt = 6.875314e6, P_batt = 1.718828e6, Q_daily = 10648, z = 43.4, h0_water = 78.62, jobs = 21939.0, f_out = 0.1848 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = Parish(population = 58094, households = 25746, E_annual = 1.867e11, t_week = t_week, T_in0 = T_in0, P_peak = 3.437657e6, E_batt = 6.875314e6, P_batt = 1.718828e6, Q_daily = 10648, z = 43.4, h0_water = 78.59, jobs = 21939.0, f_out = 0.1848 + out_modelled / 171658.0, kg_per_capita_day = 1.243836, bins(M0 = 30758.5))
   "Porto Salvo (Oeiras Norte)"
-  porto_salvo = Parish(population = 15098, households = 5815, E_annual = 1.09185e11, t_week = t_week, T_in0 = T_in0, P_peak = 2.267842e6, E_batt = 4.535684e6, P_batt = 1.133921e6, Q_daily = 2767, z = 101.3, h0_water = 147.77, jobs = 18443.0, f_out = 0.183 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  porto_salvo = Parish(population = 15098, households = 5815, E_annual = 1.09185e11, t_week = t_week, T_in0 = T_in0, P_peak = 2.267842e6, E_batt = 4.535684e6, P_batt = 1.133921e6, Q_daily = 2767, z = 101.3, h0_water = 147.613, jobs = 18443.0, f_out = 0.183 + out_modelled / 171658.0, kg_per_capita_day = 1.243836, bins(M0 = 8003.23))
   "Primary substation Miraflores (E-REDES 60/10 kV, ref 1110S5270000)"
   se_miraflores = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Miraflores (E-REDES 60/10 kV, ref 1110S5270000) to Algés, Linda-a-Velha e Cruz Quebrada-Dafundo"
@@ -102,20 +102,20 @@ component Oeiras
   "EPAL bulk supply to SIMAS Oeiras e Amadora (Castelo do Bode system, CREL main)"
   src_epal_oeiras = WaterSource(h_source = 200.0)
   "Reservoir Alto de Santa Catarina, Linda-a-Velha (SIMAS)"
-  res_alto_santa_catarina = WaterReservoir(area = 1250.0, h0 = 4.0, z_base = 101.0)
-  "Aqueduct main src_epal_oeiras to res_alto_santa_catarina, sized for the mean zone demand"
+  res_alto_santa_catarina = WaterReservoir(area = 1250.0, h0 = 3.7328, z_base = 101.0)
+  "Aqueduct main src_epal_oeiras to res_alto_santa_catarina, sized for the mean zone demand at mean level 4.0 m"
   aq_res_alto_santa_catarina = WaterMain(R = 1161.77)
   "Reservoir Covered reservoir above Caxias / Paco de Arcos (OSM)"
-  res_paco_de_arcos = WaterReservoir(area = 1875.0, h0 = 4.0, z_base = 76.0)
-  "Aqueduct main src_epal_oeiras to res_paco_de_arcos, sized for the mean zone demand"
+  res_paco_de_arcos = WaterReservoir(area = 1875.0, h0 = 3.7816, z_base = 76.0)
+  "Aqueduct main src_epal_oeiras to res_paco_de_arcos, sized for the mean zone demand at mean level 4.0 m"
   aq_res_paco_de_arcos = WaterMain(R = 1573.09)
   "Reservoir Water tank north of Taguspark (OSM)"
-  res_taguspark = WaterReservoir(area = 954.0, h0 = 4.0, z_base = 145.0)
-  "Aqueduct main src_epal_oeiras to res_taguspark, sized for the mean zone demand"
+  res_taguspark = WaterReservoir(area = 954.0, h0 = 3.7954, z_base = 145.0)
+  "Aqueduct main src_epal_oeiras to res_taguspark, sized for the mean zone demand at mean level 4.0 m"
   aq_res_taguspark = WaterMain(R = 562.4311)
   "Reservoir Upper zone reservoir, Carnaxide high ground (placeholder)"
-  res_alto_carnaxide = WaterReservoir(area = 1165.0, h0 = 4.0, z_base = 160.0)
-  "Aqueduct main src_epal_oeiras to res_alto_carnaxide, sized for the mean zone demand"
+  res_alto_carnaxide = WaterReservoir(area = 1165.0, h0 = 3.7872, z_base = 160.0)
+  "Aqueduct main src_epal_oeiras to res_alto_carnaxide, sized for the mean zone demand at mean level 4.0 m"
   aq_res_alto_carnaxide = WaterMain(R = 311.8974)
   "Trunk main res_alto_santa_catarina to Algés, Linda-a-Velha e Cruz Quebrada-Dafundo"
   wm_res_alto_santa_catarina_alges_linda_a_velha_e_cruz_quebrada_dafundo = WaterMain(R = 14.6814)

@@ -299,7 +299,9 @@ function assemble(opts)
             "gateways" => gateways,
         ),
         "waste" => Dict(
-            "plant" => Dict("id" => "valorsul", "name" => "Valorsul, Sao Joao da Talha (Loures)", "capacity_kg_s" => 23.0),
+            "plant" => isfile(DATA_PATH) ? JSON.parsefile(DATA_PATH)["waste"]["plant"] :
+                       Dict("id" => "valorsul", "name" => "Valorsul, Sao Joao da Talha (Loures)", "capacity_kg_s" => 23.33,
+                            "bunker_t" => 6048.0, "intake_t_per_year" => 662000.0),
             "route_k_per_resident" => 4.4e-4,
         ),
     )

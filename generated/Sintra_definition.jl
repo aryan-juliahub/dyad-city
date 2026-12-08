@@ -17,7 +17,7 @@ Water: bulk sources fill 4 zone
 reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
 on every adjacency edge distribute it. Mobility: a road on every edge, 6
 rail/metro links and 8 commuter gateways (inflows set by `inflow_<gateway>`).
-Waste: one overnight collection route per parish to the shared plant Tratolixo Ecoparque de Trajouce (Cascais), MBT,
+Waste: one overnight collection route per parish to the shared plant Tratolixo, Ecoparque de Trajouce (São Domingos de Rana),
 which lives outside this component: connect `waste_plant` to it.
 City-level balance variables (people, water, waste, energy) and integrated voltage
 and pressure violations are computed for the tests.
@@ -283,37 +283,70 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named gsp = DyadCity.PowerSubstation(; V_nom=V_hv, R_int=R_gsp, __overrides = gsp_overrides))
   # Subcomponent agualva_e_mira_sintra of type DyadCity.Parish
   agualva_e_mira_sintra_overrides = __pop_subcomponent_overrides!(__overrides, "agualva_e_mira_sintra")
-  push!(__systems, @named agualva_e_mira_sintra = DyadCity.Parish(; population=Float64(41323), households=Float64(16861), E_annual=Float64(72368000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1370820), E_batt=Float64(2741640), P_batt=Float64(685410), Q_daily=Float64(6548), z=173.1, h0_water=227.92, jobs=Float64(9370.0), f_out=0.1947 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = agualva_e_mira_sintra_overrides))
+  agualva_e_mira_sintra_dict = Dict{String, Any}()
+  agualva_e_mira_sintra_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(24823.6)
+  merge!(agualva_e_mira_sintra_dict, agualva_e_mira_sintra_overrides)
+  push!(__systems, @named agualva_e_mira_sintra = DyadCity.Parish(; population=Float64(41323), households=Float64(16861), E_annual=Float64(72368000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1370820), E_batt=Float64(2741640), P_batt=Float64(685410), Q_daily=Float64(6548), z=173.1, h0_water=227.938, jobs=Float64(9370.0), f_out=0.1947 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = agualva_e_mira_sintra_dict))
   # Subcomponent algueirao_mem_martins of type DyadCity.Parish
   algueirao_mem_martins_overrides = __pop_subcomponent_overrides!(__overrides, "algueirao_mem_martins")
-  push!(__systems, @named algueirao_mem_martins = DyadCity.Parish(; population=Float64(68649), households=Float64(26950), E_annual=Float64(112851000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1953520), E_batt=Float64(3907040), P_batt=Float64(976760), Q_daily=Float64(10878), z=178.2, h0_water=223.7, jobs=Float64(16590.0), f_out=0.2068 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = algueirao_mem_martins_overrides))
+  algueirao_mem_martins_dict = Dict{String, Any}()
+  algueirao_mem_martins_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(41268.7)
+  merge!(algueirao_mem_martins_dict, algueirao_mem_martins_overrides)
+  push!(__systems, @named algueirao_mem_martins = DyadCity.Parish(; population=Float64(68649), households=Float64(26950), E_annual=Float64(112851000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1953520), E_batt=Float64(3907040), P_batt=Float64(976760), Q_daily=Float64(10878), z=178.2, h0_water=223.547, jobs=Float64(16590.0), f_out=0.2068 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = algueirao_mem_martins_dict))
   # Subcomponent almargem_do_bispo_pero_pinheiro_e_montelavar of type DyadCity.Parish
   almargem_do_bispo_pero_pinheiro_e_montelavar_overrides = __pop_subcomponent_overrides!(__overrides, "almargem_do_bispo_pero_pinheiro_e_montelavar")
-  push!(__systems, @named almargem_do_bispo_pero_pinheiro_e_montelavar = DyadCity.Parish(; population=Float64(17262), households=Float64(6872), E_annual=Float64(85116000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(2352920), E_batt=Float64(4705840), P_batt=Float64(1176460), Q_daily=Float64(2735), z=210.3, h0_water=290.45, jobs=Float64(5240.0), f_out=0.1962 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = almargem_do_bispo_pero_pinheiro_e_montelavar_overrides))
+  almargem_do_bispo_pero_pinheiro_e_montelavar_dict = Dict{String, Any}()
+  almargem_do_bispo_pero_pinheiro_e_montelavar_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(10372.0)
+  merge!(almargem_do_bispo_pero_pinheiro_e_montelavar_dict, almargem_do_bispo_pero_pinheiro_e_montelavar_overrides)
+  push!(__systems, @named almargem_do_bispo_pero_pinheiro_e_montelavar = DyadCity.Parish(; population=Float64(17262), households=Float64(6872), E_annual=Float64(85116000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(2352920), E_batt=Float64(4705840), P_batt=Float64(1176460), Q_daily=Float64(2735), z=210.3, h0_water=290.25, jobs=Float64(5240.0), f_out=0.1962 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = almargem_do_bispo_pero_pinheiro_e_montelavar_dict))
   # Subcomponent cacem_e_sao_marcos of type DyadCity.Parish
   cacem_e_sao_marcos_overrides = __pop_subcomponent_overrides!(__overrides, "cacem_e_sao_marcos")
-  push!(__systems, @named cacem_e_sao_marcos = DyadCity.Parish(; population=Float64(39683), households=Float64(15894), E_annual=Float64(71921000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(995720), E_batt=Float64(1991440), P_batt=Float64(497860), Q_daily=Float64(6288), z=155.6, h0_water=227.43, jobs=Float64(9160.0), f_out=0.2185 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = cacem_e_sao_marcos_overrides))
+  cacem_e_sao_marcos_dict = Dict{String, Any}()
+  cacem_e_sao_marcos_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(23819.6)
+  merge!(cacem_e_sao_marcos_dict, cacem_e_sao_marcos_overrides)
+  push!(__systems, @named cacem_e_sao_marcos = DyadCity.Parish(; population=Float64(39683), households=Float64(15894), E_annual=Float64(71921000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(995720), E_batt=Float64(1991440), P_batt=Float64(497860), Q_daily=Float64(6288), z=155.6, h0_water=227.451, jobs=Float64(9160.0), f_out=0.2185 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = cacem_e_sao_marcos_dict))
   # Subcomponent casal_de_cambra of type DyadCity.Parish
   casal_de_cambra_overrides = __pop_subcomponent_overrides!(__overrides, "casal_de_cambra")
-  push!(__systems, @named casal_de_cambra = DyadCity.Parish(; population=Float64(13347), households=Float64(5049), E_annual=Float64(17891000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(418340), E_batt=Float64(836680), P_batt=Float64(209170), Q_daily=Float64(2115), z=239.8, h0_water=292.98, jobs=Float64(2270.0), f_out=0.2017 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = casal_de_cambra_overrides))
+  casal_de_cambra_dict = Dict{String, Any}()
+  casal_de_cambra_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(8024.97)
+  merge!(casal_de_cambra_dict, casal_de_cambra_overrides)
+  push!(__systems, @named casal_de_cambra = DyadCity.Parish(; population=Float64(13347), households=Float64(5049), E_annual=Float64(17891000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(418340), E_batt=Float64(836680), P_batt=Float64(209170), Q_daily=Float64(2115), z=239.8, h0_water=292.903, jobs=Float64(2270.0), f_out=0.2017 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = casal_de_cambra_dict))
   # Subcomponent colares of type DyadCity.Parish
   colares_overrides = __pop_subcomponent_overrides!(__overrides, "colares")
-  push!(__systems, @named colares = DyadCity.Parish(; population=Float64(7746), households=Float64(3195), E_annual=Float64(30131000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(738310), E_batt=Float64(1476620), P_batt=Float64(369155), Q_daily=Float64(1227), z=Float64(152.0), h0_water=242.86, jobs=Float64(4210.0), f_out=0.1856 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = colares_overrides))
+  colares_dict = Dict{String, Any}()
+  colares_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(4654.53)
+  merge!(colares_dict, colares_overrides)
+  push!(__systems, @named colares = DyadCity.Parish(; population=Float64(7746), households=Float64(3195), E_annual=Float64(30131000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(738310), E_batt=Float64(1476620), P_batt=Float64(369155), Q_daily=Float64(1227), z=Float64(152.0), h0_water=242.733, jobs=Float64(4210.0), f_out=0.1856 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = colares_dict))
   # Subcomponent massama_e_monte_abraao of type DyadCity.Parish
   massama_e_monte_abraao_overrides = __pop_subcomponent_overrides!(__overrides, "massama_e_monte_abraao")
-  push!(__systems, @named massama_e_monte_abraao = DyadCity.Parish(; population=Float64(47804), households=Float64(19627), E_annual=Float64(77438000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(888040), E_batt=Float64(1776080), P_batt=Float64(444020), Q_daily=Float64(7575), z=154.5, h0_water=225.51, jobs=Float64(10070.0), f_out=0.2015 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = massama_e_monte_abraao_overrides))
+  massama_e_monte_abraao_dict = Dict{String, Any}()
+  massama_e_monte_abraao_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(28763.0)
+  merge!(massama_e_monte_abraao_dict, massama_e_monte_abraao_overrides)
+  push!(__systems, @named massama_e_monte_abraao = DyadCity.Parish(; population=Float64(47804), households=Float64(19627), E_annual=Float64(77438000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(888040), E_batt=Float64(1776080), P_batt=Float64(444020), Q_daily=Float64(7575), z=154.5, h0_water=225.395, jobs=Float64(10070.0), f_out=0.2015 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = massama_e_monte_abraao_dict))
   # Subcomponent queluz_e_belas of type DyadCity.Parish
   queluz_e_belas_overrides = __pop_subcomponent_overrides!(__overrides, "queluz_e_belas")
-  push!(__systems, @named queluz_e_belas = DyadCity.Parish(; population=Float64(52414), households=Float64(20866), E_annual=Float64(94071000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1679970), E_batt=Float64(3359940), P_batt=Float64(839985), Q_daily=Float64(8306), z=199.3, h0_water=290.71, jobs=Float64(11890.0), f_out=0.2018 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = queluz_e_belas_overrides))
+  queluz_e_belas_dict = Dict{String, Any}()
+  queluz_e_belas_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(31473.4)
+  merge!(queluz_e_belas_dict, queluz_e_belas_overrides)
+  push!(__systems, @named queluz_e_belas = DyadCity.Parish(; population=Float64(52414), households=Float64(20866), E_annual=Float64(94071000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1679970), E_batt=Float64(3359940), P_batt=Float64(839985), Q_daily=Float64(8306), z=199.3, h0_water=290.769, jobs=Float64(11890.0), f_out=0.2018 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = queluz_e_belas_dict))
   # Subcomponent rio_de_mouro of type DyadCity.Parish
   rio_de_mouro_overrides = __pop_subcomponent_overrides!(__overrides, "rio_de_mouro")
-  push!(__systems, @named rio_de_mouro = DyadCity.Parish(; population=Float64(49489), households=Float64(19269), E_annual=Float64(184940000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(4500970), E_batt=Float64(9001940), P_batt=Float64(2250485), Q_daily=Float64(7842), z=142.9, h0_water=226.9, jobs=Float64(14690.0), f_out=0.2095 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = rio_de_mouro_overrides))
+  rio_de_mouro_dict = Dict{String, Any}()
+  rio_de_mouro_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(29726.2)
+  merge!(rio_de_mouro_dict, rio_de_mouro_overrides)
+  push!(__systems, @named rio_de_mouro = DyadCity.Parish(; population=Float64(49489), households=Float64(19269), E_annual=Float64(184940000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(4500970), E_batt=Float64(9001940), P_batt=Float64(2250485), Q_daily=Float64(7842), z=142.9, h0_water=226.947, jobs=Float64(14690.0), f_out=0.2095 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = rio_de_mouro_dict))
   # Subcomponent sao_joao_das_lampas_e_terrugem of type DyadCity.Parish
   sao_joao_das_lampas_e_terrugem_overrides = __pop_subcomponent_overrides!(__overrides, "sao_joao_das_lampas_e_terrugem")
-  push!(__systems, @named sao_joao_das_lampas_e_terrugem = DyadCity.Parish(; population=Float64(17993), households=Float64(7141), E_annual=Float64(95691000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(3316020), E_batt=Float64(6632040), P_batt=Float64(1658010), Q_daily=Float64(2851), z=127.4, h0_water=183.97, jobs=Float64(5760.0), f_out=0.1922 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = sao_joao_das_lampas_e_terrugem_overrides))
+  sao_joao_das_lampas_e_terrugem_dict = Dict{String, Any}()
+  sao_joao_das_lampas_e_terrugem_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(10812.7)
+  merge!(sao_joao_das_lampas_e_terrugem_dict, sao_joao_das_lampas_e_terrugem_overrides)
+  push!(__systems, @named sao_joao_das_lampas_e_terrugem = DyadCity.Parish(; population=Float64(17993), households=Float64(7141), E_annual=Float64(95691000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(3316020), E_batt=Float64(6632040), P_batt=Float64(1658010), Q_daily=Float64(2851), z=127.4, h0_water=183.884, jobs=Float64(5760.0), f_out=0.1922 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = sao_joao_das_lampas_e_terrugem_dict))
   # Subcomponent sintra_vila of type DyadCity.Parish
   sintra_vila_overrides = __pop_subcomponent_overrides!(__overrides, "sintra_vila")
-  push!(__systems, @named sintra_vila = DyadCity.Parish(; population=Float64(29896), households=Float64(11498), E_annual=Float64(182878000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(6518350), E_batt=Float64(13036700), P_batt=Float64(3259175), Q_daily=Float64(4737), z=187.8, h0_water=243.02, jobs=Float64(17011.0), f_out=0.1964 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = sintra_vila_overrides))
+  sintra_vila_dict = Dict{String, Any}()
+  sintra_vila_dict["bins.M0"] = ModelingToolkit.default_to_parentscope(17931.5)
+  merge!(sintra_vila_dict, sintra_vila_overrides)
+  push!(__systems, @named sintra_vila = DyadCity.Parish(; population=Float64(29896), households=Float64(11498), E_annual=Float64(182878000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(6518350), E_batt=Float64(13036700), P_batt=Float64(3259175), Q_daily=Float64(4737), z=187.8, h0_water=242.999, jobs=Float64(17011.0), f_out=0.1964 + out_modelled / 385606.0, kg_per_capita_day=1.345205, __overrides = sintra_vila_dict))
   # Subcomponent se_cacem of type DyadCity.PowerHVSubstation
   se_cacem_overrides = __pop_subcomponent_overrides!(__overrides, "se_cacem")
   push!(__systems, @named se_cacem = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_cacem_overrides))
@@ -448,25 +481,25 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named src_epal_carenque = DyadCity.WaterSource(; h_source=Float64(340.0), __overrides = src_epal_carenque_overrides))
   # Subcomponent res_sintra_superior of type DyadCity.WaterReservoir
   res_sintra_superior_overrides = __pop_subcomponent_overrides!(__overrides, "res_sintra_superior")
-  push!(__systems, @named res_sintra_superior = DyadCity.WaterReservoir(; area=Float64(5217), h0=Float64(4.0), z_base=Float64(290.0), __overrides = res_sintra_superior_overrides))
+  push!(__systems, @named res_sintra_superior = DyadCity.WaterReservoir(; area=Float64(5217), h0=3.9038, z_base=Float64(290.0), __overrides = res_sintra_superior_overrides))
   # Subcomponent aq_res_sintra_superior of type DyadCity.WaterMain
   aq_res_sintra_superior_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_sintra_superior")
   push!(__systems, @named aq_res_sintra_superior = DyadCity.WaterMain(; R=203.8332, __overrides = aq_res_sintra_superior_overrides))
   # Subcomponent res_sintra_linha of type DyadCity.WaterReservoir
   res_sintra_linha_overrides = __pop_subcomponent_overrides!(__overrides, "res_sintra_linha")
-  push!(__systems, @named res_sintra_linha = DyadCity.WaterReservoir(; area=Float64(15516), h0=Float64(4.0), z_base=Float64(225.0), __overrides = res_sintra_linha_overrides))
+  push!(__systems, @named res_sintra_linha = DyadCity.WaterReservoir(; area=Float64(15516), h0=3.9029, z_base=Float64(225.0), __overrides = res_sintra_linha_overrides))
   # Subcomponent aq_res_sintra_linha of type DyadCity.WaterMain
   aq_res_sintra_linha_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_sintra_linha")
   push!(__systems, @named aq_res_sintra_linha = DyadCity.WaterMain(; R=287.2308, __overrides = aq_res_sintra_linha_overrides))
   # Subcomponent res_sintra_serra of type DyadCity.WaterReservoir
   res_sintra_serra_overrides = __pop_subcomponent_overrides!(__overrides, "res_sintra_serra")
-  push!(__systems, @named res_sintra_serra = DyadCity.WaterReservoir(; area=Float64(2365), h0=Float64(4.0), z_base=Float64(240.0), __overrides = res_sintra_serra_overrides))
+  push!(__systems, @named res_sintra_serra = DyadCity.WaterReservoir(; area=Float64(2365), h0=3.9036, z_base=Float64(240.0), __overrides = res_sintra_serra_overrides))
   # Subcomponent aq_res_sintra_serra of type DyadCity.WaterMain
   aq_res_sintra_serra_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_sintra_serra")
   push!(__systems, @named aq_res_sintra_serra = DyadCity.WaterMain(; R=1198.961, __overrides = aq_res_sintra_serra_overrides))
   # Subcomponent res_sintra_norte of type DyadCity.WaterReservoir
   res_sintra_norte_overrides = __pop_subcomponent_overrides!(__overrides, "res_sintra_norte")
-  push!(__systems, @named res_sintra_norte = DyadCity.WaterReservoir(; area=Float64(1130), h0=Float64(4.0), z_base=Float64(180.0), __overrides = res_sintra_norte_overrides))
+  push!(__systems, @named res_sintra_norte = DyadCity.WaterReservoir(; area=Float64(1130), h0=3.9047, z_base=Float64(180.0), __overrides = res_sintra_norte_overrides))
   # Subcomponent aq_res_sintra_norte of type DyadCity.WaterMain
   aq_res_sintra_norte_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_sintra_norte")
   push!(__systems, @named aq_res_sintra_norte = DyadCity.WaterMain(; R=10395.73, __overrides = aq_res_sintra_norte_overrides))

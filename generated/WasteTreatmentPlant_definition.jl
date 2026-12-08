@@ -5,21 +5,23 @@
 
 
 @doc Markdown.doc"""
-   WasteTreatmentPlant(; name, capacity, S_half, S_cap, e_spec, S0, __overrides)
+   WasteTreatmentPlant(; name, capacity, S_half, S_cap, m_ext, e_spec, S0, __overrides)
 
 Waste-to-energy plant (Valorsul São João da Talha style).
 
-Received waste piles up in the bunker `S`; the furnace burns it at a rate
-that saturates smoothly at `capacity`. Electricity is proportional to the
-burn rate.
+Waste from the routes and `m_ext` from municipalities outside the model pile
+up in the bunker `S`; the furnace burns it at a rate that saturates smoothly
+at `capacity`. While mean arrivals stay below `capacity` the bunker empties
+every day, so its stock is daily periodic. Electricity follows the burn rate.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
-| `capacity`         | Maximum processing rate (kg/s); Valorsul handles about 2,000 t/day                         | kg/s  |   23.0 |
-| `S_half`         | Bunker stock at which processing runs at half capacity (kg)                         | kg  |   1.0e5 |
-| `S_cap`         | Bunker capacity (kg), sets the fill seen by the routes                         | kg  |   1.2e7 |
+| `capacity`         | Maximum processing rate (kg/s); Valorsul: 3 lines x 28 t/h = 2,016 t/day nominal                         | kg/s  |   23.33 |
+| `S_half`         | Bunker stock at which processing runs at half capacity (kg)                         | kg  |   2.0e4 |
+| `S_cap`         | Bunker capacity (kg), sets the fill seen by the routes; default 3 days at capacity                         | kg  |   6.048e6 |
+| `m_ext`         | Mean waste delivered by municipalities outside the model (kg/s)                         | kg/s  |   0.0 |
 | `e_spec`         | Electricity produced per kg burned (J/kg), 0.55 MWh/t                         | J/kg  |   1.98e6 |
 | `S0`         | Bunker stock at t = 0 (kg)                         | kg  |   0.0 |
 
@@ -38,9 +40,11 @@ component. ([`WastePort`](@ref))
 | ------------ | ----------------------------------- | ------ |
 | `S`         | Waste in the bunker (kg)                         | kg  |
 | `M_processed`         | Cumulative waste processed since t = 0 (kg)                         | kg  |
+| `M_external`         | Cumulative external deliveries since t = 0 (kg)                         | kg  |
+| `overflow`         | Integrated bunker stock above S_cap (kg.s), 0 while the bunker never overflows                         | kg.s  |
 | `m_proc`         | Processing rate (kg/s)                         | kg/s  |
 """
-@component function WasteTreatmentPlant(; name = nothing, var"capacity"=Float64(23.0), var"S_half"=Float64(100000.0), var"S_cap"=Float64(12000000.0), var"e_spec"=Float64(1980000.0), var"S0"=Float64(0.0), __overrides = Dict{String, Any}())
+@component function WasteTreatmentPlant(; name = nothing, var"capacity"=23.33, var"S_half"=Float64(20000.0), var"S_cap"=Float64(6048000.0), var"m_ext"=Float64(0.0), var"e_spec"=Float64(1980000.0), var"S0"=Float64(0.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -62,6 +66,7 @@ component. ([`WastePort`](@ref))
   haskey(__overrides, "capacity") && (capacity = pop!(__overrides, "capacity"))
   haskey(__overrides, "S_half") && (S_half = pop!(__overrides, "S_half"))
   haskey(__overrides, "S_cap") && (S_cap = pop!(__overrides, "S_cap"))
+  haskey(__overrides, "m_ext") && (m_ext = pop!(__overrides, "m_ext"))
   haskey(__overrides, "e_spec") && (e_spec = pop!(__overrides, "e_spec"))
   haskey(__overrides, "S0") && (S0 = pop!(__overrides, "S0"))
 
@@ -79,14 +84,17 @@ component. ([`WastePort`](@ref))
 
   ### Symbolic Parameters
   __local__capacity = capacity
-  append!(__params, @parameters (capacity::Real), [description = "Maximum processing rate (kg/s); Valorsul handles about 2,000 t/day"])
+  append!(__params, @parameters (capacity::Real), [description = "Maximum processing rate (kg/s); Valorsul: 3 lines x 28 t/h = 2,016 t/day nominal"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, capacity, __local__capacity)
   __local__S_half = S_half
   append!(__params, @parameters (S_half::Real), [description = "Bunker stock at which processing runs at half capacity (kg)", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, S_half, __local__S_half)
   __local__S_cap = S_cap
-  append!(__params, @parameters (S_cap::Real), [description = "Bunker capacity (kg), sets the fill seen by the routes", bounds = (0, Inf)])
+  append!(__params, @parameters (S_cap::Real), [description = "Bunker capacity (kg), sets the fill seen by the routes; default 3 days at capacity", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, S_cap, __local__S_cap)
+  __local__m_ext = m_ext
+  append!(__params, @parameters (m_ext::Real), [description = "Mean waste delivered by municipalities outside the model (kg/s)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, m_ext, __local__m_ext)
   __local__e_spec = e_spec
   append!(__params, @parameters (e_spec::Real), [description = "Electricity produced per kg burned (J/kg), 0.55 MWh/t"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, e_spec, __local__e_spec)
@@ -102,6 +110,8 @@ component. ([`WastePort`](@ref))
   ### Variables (declarations)
   append!(__vars, @variables (S(t)::Real), [description = "Waste in the bunker (kg)"])
   append!(__vars, @variables (M_processed(t)::Real), [description = "Cumulative waste processed since t = 0 (kg)"])
+  append!(__vars, @variables (M_external(t)::Real), [description = "Cumulative external deliveries since t = 0 (kg)"])
+  append!(__vars, @variables (overflow(t)::Real), [description = "Integrated bunker stock above S_cap (kg.s), 0 while the bunker never overflows"])
   append!(__vars, @variables (m_proc(t)::Real), [description = "Processing rate (kg/s)"])
 
   ### Variables (assignments)
@@ -111,6 +121,12 @@ component. ([`WastePort`](@ref))
   __ovr_M_processed = pop!(__overrides, "M_processed", nothing); isnothing(__ovr_M_processed) || push!(__eqs, M_processed ~ __ovr_M_processed)
   __ovr_M_processed__initial = pop!(__overrides, "M_processed.initial", nothing); isnothing(__ovr_M_processed__initial) || (__initial_conditions[M_processed] = __ovr_M_processed__initial)
   __ovr_M_processed__guess = pop!(__overrides, "M_processed.guess", nothing)
+  __ovr_M_external = pop!(__overrides, "M_external", nothing); isnothing(__ovr_M_external) || push!(__eqs, M_external ~ __ovr_M_external)
+  __ovr_M_external__initial = pop!(__overrides, "M_external.initial", nothing); isnothing(__ovr_M_external__initial) || (__initial_conditions[M_external] = __ovr_M_external__initial)
+  __ovr_M_external__guess = pop!(__overrides, "M_external.guess", nothing)
+  __ovr_overflow = pop!(__overrides, "overflow", nothing); isnothing(__ovr_overflow) || push!(__eqs, overflow ~ __ovr_overflow)
+  __ovr_overflow__initial = pop!(__overrides, "overflow.initial", nothing); isnothing(__ovr_overflow__initial) || (__initial_conditions[overflow] = __ovr_overflow__initial)
+  __ovr_overflow__guess = pop!(__overrides, "overflow.guess", nothing)
   __ovr_m_proc = pop!(__overrides, "m_proc", nothing); isnothing(__ovr_m_proc) || push!(__eqs, m_proc ~ __ovr_m_proc)
   __ovr_m_proc__initial = pop!(__overrides, "m_proc.initial", nothing); isnothing(__ovr_m_proc__initial) || (__initial_conditions[m_proc] = __ovr_m_proc__initial)
   __ovr_m_proc__guess = pop!(__overrides, "m_proc.guess", nothing)
@@ -127,19 +143,25 @@ component. ([`WastePort`](@ref))
   ### Guesses
   isnothing(__ovr_S__guess) || (__guesses[S] = __ovr_S__guess)
   isnothing(__ovr_M_processed__guess) || (__guesses[M_processed] = __ovr_M_processed__guess)
+  isnothing(__ovr_M_external__guess) || (__guesses[M_external] = __ovr_M_external__guess)
+  isnothing(__ovr_overflow__guess) || (__guesses[overflow] = __ovr_overflow__guess)
   isnothing(__ovr_m_proc__guess) || (__guesses[m_proc] = __ovr_m_proc__guess)
 
   ### Initialization Equations
   push!(__initialization_eqs, S ~ S0)
   push!(__initialization_eqs, M_processed ~ 0)
+  push!(__initialization_eqs, M_external ~ 0)
+  push!(__initialization_eqs, overflow ~ 0)
 
   ### Assertions
   __assertions = []
 
   ### Equations
   push!(__eqs, m_proc ~ capacity * S / (S + S_half))
-  push!(__eqs, ModelingToolkit.D_nounits(S) ~ port.m - m_proc)
+  push!(__eqs, ModelingToolkit.D_nounits(S) ~ port.m + m_ext - m_proc)
   push!(__eqs, ModelingToolkit.D_nounits(M_processed) ~ m_proc)
+  push!(__eqs, ModelingToolkit.D_nounits(M_external) ~ m_ext)
+  push!(__eqs, ModelingToolkit.D_nounits(overflow) ~ max(0, S - S_cap))
   push!(__eqs, port.fill ~ S / S_cap)
   push!(__eqs, P_elec ~ e_spec * m_proc)
 
