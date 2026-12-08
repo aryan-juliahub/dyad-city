@@ -5,19 +5,19 @@
 
 
 @doc Markdown.doc"""
-   Oeiras(; name, day_of_year, t_week, T_in0, hvac_share, V_nom, V_band, V_hv, R_gsp, out_modelled, inflow_gw_loures, inflow_gwx_lisbon, inflow_gwx_sintra, inflow_gwx_cascais, inflow_gwx_amadora, __overrides)
+   Oeiras(; name, day_of_year, t_week, T_in0, hvac_share, V_nom, V_band, V_hv, R_gsp, out_modelled, inflow_gw_a9_crel_norte, inflow_gw_south_bank, inflow_gwx_lisbon, inflow_gwx_sintra, inflow_gwx_cascais, inflow_gwx_amadora, __overrides)
 
-Oeiras (synthetic fixture): all 5 freguesias wired into four city networks.
+Oeiras: all 5 freguesias wired into four city networks.
 
-One `LisbonClimate` drives every parish. Power: 3 primary substations feed
+One `LisbonClimate` drives every parish. Power: 5 primary substations feed
 their host parishes, and a `PowerFeeder` along each of the 7 adjacency edges
 meshes the 10 kV distribution. The substations hang off one REN grid supply point
 (`gsp`, stiff unless `R_gsp > 0`), whose `p` pin is the municipality's HV bus.
-Water: bulk sources fill 2 zone
+Water: bulk sources fill 4 zone
 reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
-on every adjacency edge distribute it. Mobility: a road on every edge, 0
-rail/metro links and 5 commuter gateways (inflows set by `inflow_<gateway>`).
-Waste: one overnight collection route per parish to the shared plant Tratolixo, Trajouce (fixture capacity),
+on every adjacency edge distribute it. Mobility: a road on every edge, 1
+rail/metro links and 6 commuter gateways (inflows set by `inflow_<gateway>`).
+Waste: one overnight collection route per parish to the shared plant Tratolixo, Ecoparque de Trajouce (Cascais),
 which lives outside this component: connect `waste_plant` to it.
 City-level balance variables (people, water, waste, energy) and integrated voltage
 and pressure violations are computed for the tests.
@@ -35,11 +35,12 @@ and pressure violations are computed for the tests.
 | `V_hv`         | Open-circuit voltage of the REN grid supply point (V)                         | V  |   60000.0 |
 | `R_gsp`         | Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff                         | Ω  |   0.0 |
 | `out_modelled`         | Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)                         | --  |   0.0 |
-| `inflow_gw_loures`         | Commuters entering through Loures (fixture) (people/day, negative = net outflow)                         | --  |   4000.0 |
-| `inflow_gwx_lisbon`         | Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)                         | --  |   25000.0 |
-| `inflow_gwx_sintra`         | Commuters entering through commuters from Sintra (modelled in the region) (people/day, negative = net outflow)                         | --  |   12361.0 |
+| `inflow_gw_a9_crel_norte`         | Commuters entering through A9 CREL north (Loures, Odivelas, Vila Franca de Xira, Mafra and rest of country) (people/day, negative = net outflow)                         | --  |   9660.0 |
+| `inflow_gw_south_bank`         | Commuters entering through South bank via Lisbon (Ponte 25 de Abril / ferries, then A5, CRIL, Marginal) (people/day, negative = net outflow)                         | --  |   6198.0 |
+| `inflow_gwx_lisbon`         | Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)                         | --  |   10475.0 |
+| `inflow_gwx_sintra`         | Commuters entering through commuters from Sintra (modelled in the region) (people/day, negative = net outflow)                         | --  |   12059.0 |
 | `inflow_gwx_cascais`         | Commuters entering through commuters from Cascais (modelled in the region) (people/day, negative = net outflow)                         | --  |   8583.0 |
-| `inflow_gwx_amadora`         | Commuters entering through commuters from Amadora (modelled in the region) (people/day, negative = net outflow)                         | --  |   8000.0 |
+| `inflow_gwx_amadora`         | Commuters entering through commuters from Amadora (modelled in the region) (people/day, negative = net outflow)                         | --  |   4610.0 |
 
 ## Connectors
 
@@ -75,7 +76,7 @@ component. ([`WastePort`](@ref))
 | `M_exported`         | Waste delivered to the shared plant since the start (kg)                         | kg  |
 | `waste_balance`         | Waste generated minus waste in bins and delivered to the shared plant (kg)                         | kg  |
 """
-@component function Oeiras(; name = nothing, var"day_of_year"=Float64(15.0), var"t_week"=Float64(0.0), var"T_in0"=291.65, var"hvac_share"=0.15, var"V_nom"=Float64(10000.0), var"V_band"=0.1, var"V_hv"=Float64(60000.0), var"R_gsp"=Float64(0.0), var"out_modelled"=Float64(0.0), var"inflow_gw_loures"=Float64(4000.0), var"inflow_gwx_lisbon"=Float64(25000.0), var"inflow_gwx_sintra"=Float64(12361.0), var"inflow_gwx_cascais"=Float64(8583.0), var"inflow_gwx_amadora"=Float64(8000.0), __overrides = Dict{String, Any}())
+@component function Oeiras(; name = nothing, var"day_of_year"=Float64(15.0), var"t_week"=Float64(0.0), var"T_in0"=291.65, var"hvac_share"=0.15, var"V_nom"=Float64(10000.0), var"V_band"=0.1, var"V_hv"=Float64(60000.0), var"R_gsp"=Float64(0.0), var"out_modelled"=Float64(0.0), var"inflow_gw_a9_crel_norte"=Float64(9660.0), var"inflow_gw_south_bank"=Float64(6198.0), var"inflow_gwx_lisbon"=Float64(10475.0), var"inflow_gwx_sintra"=Float64(12059.0), var"inflow_gwx_cascais"=Float64(8583.0), var"inflow_gwx_amadora"=Float64(4610.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -103,7 +104,8 @@ component. ([`WastePort`](@ref))
   haskey(__overrides, "V_hv") && (V_hv = pop!(__overrides, "V_hv"))
   haskey(__overrides, "R_gsp") && (R_gsp = pop!(__overrides, "R_gsp"))
   haskey(__overrides, "out_modelled") && (out_modelled = pop!(__overrides, "out_modelled"))
-  haskey(__overrides, "inflow_gw_loures") && (inflow_gw_loures = pop!(__overrides, "inflow_gw_loures"))
+  haskey(__overrides, "inflow_gw_a9_crel_norte") && (inflow_gw_a9_crel_norte = pop!(__overrides, "inflow_gw_a9_crel_norte"))
+  haskey(__overrides, "inflow_gw_south_bank") && (inflow_gw_south_bank = pop!(__overrides, "inflow_gw_south_bank"))
   haskey(__overrides, "inflow_gwx_lisbon") && (inflow_gwx_lisbon = pop!(__overrides, "inflow_gwx_lisbon"))
   haskey(__overrides, "inflow_gwx_sintra") && (inflow_gwx_sintra = pop!(__overrides, "inflow_gwx_sintra"))
   haskey(__overrides, "inflow_gwx_cascais") && (inflow_gwx_cascais = pop!(__overrides, "inflow_gwx_cascais"))
@@ -149,9 +151,12 @@ component. ([`WastePort`](@ref))
   __local__out_modelled = out_modelled
   append!(__params, @parameters (out_modelled::Real), [description = "Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, out_modelled, __local__out_modelled)
-  __local__inflow_gw_loures = inflow_gw_loures
-  append!(__params, @parameters (inflow_gw_loures::Real), [description = "Commuters entering through Loures (fixture) (people/day, negative = net outflow)"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_loures, __local__inflow_gw_loures)
+  __local__inflow_gw_a9_crel_norte = inflow_gw_a9_crel_norte
+  append!(__params, @parameters (inflow_gw_a9_crel_norte::Real), [description = "Commuters entering through A9 CREL north (Loures, Odivelas, Vila Franca de Xira, Mafra and rest of country) (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_a9_crel_norte, __local__inflow_gw_a9_crel_norte)
+  __local__inflow_gw_south_bank = inflow_gw_south_bank
+  append!(__params, @parameters (inflow_gw_south_bank::Real), [description = "Commuters entering through South bank via Lisbon (Ponte 25 de Abril / ferries, then A5, CRIL, Marginal) (people/day, negative = net outflow)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gw_south_bank, __local__inflow_gw_south_bank)
   __local__inflow_gwx_lisbon = inflow_gwx_lisbon
   append!(__params, @parameters (inflow_gwx_lisbon::Real), [description = "Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, inflow_gwx_lisbon, __local__inflow_gwx_lisbon)
@@ -264,7 +269,7 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named waste_plant = DyadCity.WastePort())
   # Subcomponent climate of type DyadCity.LisbonClimate
   climate_overrides = __pop_subcomponent_overrides!(__overrides, "climate")
-  push!(__systems, @named climate = DyadCity.LisbonClimate(; day_of_year=day_of_year, T_mean=290.41, __overrides = climate_overrides))
+  push!(__systems, @named climate = DyadCity.LisbonClimate(; day_of_year=day_of_year, __overrides = climate_overrides))
   # Subcomponent ground of type ElectricalComponents.Analog.Basic.Ground
   ground_overrides = __pop_subcomponent_overrides!(__overrides, "ground")
   push!(__systems, @named ground = ElectricalComponents.Analog.Basic.Ground(; __overrides = ground_overrides))
@@ -273,133 +278,163 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named gsp = DyadCity.PowerSubstation(; V_nom=V_hv, R_int=R_gsp, __overrides = gsp_overrides))
   # Subcomponent alges_linda_a_velha_e_cruz_quebrada_dafundo of type DyadCity.Parish
   alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides = __pop_subcomponent_overrides!(__overrides, "alges_linda_a_velha_e_cruz_quebrada_dafundo")
-  push!(__systems, @named alges_linda_a_velha_e_cruz_quebrada_dafundo = DyadCity.Parish(; population=Float64(50000), households=Float64(21000), E_annual=Float64(200000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1800000.0), E_batt=Float64(3600000.0), P_batt=Float64(900000.0), Q_daily=Float64(10000), z=Float64(60.0), h0_water=100.71, jobs=Float64(25000.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.4, __overrides = alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides))
-  # Subcomponent carnaxide_e_queijas of type DyadCity.Parish
-  carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "carnaxide_e_queijas")
-  push!(__systems, @named carnaxide_e_queijas = DyadCity.Parish(; population=Float64(40000), households=Float64(16000), E_annual=Float64(150000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1400000.0), E_batt=Float64(2800000.0), P_batt=Float64(700000.0), Q_daily=Float64(8000), z=Float64(120.0), h0_water=184.65, jobs=Float64(15000.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.4, __overrides = carnaxide_e_queijas_overrides))
-  # Subcomponent oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.Parish
-  oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
-  push!(__systems, @named oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.Parish(; population=Float64(45000), households=Float64(19000), E_annual=Float64(180000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1600000.0), E_batt=Float64(3200000.0), P_batt=Float64(800000.0), Q_daily=Float64(9000), z=Float64(30.0), h0_water=100.25, jobs=Float64(25944.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.4, __overrides = oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
+  push!(__systems, @named alges_linda_a_velha_e_cruz_quebrada_dafundo = DyadCity.Parish(; population=Float64(47936), households=Float64(21100), E_annual=Float64(136949000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(2478182.0), E_batt=Float64(4956364.0), P_batt=Float64(1239091.0), Q_daily=Float64(8786), z=49.4, h0_water=103.8, jobs=Float64(14913.0), f_out=0.1882 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides))
   # Subcomponent barcarena of type DyadCity.Parish
   barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "barcarena")
-  push!(__systems, @named barcarena = DyadCity.Parish(; population=Float64(15000), households=Float64(6000), E_annual=Float64(50000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(500000.0), E_batt=Float64(1000000.0), P_batt=Float64(250000.0), Q_daily=Float64(3000), z=Float64(140.0), h0_water=188.45, jobs=Float64(5000.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.4, __overrides = barcarena_overrides))
+  push!(__systems, @named barcarena = DyadCity.Parish(; population=Float64(14451), households=Float64(5792), E_annual=Float64(65759000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(1273758.0), E_batt=Float64(2547516.0), P_batt=Float64(636879.0), Q_daily=Float64(2649), z=109.2, h0_water=147.8, jobs=Float64(9461.0), f_out=0.1977 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = barcarena_overrides))
+  # Subcomponent carnaxide_e_queijas of type DyadCity.Parish
+  carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "carnaxide_e_queijas")
+  push!(__systems, @named carnaxide_e_queijas = DyadCity.Parish(; population=Float64(36079), households=Float64(14573), E_annual=Float64(137913000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(2668959.0), E_batt=Float64(5337918.0), P_batt=Float64(1334480.0), Q_daily=Float64(6613), z=98.6, h0_water=162.69, jobs=Float64(18958.0), f_out=0.1871 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = carnaxide_e_queijas_overrides))
+  # Subcomponent oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.Parish
+  oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
+  push!(__systems, @named oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.Parish(; population=Float64(58094), households=Float64(25746), E_annual=Float64(186700000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(3437657.0), E_batt=Float64(6875314.0), P_batt=Float64(1718828.0), Q_daily=Float64(10648), z=43.4, h0_water=78.62, jobs=Float64(21939.0), f_out=0.1848 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
   # Subcomponent porto_salvo of type DyadCity.Parish
   porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "porto_salvo")
-  push!(__systems, @named porto_salvo = DyadCity.Parish(; population=Float64(20000), households=Float64(8000), E_annual=Float64(120000000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(700000.0), E_batt=Float64(1400000.0), P_batt=Float64(350000.0), Q_daily=Float64(4000), z=Float64(110.0), h0_water=186.57, jobs=Float64(21000.0), f_out=0.2 + out_modelled / 170000.0, kg_per_capita_day=1.4, __overrides = porto_salvo_overrides))
-  # Subcomponent se_oe_a of type DyadCity.PowerHVSubstation
-  se_oe_a_overrides = __pop_subcomponent_overrides!(__overrides, "se_oe_a")
-  push!(__systems, @named se_oe_a = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_oe_a_overrides))
-  # Subcomponent pf_se_oe_a of type DyadCity.PowerFeeder
-  pf_se_oe_a_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_oe_a")
-  push!(__systems, @named pf_se_oe_a = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_oe_a_overrides))
-  # Subcomponent se_oe_c of type DyadCity.PowerHVSubstation
-  se_oe_c_overrides = __pop_subcomponent_overrides!(__overrides, "se_oe_c")
-  push!(__systems, @named se_oe_c = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_oe_c_overrides))
-  # Subcomponent pf_se_oe_c of type DyadCity.PowerFeeder
-  pf_se_oe_c_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_oe_c")
-  push!(__systems, @named pf_se_oe_c = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_oe_c_overrides))
-  # Subcomponent se_oe_e of type DyadCity.PowerHVSubstation
-  se_oe_e_overrides = __pop_subcomponent_overrides!(__overrides, "se_oe_e")
-  push!(__systems, @named se_oe_e = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_oe_e_overrides))
-  # Subcomponent pf_se_oe_e of type DyadCity.PowerFeeder
-  pf_se_oe_e_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_oe_e")
-  push!(__systems, @named pf_se_oe_e = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_oe_e_overrides))
+  push!(__systems, @named porto_salvo = DyadCity.Parish(; population=Float64(15098), households=Float64(5815), E_annual=Float64(109185000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(2267842.0), E_batt=Float64(4535684.0), P_batt=Float64(1133921.0), Q_daily=Float64(2767), z=101.3, h0_water=147.77, jobs=Float64(18443.0), f_out=0.183 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = porto_salvo_overrides))
+  # Subcomponent se_miraflores of type DyadCity.PowerHVSubstation
+  se_miraflores_overrides = __pop_subcomponent_overrides!(__overrides, "se_miraflores")
+  push!(__systems, @named se_miraflores = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_miraflores_overrides))
+  # Subcomponent pf_se_miraflores of type DyadCity.PowerFeeder
+  pf_se_miraflores_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_miraflores")
+  push!(__systems, @named pf_se_miraflores = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_miraflores_overrides))
+  # Subcomponent se_figueirinha of type DyadCity.PowerHVSubstation
+  se_figueirinha_overrides = __pop_subcomponent_overrides!(__overrides, "se_figueirinha")
+  push!(__systems, @named se_figueirinha = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_figueirinha_overrides))
+  # Subcomponent pf_se_figueirinha of type DyadCity.PowerFeeder
+  pf_se_figueirinha_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_figueirinha")
+  push!(__systems, @named pf_se_figueirinha = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_figueirinha_overrides))
+  # Subcomponent se_barcarena of type DyadCity.PowerHVSubstation
+  se_barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "se_barcarena")
+  push!(__systems, @named se_barcarena = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_barcarena_overrides))
+  # Subcomponent pf_se_barcarena of type DyadCity.PowerFeeder
+  pf_se_barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_barcarena")
+  push!(__systems, @named pf_se_barcarena = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_barcarena_overrides))
+  # Subcomponent se_leiao of type DyadCity.PowerHVSubstation
+  se_leiao_overrides = __pop_subcomponent_overrides!(__overrides, "se_leiao")
+  push!(__systems, @named se_leiao = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_leiao_overrides))
+  # Subcomponent pf_se_leiao of type DyadCity.PowerFeeder
+  pf_se_leiao_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_leiao")
+  push!(__systems, @named pf_se_leiao = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_leiao_overrides))
+  # Subcomponent se_carnaxide of type DyadCity.PowerHVSubstation
+  se_carnaxide_overrides = __pop_subcomponent_overrides!(__overrides, "se_carnaxide")
+  push!(__systems, @named se_carnaxide = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_carnaxide_overrides))
+  # Subcomponent pf_se_carnaxide of type DyadCity.PowerFeeder
+  pf_se_carnaxide_overrides = __pop_subcomponent_overrides!(__overrides, "pf_se_carnaxide")
+  push!(__systems, @named pf_se_carnaxide = DyadCity.PowerFeeder(; length=Float64(500.0), n_parallel=Float64(40.0), __overrides = pf_se_carnaxide_overrides))
   # Subcomponent pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas of type DyadCity.PowerFeeder
   pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas")
-  push!(__systems, @named pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas = DyadCity.PowerFeeder(; length=Float64(3192.0), n_parallel=Float64(12.0), __overrides = pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas_overrides))
+  push!(__systems, @named pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas = DyadCity.PowerFeeder(; length=Float64(2472.0), n_parallel=Float64(6.0), __overrides = pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas_overrides))
   # Subcomponent pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.PowerFeeder
   pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
-  push!(__systems, @named pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.PowerFeeder(; length=Float64(8858.0), n_parallel=Float64(12.0), __overrides = pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
-  # Subcomponent pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.PowerFeeder
-  pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
-  push!(__systems, @named pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.PowerFeeder(; length=Float64(8669.0), n_parallel=Float64(12.0), __overrides = pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
-  # Subcomponent pf_carnaxide_e_queijas_barcarena of type DyadCity.PowerFeeder
-  pf_carnaxide_e_queijas_barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "pf_carnaxide_e_queijas_barcarena")
-  push!(__systems, @named pf_carnaxide_e_queijas_barcarena = DyadCity.PowerFeeder(; length=Float64(4737.0), n_parallel=Float64(12.0), __overrides = pf_carnaxide_e_queijas_barcarena_overrides))
-  # Subcomponent pf_carnaxide_e_queijas_porto_salvo of type DyadCity.PowerFeeder
-  pf_carnaxide_e_queijas_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "pf_carnaxide_e_queijas_porto_salvo")
-  push!(__systems, @named pf_carnaxide_e_queijas_porto_salvo = DyadCity.PowerFeeder(; length=Float64(6805.0), n_parallel=Float64(12.0), __overrides = pf_carnaxide_e_queijas_porto_salvo_overrides))
-  # Subcomponent pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo of type DyadCity.PowerFeeder
-  pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo")
-  push!(__systems, @named pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo = DyadCity.PowerFeeder(; length=Float64(3943.0), n_parallel=Float64(12.0), __overrides = pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides))
+  push!(__systems, @named pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.PowerFeeder(; length=Float64(6442.0), n_parallel=Float64(6.0), __overrides = pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
+  # Subcomponent pf_barcarena_carnaxide_e_queijas of type DyadCity.PowerFeeder
+  pf_barcarena_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "pf_barcarena_carnaxide_e_queijas")
+  push!(__systems, @named pf_barcarena_carnaxide_e_queijas = DyadCity.PowerFeeder(; length=Float64(4400.0), n_parallel=Float64(6.0), __overrides = pf_barcarena_carnaxide_e_queijas_overrides))
+  # Subcomponent pf_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.PowerFeeder
+  pf_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "pf_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
+  push!(__systems, @named pf_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.PowerFeeder(; length=Float64(5502.0), n_parallel=Float64(6.0), __overrides = pf_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
   # Subcomponent pf_barcarena_porto_salvo of type DyadCity.PowerFeeder
   pf_barcarena_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "pf_barcarena_porto_salvo")
-  push!(__systems, @named pf_barcarena_porto_salvo = DyadCity.PowerFeeder(; length=Float64(3129.0), n_parallel=Float64(12.0), __overrides = pf_barcarena_porto_salvo_overrides))
-  # Subcomponent src_simas of type DyadCity.WaterSource
-  src_simas_overrides = __pop_subcomponent_overrides!(__overrides, "src_simas")
-  push!(__systems, @named src_simas = DyadCity.WaterSource(; h_source=Float64(240.0), __overrides = src_simas_overrides))
-  # Subcomponent res_oe_low of type DyadCity.WaterReservoir
-  res_oe_low_overrides = __pop_subcomponent_overrides!(__overrides, "res_oe_low")
-  push!(__systems, @named res_oe_low = DyadCity.WaterReservoir(; area=Float64(6000.0), h0=Float64(4.0), z_base=Float64(100.0), __overrides = res_oe_low_overrides))
-  # Subcomponent aq_res_oe_low of type DyadCity.WaterMain
-  aq_res_oe_low_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_oe_low")
-  push!(__systems, @named aq_res_oe_low = DyadCity.WaterMain(; R=839.589, __overrides = aq_res_oe_low_overrides))
-  # Subcomponent res_oe_high of type DyadCity.WaterReservoir
-  res_oe_high_overrides = __pop_subcomponent_overrides!(__overrides, "res_oe_high")
-  push!(__systems, @named res_oe_high = DyadCity.WaterReservoir(; area=Float64(5000.0), h0=Float64(4.0), z_base=Float64(185.0), __overrides = res_oe_high_overrides))
-  # Subcomponent aq_res_oe_high of type DyadCity.WaterMain
-  aq_res_oe_high_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_oe_high")
-  push!(__systems, @named aq_res_oe_high = DyadCity.WaterMain(; R=220.2695, __overrides = aq_res_oe_high_overrides))
-  # Subcomponent wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo of type DyadCity.WaterMain
-  wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo")
-  push!(__systems, @named wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo = DyadCity.WaterMain(; R=36.81562, __overrides = wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides))
-  # Subcomponent wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.WaterMain
-  wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
-  push!(__systems, @named wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.WaterMain(; R=51.76729, __overrides = wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
-  # Subcomponent wm_res_oe_high_carnaxide_e_queijas of type DyadCity.WaterMain
-  wm_res_oe_high_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_oe_high_carnaxide_e_queijas")
-  push!(__systems, @named wm_res_oe_high_carnaxide_e_queijas = DyadCity.WaterMain(; R=34.10842, __overrides = wm_res_oe_high_carnaxide_e_queijas_overrides))
-  # Subcomponent wm_res_oe_high_barcarena of type DyadCity.WaterMain
-  wm_res_oe_high_barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_oe_high_barcarena")
-  push!(__systems, @named wm_res_oe_high_barcarena = DyadCity.WaterMain(; R=15.15079, __overrides = wm_res_oe_high_barcarena_overrides))
-  # Subcomponent wm_res_oe_high_porto_salvo of type DyadCity.WaterMain
-  wm_res_oe_high_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_oe_high_porto_salvo")
-  push!(__systems, @named wm_res_oe_high_porto_salvo = DyadCity.WaterMain(; R=35.75459, __overrides = wm_res_oe_high_porto_salvo_overrides))
+  push!(__systems, @named pf_barcarena_porto_salvo = DyadCity.PowerFeeder(; length=Float64(3019.0), n_parallel=Float64(6.0), __overrides = pf_barcarena_porto_salvo_overrides))
+  # Subcomponent pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.PowerFeeder
+  pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
+  push!(__systems, @named pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.PowerFeeder(; length=Float64(7203.0), n_parallel=Float64(6.0), __overrides = pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
+  # Subcomponent pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo of type DyadCity.PowerFeeder
+  pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo")
+  push!(__systems, @named pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo = DyadCity.PowerFeeder(; length=Float64(3677.0), n_parallel=Float64(6.0), __overrides = pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides))
+  # Subcomponent src_epal_oeiras of type DyadCity.WaterSource
+  src_epal_oeiras_overrides = __pop_subcomponent_overrides!(__overrides, "src_epal_oeiras")
+  push!(__systems, @named src_epal_oeiras = DyadCity.WaterSource(; h_source=Float64(200.0), __overrides = src_epal_oeiras_overrides))
+  # Subcomponent res_alto_santa_catarina of type DyadCity.WaterReservoir
+  res_alto_santa_catarina_overrides = __pop_subcomponent_overrides!(__overrides, "res_alto_santa_catarina")
+  push!(__systems, @named res_alto_santa_catarina = DyadCity.WaterReservoir(; area=Float64(1250.0), h0=Float64(4.0), z_base=Float64(101.0), __overrides = res_alto_santa_catarina_overrides))
+  # Subcomponent aq_res_alto_santa_catarina of type DyadCity.WaterMain
+  aq_res_alto_santa_catarina_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_alto_santa_catarina")
+  push!(__systems, @named aq_res_alto_santa_catarina = DyadCity.WaterMain(; R=1161.77, __overrides = aq_res_alto_santa_catarina_overrides))
+  # Subcomponent res_paco_de_arcos of type DyadCity.WaterReservoir
+  res_paco_de_arcos_overrides = __pop_subcomponent_overrides!(__overrides, "res_paco_de_arcos")
+  push!(__systems, @named res_paco_de_arcos = DyadCity.WaterReservoir(; area=Float64(1875.0), h0=Float64(4.0), z_base=Float64(76.0), __overrides = res_paco_de_arcos_overrides))
+  # Subcomponent aq_res_paco_de_arcos of type DyadCity.WaterMain
+  aq_res_paco_de_arcos_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_paco_de_arcos")
+  push!(__systems, @named aq_res_paco_de_arcos = DyadCity.WaterMain(; R=1573.09, __overrides = aq_res_paco_de_arcos_overrides))
+  # Subcomponent res_taguspark of type DyadCity.WaterReservoir
+  res_taguspark_overrides = __pop_subcomponent_overrides!(__overrides, "res_taguspark")
+  push!(__systems, @named res_taguspark = DyadCity.WaterReservoir(; area=Float64(954.0), h0=Float64(4.0), z_base=Float64(145.0), __overrides = res_taguspark_overrides))
+  # Subcomponent aq_res_taguspark of type DyadCity.WaterMain
+  aq_res_taguspark_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_taguspark")
+  push!(__systems, @named aq_res_taguspark = DyadCity.WaterMain(; R=562.4311, __overrides = aq_res_taguspark_overrides))
+  # Subcomponent res_alto_carnaxide of type DyadCity.WaterReservoir
+  res_alto_carnaxide_overrides = __pop_subcomponent_overrides!(__overrides, "res_alto_carnaxide")
+  push!(__systems, @named res_alto_carnaxide = DyadCity.WaterReservoir(; area=Float64(1165.0), h0=Float64(4.0), z_base=Float64(160.0), __overrides = res_alto_carnaxide_overrides))
+  # Subcomponent aq_res_alto_carnaxide of type DyadCity.WaterMain
+  aq_res_alto_carnaxide_overrides = __pop_subcomponent_overrides!(__overrides, "aq_res_alto_carnaxide")
+  push!(__systems, @named aq_res_alto_carnaxide = DyadCity.WaterMain(; R=311.8974, __overrides = aq_res_alto_carnaxide_overrides))
+  # Subcomponent wm_res_alto_santa_catarina_alges_linda_a_velha_e_cruz_quebrada_dafundo of type DyadCity.WaterMain
+  wm_res_alto_santa_catarina_alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_alto_santa_catarina_alges_linda_a_velha_e_cruz_quebrada_dafundo")
+  push!(__systems, @named wm_res_alto_santa_catarina_alges_linda_a_velha_e_cruz_quebrada_dafundo = DyadCity.WaterMain(; R=14.6814, __overrides = wm_res_alto_santa_catarina_alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides))
+  # Subcomponent wm_res_paco_de_arcos_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.WaterMain
+  wm_res_paco_de_arcos_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_paco_de_arcos_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
+  push!(__systems, @named wm_res_paco_de_arcos_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.WaterMain(; R=18.11277, __overrides = wm_res_paco_de_arcos_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
+  # Subcomponent wm_res_taguspark_barcarena of type DyadCity.WaterMain
+  wm_res_taguspark_barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_taguspark_barcarena")
+  push!(__systems, @named wm_res_taguspark_barcarena = DyadCity.WaterMain(; R=30.10483, __overrides = wm_res_taguspark_barcarena_overrides))
+  # Subcomponent wm_res_taguspark_porto_salvo of type DyadCity.WaterMain
+  wm_res_taguspark_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_taguspark_porto_salvo")
+  push!(__systems, @named wm_res_taguspark_porto_salvo = DyadCity.WaterMain(; R=24.28362, __overrides = wm_res_taguspark_porto_salvo_overrides))
+  # Subcomponent wm_res_alto_carnaxide_carnaxide_e_queijas of type DyadCity.WaterMain
+  wm_res_alto_carnaxide_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "wm_res_alto_carnaxide_carnaxide_e_queijas")
+  push!(__systems, @named wm_res_alto_carnaxide_carnaxide_e_queijas = DyadCity.WaterMain(; R=11.33806, __overrides = wm_res_alto_carnaxide_carnaxide_e_queijas_overrides))
   # Subcomponent wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas of type DyadCity.WaterMain
   wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas")
-  push!(__systems, @named wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas = DyadCity.WaterMain(; R=3192.208, __overrides = wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas_overrides))
+  push!(__systems, @named wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas = DyadCity.WaterMain(; R=2471.631, __overrides = wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas_overrides))
   # Subcomponent wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.WaterMain
   wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
-  push!(__systems, @named wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.WaterMain(; R=8858.289, __overrides = wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
-  # Subcomponent wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.WaterMain
-  wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
-  push!(__systems, @named wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.WaterMain(; R=8669.204, __overrides = wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
-  # Subcomponent wm_carnaxide_e_queijas_barcarena of type DyadCity.WaterMain
-  wm_carnaxide_e_queijas_barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "wm_carnaxide_e_queijas_barcarena")
-  push!(__systems, @named wm_carnaxide_e_queijas_barcarena = DyadCity.WaterMain(; R=4736.627, __overrides = wm_carnaxide_e_queijas_barcarena_overrides))
-  # Subcomponent wm_carnaxide_e_queijas_porto_salvo of type DyadCity.WaterMain
-  wm_carnaxide_e_queijas_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "wm_carnaxide_e_queijas_porto_salvo")
-  push!(__systems, @named wm_carnaxide_e_queijas_porto_salvo = DyadCity.WaterMain(; R=6805.193, __overrides = wm_carnaxide_e_queijas_porto_salvo_overrides))
-  # Subcomponent wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo of type DyadCity.WaterMain
-  wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo")
-  push!(__systems, @named wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo = DyadCity.WaterMain(; R=3943.485, __overrides = wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides))
+  push!(__systems, @named wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.WaterMain(; R=6441.728, __overrides = wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
+  # Subcomponent wm_barcarena_carnaxide_e_queijas of type DyadCity.WaterMain
+  wm_barcarena_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "wm_barcarena_carnaxide_e_queijas")
+  push!(__systems, @named wm_barcarena_carnaxide_e_queijas = DyadCity.WaterMain(; R=4400.259, __overrides = wm_barcarena_carnaxide_e_queijas_overrides))
+  # Subcomponent wm_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.WaterMain
+  wm_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "wm_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
+  push!(__systems, @named wm_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.WaterMain(; R=5502.408, __overrides = wm_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
   # Subcomponent wm_barcarena_porto_salvo of type DyadCity.WaterMain
   wm_barcarena_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "wm_barcarena_porto_salvo")
-  push!(__systems, @named wm_barcarena_porto_salvo = DyadCity.WaterMain(; R=3128.642, __overrides = wm_barcarena_porto_salvo_overrides))
+  push!(__systems, @named wm_barcarena_porto_salvo = DyadCity.WaterMain(; R=3018.521, __overrides = wm_barcarena_porto_salvo_overrides))
+  # Subcomponent wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.WaterMain
+  wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
+  push!(__systems, @named wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.WaterMain(; R=7203.018, __overrides = wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
+  # Subcomponent wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo of type DyadCity.WaterMain
+  wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo")
+  push!(__systems, @named wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo = DyadCity.WaterMain(; R=3677.327, __overrides = wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides))
   # Subcomponent road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas of type DyadCity.MobilityRoad
   road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas")
   push!(__systems, @named road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas_overrides))
   # Subcomponent road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.MobilityRoad
   road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
   push!(__systems, @named road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
-  # Subcomponent road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.MobilityRoad
-  road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
-  push!(__systems, @named road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
-  # Subcomponent road_carnaxide_e_queijas_barcarena of type DyadCity.MobilityRoad
-  road_carnaxide_e_queijas_barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "road_carnaxide_e_queijas_barcarena")
-  push!(__systems, @named road_carnaxide_e_queijas_barcarena = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_carnaxide_e_queijas_barcarena_overrides))
-  # Subcomponent road_carnaxide_e_queijas_porto_salvo of type DyadCity.MobilityRoad
-  road_carnaxide_e_queijas_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "road_carnaxide_e_queijas_porto_salvo")
-  push!(__systems, @named road_carnaxide_e_queijas_porto_salvo = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_carnaxide_e_queijas_porto_salvo_overrides))
-  # Subcomponent road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo of type DyadCity.MobilityRoad
-  road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo")
-  push!(__systems, @named road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides))
+  # Subcomponent road_barcarena_carnaxide_e_queijas of type DyadCity.MobilityRoad
+  road_barcarena_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "road_barcarena_carnaxide_e_queijas")
+  push!(__systems, @named road_barcarena_carnaxide_e_queijas = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_barcarena_carnaxide_e_queijas_overrides))
+  # Subcomponent road_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.MobilityRoad
+  road_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "road_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
+  push!(__systems, @named road_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
   # Subcomponent road_barcarena_porto_salvo of type DyadCity.MobilityRoad
   road_barcarena_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "road_barcarena_porto_salvo")
   push!(__systems, @named road_barcarena_porto_salvo = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_barcarena_porto_salvo_overrides))
-  # Subcomponent gw_loures of type DyadCity.MobilityGateway
-  gw_loures_overrides = __pop_subcomponent_overrides!(__overrides, "gw_loures")
-  push!(__systems, @named gw_loures = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_loures, __overrides = gw_loures_overrides))
+  # Subcomponent road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.MobilityRoad
+  road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
+  push!(__systems, @named road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
+  # Subcomponent road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo of type DyadCity.MobilityRoad
+  road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo")
+  push!(__systems, @named road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo = DyadCity.MobilityRoad(; k=Float64(150.0), __overrides = road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo_overrides))
+  # Subcomponent metro_cascais_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_alges_linda_a_velha_e_cruz_quebrada_dafundo of type DyadCity.MobilityMetroLink
+  metro_cascais_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides = __pop_subcomponent_overrides!(__overrides, "metro_cascais_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_alges_linda_a_velha_e_cruz_quebrada_dafundo")
+  push!(__systems, @named metro_cascais_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_alges_linda_a_velha_e_cruz_quebrada_dafundo = DyadCity.MobilityMetroLink(; k=Float64(300.0), __overrides = metro_cascais_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides))
+  # Subcomponent gw_a9_crel_norte of type DyadCity.MobilityGateway
+  gw_a9_crel_norte_overrides = __pop_subcomponent_overrides!(__overrides, "gw_a9_crel_norte")
+  push!(__systems, @named gw_a9_crel_norte = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_a9_crel_norte, __overrides = gw_a9_crel_norte_overrides))
+  # Subcomponent gw_south_bank of type DyadCity.MobilityGateway
+  gw_south_bank_overrides = __pop_subcomponent_overrides!(__overrides, "gw_south_bank")
+  push!(__systems, @named gw_south_bank = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_south_bank, __overrides = gw_south_bank_overrides))
   # Subcomponent gwx_lisbon of type DyadCity.MobilityGateway
   gwx_lisbon_overrides = __pop_subcomponent_overrides!(__overrides, "gwx_lisbon")
   push!(__systems, @named gwx_lisbon = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_lisbon, __overrides = gwx_lisbon_overrides))
@@ -414,19 +449,19 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named gwx_amadora = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_amadora, __overrides = gwx_amadora_overrides))
   # Subcomponent route_alges_linda_a_velha_e_cruz_quebrada_dafundo of type DyadCity.WasteCollectionRoute
   route_alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides = __pop_subcomponent_overrides!(__overrides, "route_alges_linda_a_velha_e_cruz_quebrada_dafundo")
-  push!(__systems, @named route_alges_linda_a_velha_e_cruz_quebrada_dafundo = DyadCity.WasteCollectionRoute(; k=Float64(22.0), __overrides = route_alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides))
-  # Subcomponent route_carnaxide_e_queijas of type DyadCity.WasteCollectionRoute
-  route_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "route_carnaxide_e_queijas")
-  push!(__systems, @named route_carnaxide_e_queijas = DyadCity.WasteCollectionRoute(; k=17.6, __overrides = route_carnaxide_e_queijas_overrides))
-  # Subcomponent route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.WasteCollectionRoute
-  route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
-  push!(__systems, @named route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.WasteCollectionRoute(; k=19.8, __overrides = route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
+  push!(__systems, @named route_alges_linda_a_velha_e_cruz_quebrada_dafundo = DyadCity.WasteCollectionRoute(; k=21.1, __overrides = route_alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides))
   # Subcomponent route_barcarena of type DyadCity.WasteCollectionRoute
   route_barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "route_barcarena")
-  push!(__systems, @named route_barcarena = DyadCity.WasteCollectionRoute(; k=6.6, __overrides = route_barcarena_overrides))
+  push!(__systems, @named route_barcarena = DyadCity.WasteCollectionRoute(; k=6.36, __overrides = route_barcarena_overrides))
+  # Subcomponent route_carnaxide_e_queijas of type DyadCity.WasteCollectionRoute
+  route_carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "route_carnaxide_e_queijas")
+  push!(__systems, @named route_carnaxide_e_queijas = DyadCity.WasteCollectionRoute(; k=15.9, __overrides = route_carnaxide_e_queijas_overrides))
+  # Subcomponent route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.WasteCollectionRoute
+  route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
+  push!(__systems, @named route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.WasteCollectionRoute(; k=25.6, __overrides = route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
   # Subcomponent route_porto_salvo of type DyadCity.WasteCollectionRoute
   route_porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "route_porto_salvo")
-  push!(__systems, @named route_porto_salvo = DyadCity.WasteCollectionRoute(; k=8.8, __overrides = route_porto_salvo_overrides))
+  push!(__systems, @named route_porto_salvo = DyadCity.WasteCollectionRoute(; k=6.64, __overrides = route_porto_salvo_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -466,58 +501,62 @@ component. ([`WastePort`](@ref))
   __assertions = []
 
   ### Equations
-  push!(__eqs, ModelingToolkit.D_nounits(E_base) ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_base + carnaxide_e_queijas.P_base + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_base + barcarena.P_base + porto_salvo.P_base)
-  push!(__eqs, ModelingToolkit.D_nounits(E_hvac) ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_hvac + carnaxide_e_queijas.P_hvac + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_hvac + barcarena.P_hvac + porto_salvo.P_hvac)
-  push!(__eqs, ModelingToolkit.D_nounits(E_net) ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_net + carnaxide_e_queijas.P_net + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_net + barcarena.P_net + porto_salvo.P_net)
-  push!(__eqs, E_pv ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.pv.E + carnaxide_e_queijas.pv.E + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.pv.E + barcarena.pv.E + porto_salvo.pv.E)
-  push!(__eqs, E_batt ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.battery.E + carnaxide_e_queijas.battery.E + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.battery.E + barcarena.battery.E + porto_salvo.battery.E)
-  push!(__eqs, P_net ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_net + carnaxide_e_queijas.P_net + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_net + barcarena.P_net + porto_salvo.P_net)
-  push!(__eqs, P_pv ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_pv + carnaxide_e_queijas.P_pv + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_pv + barcarena.P_pv + porto_salvo.P_pv)
-  push!(__eqs, P_substations ~ se_oe_a.P + se_oe_c.P + se_oe_e.P)
+  push!(__eqs, ModelingToolkit.D_nounits(E_base) ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_base + barcarena.P_base + carnaxide_e_queijas.P_base + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_base + porto_salvo.P_base)
+  push!(__eqs, ModelingToolkit.D_nounits(E_hvac) ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_hvac + barcarena.P_hvac + carnaxide_e_queijas.P_hvac + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_hvac + porto_salvo.P_hvac)
+  push!(__eqs, ModelingToolkit.D_nounits(E_net) ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_net + barcarena.P_net + carnaxide_e_queijas.P_net + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_net + porto_salvo.P_net)
+  push!(__eqs, E_pv ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.pv.E + barcarena.pv.E + carnaxide_e_queijas.pv.E + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.pv.E + porto_salvo.pv.E)
+  push!(__eqs, E_batt ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.battery.E + barcarena.battery.E + carnaxide_e_queijas.battery.E + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.battery.E + porto_salvo.battery.E)
+  push!(__eqs, P_net ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_net + barcarena.P_net + carnaxide_e_queijas.P_net + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_net + porto_salvo.P_net)
+  push!(__eqs, P_pv ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.P_pv + barcarena.P_pv + carnaxide_e_queijas.P_pv + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_pv + porto_salvo.P_pv)
+  push!(__eqs, P_substations ~ se_miraflores.P + se_figueirinha.P + se_barcarena.P + se_leiao.P + se_carnaxide.P)
   push!(__eqs, P_gsp ~ gsp.P)
-  push!(__eqs, P_loss ~ pf_se_oe_a.P_loss + pf_se_oe_c.P_loss + pf_se_oe_e.P_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.P_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_loss + pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_loss + pf_carnaxide_e_queijas_barcarena.P_loss + pf_carnaxide_e_queijas_porto_salvo.P_loss + pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.P_loss + pf_barcarena_porto_salvo.P_loss)
-  push!(__eqs, E_balance ~ se_oe_a.E + se_oe_c.E + se_oe_e.E - (alges_linda_a_velha_e_cruz_quebrada_dafundo.load.E + carnaxide_e_queijas.load.E + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.load.E + barcarena.load.E + porto_salvo.load.E) - (pf_se_oe_a.E_loss + pf_se_oe_c.E_loss + pf_se_oe_e.E_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.E_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.E_loss + pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.E_loss + pf_carnaxide_e_queijas_barcarena.E_loss + pf_carnaxide_e_queijas_porto_salvo.E_loss + pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.E_loss + pf_barcarena_porto_salvo.E_loss))
-  push!(__eqs, ModelingToolkit.D_nounits(V_violation) ~ max(0, (1 - V_band) * V_nom - alges_linda_a_velha_e_cruz_quebrada_dafundo.load.v) + max(0, alges_linda_a_velha_e_cruz_quebrada_dafundo.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - carnaxide_e_queijas.load.v) + max(0, carnaxide_e_queijas.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.load.v) + max(0, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - barcarena.load.v) + max(0, barcarena.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - porto_salvo.load.v) + max(0, porto_salvo.load.v - (1 + V_band) * V_nom))
-  push!(__eqs, ModelingToolkit.D_nounits(p_violation) ~ max(0, alges_linda_a_velha_e_cruz_quebrada_dafundo.h_min - alges_linda_a_velha_e_cruz_quebrada_dafundo.p_water) + max(0, carnaxide_e_queijas.h_min - carnaxide_e_queijas.p_water) + max(0, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.h_min - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p_water) + max(0, barcarena.h_min - barcarena.p_water) + max(0, porto_salvo.h_min - porto_salvo.p_water))
-  push!(__eqs, V_served ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.tap.V_served + carnaxide_e_queijas.tap.V_served + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.tap.V_served + barcarena.tap.V_served + porto_salvo.tap.V_served)
-  push!(__eqs, water_balance ~ src_simas.V_supplied - V_served - (res_oe_low.V - res_oe_low.area * res_oe_low.h0 + res_oe_high.V - res_oe_high.area * res_oe_high.h0 + alges_linda_a_velha_e_cruz_quebrada_dafundo.storage.V - alges_linda_a_velha_e_cruz_quebrada_dafundo.storage.area * alges_linda_a_velha_e_cruz_quebrada_dafundo.storage.h0 + carnaxide_e_queijas.storage.V - carnaxide_e_queijas.storage.area * carnaxide_e_queijas.storage.h0 + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.storage.V - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.storage.area * oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.storage.h0 + barcarena.storage.V - barcarena.storage.area * barcarena.storage.h0 + porto_salvo.storage.V - porto_salvo.storage.area * porto_salvo.storage.h0))
-  push!(__eqs, people_present ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.district.N + carnaxide_e_queijas.district.N + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.district.N + barcarena.district.N + porto_salvo.district.N)
-  push!(__eqs, people_total ~ people_present - (gw_loures.C + gwx_lisbon.C + gwx_sintra.C + gwx_cascais.C + gwx_amadora.C))
-  push!(__eqs, people_target ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.district.N_target + carnaxide_e_queijas.district.N_target + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.district.N_target + barcarena.district.N_target + porto_salvo.district.N_target)
-  push!(__eqs, waste_generated ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.bins.M_generated + carnaxide_e_queijas.bins.M_generated + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.bins.M_generated + barcarena.bins.M_generated + porto_salvo.bins.M_generated)
-  push!(__eqs, ModelingToolkit.D_nounits(M_exported) ~ -(route_alges_linda_a_velha_e_cruz_quebrada_dafundo.b.m + route_carnaxide_e_queijas.b.m + route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b.m + route_barcarena.b.m + route_porto_salvo.b.m))
-  push!(__eqs, waste_balance ~ waste_generated - (alges_linda_a_velha_e_cruz_quebrada_dafundo.bins.M - alges_linda_a_velha_e_cruz_quebrada_dafundo.bins.M0 + carnaxide_e_queijas.bins.M - carnaxide_e_queijas.bins.M0 + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.bins.M - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.bins.M0 + barcarena.bins.M - barcarena.bins.M0 + porto_salvo.bins.M - porto_salvo.bins.M0) - M_exported)
-  push!(__eqs, connect(climate.T_amb, alges_linda_a_velha_e_cruz_quebrada_dafundo.T_amb, carnaxide_e_queijas.T_amb, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.T_amb, barcarena.T_amb, porto_salvo.T_amb))
-  push!(__eqs, connect(climate.G, alges_linda_a_velha_e_cruz_quebrada_dafundo.G, carnaxide_e_queijas.G, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.G, barcarena.G, porto_salvo.G))
-  push!(__eqs, connect(se_oe_a.p, pf_se_oe_a.p))
-  push!(__eqs, connect(se_oe_c.p, pf_se_oe_c.p))
-  push!(__eqs, connect(se_oe_e.p, pf_se_oe_e.p))
-  push!(__eqs, connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.p, pf_se_oe_a.n, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.p, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p))
-  push!(__eqs, connect(carnaxide_e_queijas.p, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.n, pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p, pf_carnaxide_e_queijas_barcarena.p, pf_carnaxide_e_queijas_porto_salvo.p))
-  push!(__eqs, connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p, pf_se_oe_c.n, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.p))
-  push!(__eqs, connect(barcarena.p, pf_carnaxide_e_queijas_barcarena.n, pf_barcarena_porto_salvo.p))
-  push!(__eqs, connect(porto_salvo.p, pf_se_oe_e.n, pf_carnaxide_e_queijas_porto_salvo.n, pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.n, pf_barcarena_porto_salvo.n))
-  push!(__eqs, connect(gsp.p, se_oe_a.hv_p, se_oe_c.hv_p, se_oe_e.hv_p))
-  push!(__eqs, connect(ground.g, gsp.n, se_oe_a.hv_n, se_oe_c.hv_n, se_oe_e.hv_n, se_oe_a.n, se_oe_c.n, se_oe_e.n, alges_linda_a_velha_e_cruz_quebrada_dafundo.n, carnaxide_e_queijas.n, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, barcarena.n, porto_salvo.n))
-  push!(__eqs, connect(src_simas.port, aq_res_oe_low.a, aq_res_oe_high.a))
-  push!(__eqs, connect(res_oe_low.port, aq_res_oe_low.b, wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo.a, wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a))
-  push!(__eqs, connect(res_oe_high.port, aq_res_oe_high.b, wm_res_oe_high_carnaxide_e_queijas.a, wm_res_oe_high_barcarena.a, wm_res_oe_high_porto_salvo.a))
-  push!(__eqs, connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.water, wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo.b, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.a, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a))
-  push!(__eqs, connect(carnaxide_e_queijas.water, wm_res_oe_high_carnaxide_e_queijas.b, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.b, wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a, wm_carnaxide_e_queijas_barcarena.a, wm_carnaxide_e_queijas_porto_salvo.a))
-  push!(__eqs, connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.water, wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.a))
-  push!(__eqs, connect(barcarena.water, wm_res_oe_high_barcarena.b, wm_carnaxide_e_queijas_barcarena.b, wm_barcarena_porto_salvo.a))
-  push!(__eqs, connect(porto_salvo.water, wm_res_oe_high_porto_salvo.b, wm_carnaxide_e_queijas_porto_salvo.b, wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.b, wm_barcarena_porto_salvo.b))
-  push!(__eqs, connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.people, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.a, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a, gwx_lisbon.port))
-  push!(__eqs, connect(carnaxide_e_queijas.people, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.b, road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a, road_carnaxide_e_queijas_barcarena.a, road_carnaxide_e_queijas_porto_salvo.a, gw_loures.port, gwx_amadora.port))
-  push!(__eqs, connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.a))
-  push!(__eqs, connect(barcarena.people, road_carnaxide_e_queijas_barcarena.b, road_barcarena_porto_salvo.a, gwx_sintra.port))
-  push!(__eqs, connect(porto_salvo.people, road_carnaxide_e_queijas_porto_salvo.b, road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.b, road_barcarena_porto_salvo.b, gwx_cascais.port))
+  push!(__eqs, P_loss ~ pf_se_miraflores.P_loss + pf_se_figueirinha.P_loss + pf_se_barcarena.P_loss + pf_se_leiao.P_loss + pf_se_carnaxide.P_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.P_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_loss + pf_barcarena_carnaxide_e_queijas.P_loss + pf_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_loss + pf_barcarena_porto_salvo.P_loss + pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_loss + pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.P_loss)
+  push!(__eqs, E_balance ~ se_miraflores.E + se_figueirinha.E + se_barcarena.E + se_leiao.E + se_carnaxide.E - (alges_linda_a_velha_e_cruz_quebrada_dafundo.load.E + barcarena.load.E + carnaxide_e_queijas.load.E + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.load.E + porto_salvo.load.E) - (pf_se_miraflores.E_loss + pf_se_figueirinha.E_loss + pf_se_barcarena.E_loss + pf_se_leiao.E_loss + pf_se_carnaxide.E_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.E_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.E_loss + pf_barcarena_carnaxide_e_queijas.E_loss + pf_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.E_loss + pf_barcarena_porto_salvo.E_loss + pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.E_loss + pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.E_loss))
+  push!(__eqs, ModelingToolkit.D_nounits(V_violation) ~ max(0, (1 - V_band) * V_nom - alges_linda_a_velha_e_cruz_quebrada_dafundo.load.v) + max(0, alges_linda_a_velha_e_cruz_quebrada_dafundo.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - barcarena.load.v) + max(0, barcarena.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - carnaxide_e_queijas.load.v) + max(0, carnaxide_e_queijas.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.load.v) + max(0, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - porto_salvo.load.v) + max(0, porto_salvo.load.v - (1 + V_band) * V_nom))
+  push!(__eqs, ModelingToolkit.D_nounits(p_violation) ~ max(0, alges_linda_a_velha_e_cruz_quebrada_dafundo.h_min - alges_linda_a_velha_e_cruz_quebrada_dafundo.p_water) + max(0, barcarena.h_min - barcarena.p_water) + max(0, carnaxide_e_queijas.h_min - carnaxide_e_queijas.p_water) + max(0, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.h_min - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p_water) + max(0, porto_salvo.h_min - porto_salvo.p_water))
+  push!(__eqs, V_served ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.tap.V_served + barcarena.tap.V_served + carnaxide_e_queijas.tap.V_served + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.tap.V_served + porto_salvo.tap.V_served)
+  push!(__eqs, water_balance ~ src_epal_oeiras.V_supplied - V_served - (res_alto_santa_catarina.V - res_alto_santa_catarina.area * res_alto_santa_catarina.h0 + res_paco_de_arcos.V - res_paco_de_arcos.area * res_paco_de_arcos.h0 + res_taguspark.V - res_taguspark.area * res_taguspark.h0 + res_alto_carnaxide.V - res_alto_carnaxide.area * res_alto_carnaxide.h0 + alges_linda_a_velha_e_cruz_quebrada_dafundo.storage.V - alges_linda_a_velha_e_cruz_quebrada_dafundo.storage.area * alges_linda_a_velha_e_cruz_quebrada_dafundo.storage.h0 + barcarena.storage.V - barcarena.storage.area * barcarena.storage.h0 + carnaxide_e_queijas.storage.V - carnaxide_e_queijas.storage.area * carnaxide_e_queijas.storage.h0 + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.storage.V - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.storage.area * oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.storage.h0 + porto_salvo.storage.V - porto_salvo.storage.area * porto_salvo.storage.h0))
+  push!(__eqs, people_present ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.district.N + barcarena.district.N + carnaxide_e_queijas.district.N + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.district.N + porto_salvo.district.N)
+  push!(__eqs, people_total ~ people_present - (gw_a9_crel_norte.C + gw_south_bank.C + gwx_lisbon.C + gwx_sintra.C + gwx_cascais.C + gwx_amadora.C))
+  push!(__eqs, people_target ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.district.N_target + barcarena.district.N_target + carnaxide_e_queijas.district.N_target + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.district.N_target + porto_salvo.district.N_target)
+  push!(__eqs, waste_generated ~ alges_linda_a_velha_e_cruz_quebrada_dafundo.bins.M_generated + barcarena.bins.M_generated + carnaxide_e_queijas.bins.M_generated + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.bins.M_generated + porto_salvo.bins.M_generated)
+  push!(__eqs, ModelingToolkit.D_nounits(M_exported) ~ -(route_alges_linda_a_velha_e_cruz_quebrada_dafundo.b.m + route_barcarena.b.m + route_carnaxide_e_queijas.b.m + route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b.m + route_porto_salvo.b.m))
+  push!(__eqs, waste_balance ~ waste_generated - (alges_linda_a_velha_e_cruz_quebrada_dafundo.bins.M - alges_linda_a_velha_e_cruz_quebrada_dafundo.bins.M0 + barcarena.bins.M - barcarena.bins.M0 + carnaxide_e_queijas.bins.M - carnaxide_e_queijas.bins.M0 + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.bins.M - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.bins.M0 + porto_salvo.bins.M - porto_salvo.bins.M0) - M_exported)
+  push!(__eqs, connect(climate.T_amb, alges_linda_a_velha_e_cruz_quebrada_dafundo.T_amb, barcarena.T_amb, carnaxide_e_queijas.T_amb, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.T_amb, porto_salvo.T_amb))
+  push!(__eqs, connect(climate.G, alges_linda_a_velha_e_cruz_quebrada_dafundo.G, barcarena.G, carnaxide_e_queijas.G, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.G, porto_salvo.G))
+  push!(__eqs, connect(se_miraflores.p, pf_se_miraflores.p))
+  push!(__eqs, connect(se_figueirinha.p, pf_se_figueirinha.p))
+  push!(__eqs, connect(se_barcarena.p, pf_se_barcarena.p))
+  push!(__eqs, connect(se_leiao.p, pf_se_leiao.p))
+  push!(__eqs, connect(se_carnaxide.p, pf_se_carnaxide.p))
+  push!(__eqs, connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.p, pf_se_miraflores.n, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.p, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p))
+  push!(__eqs, connect(barcarena.p, pf_se_barcarena.n, pf_se_leiao.n, pf_barcarena_carnaxide_e_queijas.p, pf_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p, pf_barcarena_porto_salvo.p))
+  push!(__eqs, connect(carnaxide_e_queijas.p, pf_se_carnaxide.n, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.n, pf_barcarena_carnaxide_e_queijas.n, pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p))
+  push!(__eqs, connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p, pf_se_figueirinha.n, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, pf_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.p))
+  push!(__eqs, connect(porto_salvo.p, pf_barcarena_porto_salvo.n, pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.n))
+  push!(__eqs, connect(gsp.p, se_miraflores.hv_p, se_figueirinha.hv_p, se_barcarena.hv_p, se_leiao.hv_p, se_carnaxide.hv_p))
+  push!(__eqs, connect(ground.g, gsp.n, se_miraflores.hv_n, se_figueirinha.hv_n, se_barcarena.hv_n, se_leiao.hv_n, se_carnaxide.hv_n, se_miraflores.n, se_figueirinha.n, se_barcarena.n, se_leiao.n, se_carnaxide.n, alges_linda_a_velha_e_cruz_quebrada_dafundo.n, barcarena.n, carnaxide_e_queijas.n, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, porto_salvo.n))
+  push!(__eqs, connect(src_epal_oeiras.port, aq_res_alto_santa_catarina.a, aq_res_paco_de_arcos.a, aq_res_taguspark.a, aq_res_alto_carnaxide.a))
+  push!(__eqs, connect(res_alto_santa_catarina.port, aq_res_alto_santa_catarina.b, wm_res_alto_santa_catarina_alges_linda_a_velha_e_cruz_quebrada_dafundo.a))
+  push!(__eqs, connect(res_paco_de_arcos.port, aq_res_paco_de_arcos.b, wm_res_paco_de_arcos_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a))
+  push!(__eqs, connect(res_taguspark.port, aq_res_taguspark.b, wm_res_taguspark_barcarena.a, wm_res_taguspark_porto_salvo.a))
+  push!(__eqs, connect(res_alto_carnaxide.port, aq_res_alto_carnaxide.b, wm_res_alto_carnaxide_carnaxide_e_queijas.a))
+  push!(__eqs, connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.water, wm_res_alto_santa_catarina_alges_linda_a_velha_e_cruz_quebrada_dafundo.b, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.a, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a))
+  push!(__eqs, connect(barcarena.water, wm_res_taguspark_barcarena.b, wm_barcarena_carnaxide_e_queijas.a, wm_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a, wm_barcarena_porto_salvo.a))
+  push!(__eqs, connect(carnaxide_e_queijas.water, wm_res_alto_carnaxide_carnaxide_e_queijas.b, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.b, wm_barcarena_carnaxide_e_queijas.b, wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a))
+  push!(__eqs, connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.water, wm_res_paco_de_arcos_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.a))
+  push!(__eqs, connect(porto_salvo.water, wm_res_taguspark_porto_salvo.b, wm_barcarena_porto_salvo.b, wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.b))
+  push!(__eqs, connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.people, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.a, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a, metro_cascais_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_alges_linda_a_velha_e_cruz_quebrada_dafundo.b, gw_south_bank.port, gwx_lisbon.port))
+  push!(__eqs, connect(barcarena.people, road_barcarena_carnaxide_e_queijas.a, road_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a, road_barcarena_porto_salvo.a, gw_a9_crel_norte.port, gwx_sintra.port, gwx_amadora.port))
+  push!(__eqs, connect(carnaxide_e_queijas.people, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.b, road_barcarena_carnaxide_e_queijas.b, road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a))
+  push!(__eqs, connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, road_barcarena_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.a, metro_cascais_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_alges_linda_a_velha_e_cruz_quebrada_dafundo.a))
+  push!(__eqs, connect(porto_salvo.people, road_barcarena_porto_salvo.b, road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.b, gwx_cascais.port))
   push!(__eqs, connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.waste, route_alges_linda_a_velha_e_cruz_quebrada_dafundo.a))
+  push!(__eqs, connect(barcarena.waste, route_barcarena.a))
   push!(__eqs, connect(carnaxide_e_queijas.waste, route_carnaxide_e_queijas.a))
   push!(__eqs, connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.waste, route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a))
-  push!(__eqs, connect(barcarena.waste, route_barcarena.a))
   push!(__eqs, connect(porto_salvo.waste, route_porto_salvo.a))
-  push!(__eqs, connect(route_alges_linda_a_velha_e_cruz_quebrada_dafundo.b, route_carnaxide_e_queijas.b, route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, route_barcarena.b, route_porto_salvo.b, waste_plant))
+  push!(__eqs, connect(route_alges_linda_a_velha_e_cruz_quebrada_dafundo.b, route_barcarena.b, route_carnaxide_e_queijas.b, route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, route_porto_salvo.b, waste_plant))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

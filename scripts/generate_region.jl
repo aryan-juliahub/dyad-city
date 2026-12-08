@@ -5,7 +5,7 @@
 # Usage, from the repo root:
 #
 #   julia +1.13.2 --project=. scripts/generate_region.jl data/lisbon.json \
-#       data/sintra.json data/cascais.json test/fixtures/oeiras.json test/fixtures/amadora.json
+#       data/sintra.json data/cascais.json data/oeiras.json test/fixtures/amadora.json
 #
 #   Writes dyad/<municipality>.dyad for each file (component named by
 #   meta.component, else the capitalised municipality key) and
@@ -50,6 +50,8 @@ using JSON
 const ROOT = normpath(joinpath(@__DIR__, ".."))
 
 const ALIASES = Dict("lisboa" => "lisbon")
+const PLANT_ALIASES = Dict("tratolixo" => "tratolixo_trajouce")
+plant_id(m) = (id = ident(m.d["waste"]["plant"]["id"]); get(PLANT_ALIASES, id, id))
 const DEFAULT_REPLACES = Dict(
     ("lisbon", "sintra") => ["gw_ic19_sintra", "gw_a8_oeste"],
     ("lisbon", "cascais") => ["gw_a5_cascais"],
@@ -108,7 +110,37 @@ function load_muni(path)
     key = munikey(mm isa AbstractDict ? get(mm, "name", stem) : mm)
     comp = get(meta, "component", uppercasefirst(key))
     out = joinpath(ROOT, "dyad", key * ".dyad")
+    normalise!(d)
     return Muni(key, comp, path, out, d, !haskey(d, "boundary_links"))
+end
+
+const LINK_OUT_KEYS = ["commuters_daily", "out_daily", "commuters_out_daily", "persons_out_daily", "commuters", "flow_daily"]
+const LINK_IN_KEYS = ["commuters_reverse_daily", "in_daily", "commuters_in_daily", "persons_in_daily", "commuters_reverse"]
+
+"""
+Bring the per-file schema variants to one form: every rail line under
+`mobility.metro_lines`, `kind = "metro"` links as metro corridors, and
+`mobility.remote_flows` (flows to modelled, non-adjacent municipalities) as
+flow-only boundary links without a physical link.
+"""
+function normalise!(d)
+    mb = get!(d, "mobility", Dict{String,Any}())
+    lines = get!(mb, "metro_lines", Any[])
+    append!(lines, get(mb, "rail_lines", []))
+    delete!(mb, "rail_lines")
+    for l in get(d, "boundary_links", [])
+        if get(l, "kind", "") == "metro"
+            l["kind"] = "corridor"
+            l["mode"] = "metro"
+            haskey(l, "name") || (l["name"] = "Metro " * string(get(l, "line", "")))
+        end
+    end
+    flows = get!(d, "flow_only_links", Any[])
+    for r in get(mb, "remote_flows", [])
+        push!(flows, Dict{String,Any}("to_municipality" => r["municipality"],
+            "out_daily" => get(r, "persons_out_daily", 0.0), "in_daily" => get(r, "persons_in_daily", 0.0)))
+    end
+    return d
 end
 
 "Gross daily inflow through a gateway; outflows of residents are not modelled (they stay home)."
@@ -141,8 +173,8 @@ function link_flows(l)
         return tot("outbound"), tot("inbound")
     end
     get1(keys) = (for k in keys; haskey(l, k) && l[k] isa Number && return Float64(l[k]); end; 0.0)
-    ab = get1(["commuters_daily", "out_daily", "commuters", "flow_daily", "commuters_ab", "people_daily"])
-    ba = get1(["commuters_reverse_daily", "in_daily", "commuters_reverse", "flow_reverse_daily", "commuters_ba"])
+    ab = get1(LINK_OUT_KEYS)
+    ba = get1(LINK_IN_KEYS)
     return ab, ba
 end
 
@@ -196,18 +228,19 @@ function commuter_matrix(munis, keys_)
         c = get(get(m.d, "mobility", Dict()), "census_2021", Dict())
         for (k, v) in get(c, "employed_in_by_origin", Dict()); add!(1, munikey(k), m.key, v); end
         for (k, v) in get(c, "employed_out_by_destination", Dict()); add!(2, m.key, munikey(k), v); end
+        for (k, v) in get(get(m.d, "mobility", Dict()), "in_commuters_by_municipality", Dict()); add!(1, munikey(k), m.key, v); end
         for (k, v) in get(get(m.d, "mobility", Dict()), "commuting_od", Dict())
             v isa AbstractDict || continue
             haskey(v, "in_employed") && add!(1, munikey(k), m.key, v["in_employed"])
             haskey(v, "out_employed") && add!(2, m.key, munikey(k), v["out_employed"])
         end
-        for l in get(m.d, "boundary_links", [])
+        for l in vcat(get(m.d, "boundary_links", []), get(m.d, "flow_only_links", []))
             cd = get(l, "commuters_daily", nothing)
             if cd isa AbstractDict
                 for (k, v) in get(cd, "outbound", Dict()); add!(3, m.key, munikey(k), v); end
                 for (k, v) in get(cd, "inbound", Dict()); add!(4, munikey(k), m.key, v); end
-            elseif cd isa Number || haskey(l, "out_daily")
-                other = munikey(get(l, "to_municipality", occursin(':', l["to"]) ? split(l["to"], ':')[1] : m.key))
+            elseif cd isa Number || any(k -> haskey(l, k), LINK_OUT_KEYS)
+                other = munikey(get(l, "to_municipality", occursin(':', get(l, "to", "")) ? split(l["to"], ':')[1] : m.key))
                 ab, ba = link_flows(l)
                 add!(3, m.key, other, ab)
                 add!(4, other, m.key, ba)
@@ -328,10 +361,10 @@ function region_plan(munis)
     # to a host municipality that owns the plant, or to a region-level plant.
     plants = Dict{String,Vector{String}}()
     for m in munis
-        push!(get!(plants, m.d["waste"]["plant"]["id"], String[]), m.key)
+        push!(get!(plants, plant_id(m), String[]), m.key)
     end
     shared = Dict(m.key => !m.embedded && (get(m.d["waste"]["plant"], "shared", false) == true ||
-                                           length(plants[m.d["waste"]["plant"]["id"]]) > 1) for m in munis)
+                                           length(plants[plant_id(m)]) > 1) for m in munis)
     hosts = Dict{String,String}()
     for (pid, ks) in plants, k in ks
         shared[k] || (hosts[pid] = k)
@@ -608,7 +641,7 @@ function generate_muni(m::Muni, plan)
     end
     if !shared_plant
         w("  \"$(pl["name"])\"")
-        w("  $(pl["id"]) = WasteTreatmentPlant(capacity = $(fmt(pl["capacity_kg_s"])))")
+        w("  $(plant_id(m)) = WasteTreatmentPlant(capacity = $(fmt(pl["capacity_kg_s"])))")
     end
     for p in P
         w("  \"Overnight collection route from $(p["name"])\"")
@@ -727,7 +760,7 @@ function generate_muni(m::Muni, plan)
     for id in ids
         w("  connect($(id).waste, route_$(id).a)")
     end
-    sink = shared_plant ? "waste_plant" : "$(pl["id"]).port"
+    sink = shared_plant ? "waste_plant" : "$(plant_id(m)).port"
     w("  connect(", join(vcat(["route_$(id).b" for id in ids], [sink]), ", "), ")")
     subs = [s["id"] for s in pw["substations"]]
     w("  der(E_base) = ", sumof(p -> "$(p["id"]).P_base"))
@@ -757,7 +790,7 @@ function generate_muni(m::Muni, plan)
         w("  waste_balance = waste_generated - (", sumof(p -> "$(p["id"]).bins.M - $(p["id"]).bins.M0"), ") - M_exported")
     else
         w("  waste_balance = waste_generated - (", sumof(p -> "$(p["id"]).bins.M - $(p["id"]).bins.M0"),
-          ") - ($(pl["id"]).S - $(pl["id"]).S0) - $(pl["id"]).M_processed")
+          ") - ($(plant_id(m)).S - $(plant_id(m)).S0) - $(plant_id(m)).M_processed")
     end
     w("end")
 
@@ -804,9 +837,9 @@ function generate_region(munis, plan, gws_of, name, out)
     for m in munis
         plan.shared[m.key] || continue
         pl = m.d["waste"]["plant"]
-        get!(shared_plants, pl["id"], Dict("plant" => pl, "munis" => String[]))
-        push!(shared_plants[pl["id"]]["munis"], m.key)
-        pl["capacity_kg_s"] > shared_plants[pl["id"]]["plant"]["capacity_kg_s"] && (shared_plants[pl["id"]]["plant"] = pl)
+        get!(shared_plants, plant_id(m), Dict("plant" => pl, "munis" => String[]))
+        push!(shared_plants[plant_id(m)]["munis"], m.key)
+        pl["capacity_kg_s"] > shared_plants[plant_id(m)]["plant"]["capacity_kg_s"] && (shared_plants[plant_id(m)]["plant"] = pl)
     end
 
     w("# GENERATED FILE - do not edit by hand.")

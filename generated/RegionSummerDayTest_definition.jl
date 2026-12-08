@@ -12,9 +12,9 @@ The region over two mid-July days (day 200), Tuesday and Wednesday.
 Expected values, worked out by hand as for the winter week:
 - base electricity: sum of E_annual x 0.85 / 8760 h x 48 h / (1 - 0.1 x
   0.285277), the weekday level of PowerDemandProfile;
-- net electricity: Lisbon's 53.3 TJ plus the other four: base 51.2 TJ,
-  HVAC 377,706 households x 107.8 W x 172,800 s = 7.0 TJ, PV 57.2 MWp
-  x 7.62 kWh/m^2/day x 0.87 x 2 days = 2.7 TJ. About 108.8 TJ;
+- net electricity: Lisbon's 53.3 TJ plus the other four: base 50.1 TJ,
+  HVAC 380,732 households x 107.8 W x 172,800 s = 7.1 TJ, PV 63.3 MWp
+  x 7.62 kWh/m^2/day x 0.87 x 2 days = 3.0 TJ. About 107.5 TJ;
 - water, waste, people and the balances as in the winter week.
 """
 @component function RegionSummerDayTest(; name = nothing, __overrides = Dict{String, Any}())

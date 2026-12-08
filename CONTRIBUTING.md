@@ -74,21 +74,20 @@ julia +1.13.2 --project=. scripts/generate_lisbon.jl assemble \
 
 `LisbonRegion` (`dyad/lisbon_region.dyad`) wires Lisbon, Sintra, Cascais,
 Oeiras and Amadora together. Each municipality is its own generated
-component (`dyad/<municipality>.dyad`). Sintra and Cascais use the real
-`data/sintra.json` and `data/cascais.json`. Oeiras and Amadora are still
-**synthetic fixtures** in `test/fixtures/`: made-up parishes with the real
-parish ids, and a commuter matrix whose Sintra and Cascais entries are
-copied from the real files.
+component (`dyad/<municipality>.dyad`). Sintra, Cascais and Oeiras use
+the real `data/sintra.json`, `data/cascais.json` and `data/oeiras.json`.
+Amadora is still a **synthetic fixture**, `test/fixtures/amadora.json`:
+made-up parishes with the real parish ids, and a commuter matrix whose
+Sintra and Cascais entries are copied from the real files.
 
 ```sh
 julia +1.13.2 --project=. scripts/generate_region.jl data/lisbon.json \
-  data/sintra.json data/cascais.json \
-  test/fixtures/oeiras.json test/fixtures/amadora.json
+  data/sintra.json data/cascais.json data/oeiras.json \
+  test/fixtures/amadora.json
 dyad compile .
 ```
 
-When `data/oeiras.json` or `data/amadora.json` arrives, pass it instead of
-the fixture. Then update the expected values in
+When `data/amadora.json` arrives, pass it instead of the fixture. Then update the expected values in
 `dyad/region_analyses.dyad` from the sums the generator prints
 (`region expectations`, `people_in_*`).
 
@@ -155,10 +154,10 @@ One subsystem per file in `dyad/`:
 | `data/lisbon.json` | Per-parish parameters and network topology, with provenance |
 | `dyad/region.dyad` | Region-level components: `PowerHVSubstation`, `PowerTransmissionLine`, `MobilityCorridor` |
 | `dyad/sintra.dyad`, `cascais.dyad`, `oeiras.dyad`, `amadora.dyad` | Municipality components, **generated** by `scripts/generate_region.jl` |
-| `data/sintra.json`, `data/cascais.json` | Per-parish data for Sintra and Cascais, same schema plus `boundary_links` and gateways |
+| `data/sintra.json`, `data/cascais.json`, `data/oeiras.json` | Per-parish data for Sintra, Cascais and Oeiras, same schema plus `boundary_links` and gateways |
 | `dyad/lisbon_region.dyad` | `LisbonRegion`, **generated** by `scripts/generate_region.jl` |
 | `dyad/region_analyses.dyad` | Hand-written region tests and analyses (`RegionWinterWeek`, `RegionSummerDay`) |
-| `test/fixtures/*.json` | Synthetic stand-ins for Oeiras and Amadora until their data lands |
+| `test/fixtures/amadora.json` | Synthetic stand-in for Amadora until its data lands |
 
 Every definition shares one namespace, whichever file it's in. You refer
 to your own library's definitions by bare name (`WaterPort()`, not
