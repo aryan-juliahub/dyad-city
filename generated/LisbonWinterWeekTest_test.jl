@@ -19,8 +19,29 @@ __dyad_run_test_case!(
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
   expected_final=Tuple[
-    (m -> m.city.people_present, "city.people_present", 867327.8, 0.5, 1e-5),
+    (m -> m.city.people_present, "city.people_present", 867333.5, 0.5, 1e-5),
     (m -> m.city.people_target, "city.people_target", 867351.1, 1e-5, 0.0001),
+    (m -> m.city.people_total, "city.people_total", 545796, 0.1, 1e-5),
+  ],
+  signals=Tuple[],
+)
+__dyad_run_test_case!(
+  DyadCity.LisbonWinterWeekTest,
+  "saturday_noon for DyadCity.LisbonWinterWeekTest";
+  case_name="saturday_noon",
+  component_stem="LisbonWinterWeekTest",
+  module_path=String[],
+  start=0e+0,
+  stop=4.788e+5,
+  abstol=1e-6,
+  reltol=1e-6,
+  solver=ODEAlg.Auto(),
+  params=Dict{String, Any}(),
+  initial_conditions=Tuple[],
+  expected_initial=Tuple[],
+  expected_final=Tuple[
+    (m -> m.city.people_present, "city.people_present", 661543.4, 30, 1e-5),
+    (m -> m.city.people_target, "city.people_target", 661557.5, 1e-5, 0.0001),
     (m -> m.city.people_total, "city.people_total", 545796, 0.1, 1e-5),
   ],
   signals=Tuple[],
@@ -40,8 +61,8 @@ __dyad_run_test_case!(
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
   expected_final=Tuple[
-    (m -> m.city.E_base, "city.E_base", 168701510000000, 1e-5, 0.001),
-    (m -> m.city.E_net, "city.E_net", 207900000000000, 1e-5, 0.03),
+    (m -> m.city.E_base, "city.E_base", 187333290000000, 1e-5, 0.001),
+    (m -> m.city.E_net, "city.E_net", 228100000000000, 1e-5, 0.03),
     (m -> m.city.V_served, "city.V_served", 1073569, 1e-5, 0.0001),
     (m -> m.city.waste_generated, "city.waste_generated", 5454476.7, 1e-5, 0.00001),
     (m -> m.city.people_total, "city.people_total", 545796, 0.1, 1e-5),

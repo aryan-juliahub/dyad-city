@@ -21,24 +21,35 @@ carry people from parishes above their target to parishes below it.
 ## Equations
 
 Working-hours profile: smooth, periodic, 0 at night and 1 at mid-day.
-It is 0.5 at `t_start` (08:00) and `t_end` (18:00):
+It is 0.5 at `t_start` (08:00) and `t_end` (18:00). Times are taken on
+the week clock $t + t_{week}$, so `t_week` gives the time since Monday
+00:00 at $t = 0$:
 
 ```math
 w(t) = \tfrac12\Big[1 + \tanh\Big(\beta\big(\cos\tfrac{2\pi(t - t_m)}{T} - \cos\tfrac{\pi(t_e - t_s)}{T}\big)\Big)\Big],
 \quad t_m = \tfrac{t_s + t_e}{2}
 ```
 
+Commuting activity: $w$ scaled down at weekends with the smooth weekend
+indicator of `PowerDemandProfile` (1 on Saturday and Sunday),
+
+```math
+a(t) = \big(1 - (1 - f_{we})\,\mathrm{weekend}(t)\big)\,w(t)
+```
+
 District:
 
 ```math
-\dot N = n, \qquad N^\ast(t) = R\,(1 - f_{out}\,w) + J\,w, \qquad \rho = N / N^\ast, \qquad \text{crowding} = N / \text{capacity}
+\dot N = n, \qquad N^\ast(t) = R\,(1 - f_{out}\,a) + J\,a, \qquad \rho = N / N^\ast, \qquad \text{crowding} = N / \text{capacity}
 ```
 
 Road and metro: $n_a = k(\rho_a - \rho_b)$, $n_a + n_b = 0$. Metro
 ridership is $\sqrt{n_a^2 + \varepsilon^2} - \varepsilon$.
 
-Gateway: the people it holds in the city follow $I\,w(t)$, so it injects
-$n_{in} = I\,\dot w(t)$ and $\dot C = n_{in}$.
+Gateway: the people it holds in the city follow $I\,a(t)$, so it injects
+the exact derivative $n_{in} = I\,\dot a(t)$ and $\dot C = n_{in}$, so
+$C = I\,(a(t) - a(0))$: within a few people of zero every night, weekend
+or not.
 
 Conservation: $\sum_i N_i - \sum_g C_g$ is constant.
 
@@ -56,6 +67,8 @@ $N_i = N_i^\ast \cdot \sum N / \sum N^\ast$.
 | `k` (road, metro) | 150 people/s | Tuned so the metro carries about half of the trips. The demo's Amarela link then carries 108.7k/day, against an estimated 112k/day for the line |
 | `inflow_daily` | 100,000 | CML corridor counts, in vehicles/day: A1 101k, bridges 104k, A5 80k, A8 67k, IC19 67k. Taken as about 1 person per vehicle |
 | `t_start`, `t_end`, `beta` | 08:00, 18:00, 4 | The ramps are about 2 h wide |
+| `f_weekend` | 0.36 | INE IMob 2017, Lisbon metropolitan area: work trips per resident on non-working days over working days = (70.9 % mobile × 15.6 % work trips) / (85.1 % × 36.1 %), at equal trips per mobile person |
+| `t_week` | 0 s | Week clock, shared with `PowerDemandProfile`; `Parish` passes its own |
 
 ## Demo (`MobilityDemoCommute`)
 
@@ -71,12 +84,18 @@ one day. Tests:
   residents. This matches the formula for equal `rho` above, with
   $\rho = 0.9876$.
 - By midnight every parish is back at its residents, and the gateway has
-  taken all its commuters back out.
+  taken its commuters back out, to within 1.8 people: the run starts on
+  the Monday 00:00 midpoint of the weekend ramp, where the commuting
+  activity is $0.68\,w(0)$.
 
 ## Limitations
 
-- No weekday or weekend difference, and no leisure or tourist trips. One
-  commute shape is shared by every component.
+- Weekends scale the weekday commute by `f_weekend`; there are no
+  separate leisure or tourist trips and no holidays. One commute shape is
+  shared by every component.
+- `Lisbon` (generated) creates its gateways without `t_week`, so they keep
+  the default Monday start; that matches every scenario here, which start
+  on Monday or Tuesday and run on weekdays when they start on Tuesday.
 - Links follow a linear "conductance" law. There is no capacity
   saturation or congestion feedback on speed, and `crowding` does not
   feed back into the flows.

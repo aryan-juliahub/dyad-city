@@ -5,12 +5,16 @@
 
 
 @doc Markdown.doc"""
-   MobilityGateway(; name, inflow_daily, t_start, t_end, beta, T_day, __overrides)
+   MobilityGateway(; name, inflow_daily, t_start, t_end, beta, T_day, t_week, f_weekend, __overrides)
 
 External commuter corridor (bridge or motorway). It injects
-`inflow_daily` people in the morning and takes the same people back in the
-evening, so the people it holds in the city follow
-`inflow_daily * w(t)`. Connect it to a district, which sets the potential.
+`inflow_daily` people on a weekday morning and takes the same people back
+in the evening, so the people it holds in the city follow
+`inflow_daily * a(t)`, with `a` the commuting activity of
+`MobilityDistrict` (`f_weekend` of the weekday flow on Saturday and
+Sunday). `n_in` is the exact time derivative of that, so
+`C = inflow_daily * (a(t) - a(0))`, within a few people of zero every
+night. Connect it to a district, which sets the potential.
 
 ## Parameters:
 
@@ -21,6 +25,8 @@ evening, so the people it holds in the city follow
 | `t_end`         | Time of day half the commuters have left (s)                         | s  |   64800.0 |
 | `beta`         | Steepness of the commute ramps (1)                         | --  |   4.0 |
 | `T_day`         | Length of a day (s)                         | s  |   86400.0 |
+| `t_week`         | Time since Monday 00:00 at simulation time 0 (s)                         | s  |   0.0 |
+| `f_weekend`         | Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017                         | 1  |   0.36 |
 
 ## Connectors
 
@@ -35,8 +41,11 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
 | ------------ | ----------------------------------- | ------ |
 | `C`         | Net people delivered into the city since the start (people)                         | --  |
 | `n_in`         | Net inflow into the city, positive in the morning (people/s)                         | 1/s  |
+| `w`         | Working-hours profile (1)                         | --  |
+| `weekend`         | Smooth weekend indicator (1)                         | --  |
+| `s`         | Day-type factor: 1 on weekdays, f_weekend at weekends (1)                         | --  |
 """
-@component function MobilityGateway(; name = nothing, var"inflow_daily"=Float64(100000.0), var"t_start"=Float64(28800.0), var"t_end"=Float64(64800.0), var"beta"=Float64(4.0), var"T_day"=Float64(86400.0), __overrides = Dict{String, Any}())
+@component function MobilityGateway(; name = nothing, var"inflow_daily"=Float64(100000.0), var"t_start"=Float64(28800.0), var"t_end"=Float64(64800.0), var"beta"=Float64(4.0), var"T_day"=Float64(86400.0), var"t_week"=Float64(0.0), var"f_weekend"=0.36, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -60,6 +69,8 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   haskey(__overrides, "t_end") && (t_end = pop!(__overrides, "t_end"))
   haskey(__overrides, "beta") && (beta = pop!(__overrides, "beta"))
   haskey(__overrides, "T_day") && (T_day = pop!(__overrides, "T_day"))
+  haskey(__overrides, "t_week") && (t_week = pop!(__overrides, "t_week"))
+  haskey(__overrides, "f_weekend") && (f_weekend = pop!(__overrides, "f_weekend"))
 
   ### Structural Parameters (functions)
 
@@ -89,6 +100,12 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __local__T_day = T_day
   append!(__params, @parameters (T_day::Real), [description = "Length of a day (s)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, T_day, __local__T_day)
+  __local__t_week = t_week
+  append!(__params, @parameters (t_week::Real), [description = "Time since Monday 00:00 at simulation time 0 (s)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, t_week, __local__t_week)
+  __local__f_weekend = f_weekend
+  append!(__params, @parameters (f_weekend::Real), [description = "Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, f_weekend, __local__f_weekend)
 
   ### Final Parameters (assignments)
 
@@ -97,6 +114,9 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   ### Variables (declarations)
   append!(__vars, @variables (C(t)::Real), [description = "Net people delivered into the city since the start (people)"])
   append!(__vars, @variables (n_in(t)::Real), [description = "Net inflow into the city, positive in the morning (people/s)"])
+  append!(__vars, @variables (w(t)::Real), [description = "Working-hours profile (1)"])
+  append!(__vars, @variables (weekend(t)::Real), [description = "Smooth weekend indicator (1)"])
+  append!(__vars, @variables (s(t)::Real), [description = "Day-type factor: 1 on weekdays, f_weekend at weekends (1)"])
 
   ### Variables (assignments)
   __ovr_C = pop!(__overrides, "C", nothing); isnothing(__ovr_C) || push!(__eqs, C ~ __ovr_C)
@@ -105,6 +125,15 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __ovr_n_in = pop!(__overrides, "n_in", nothing); isnothing(__ovr_n_in) || push!(__eqs, n_in ~ __ovr_n_in)
   __ovr_n_in__initial = pop!(__overrides, "n_in.initial", nothing); isnothing(__ovr_n_in__initial) || (__initial_conditions[n_in] = __ovr_n_in__initial)
   __ovr_n_in__guess = pop!(__overrides, "n_in.guess", nothing)
+  __ovr_w = pop!(__overrides, "w", nothing); isnothing(__ovr_w) || push!(__eqs, w ~ __ovr_w)
+  __ovr_w__initial = pop!(__overrides, "w.initial", nothing); isnothing(__ovr_w__initial) || (__initial_conditions[w] = __ovr_w__initial)
+  __ovr_w__guess = pop!(__overrides, "w.guess", nothing)
+  __ovr_weekend = pop!(__overrides, "weekend", nothing); isnothing(__ovr_weekend) || push!(__eqs, weekend ~ __ovr_weekend)
+  __ovr_weekend__initial = pop!(__overrides, "weekend.initial", nothing); isnothing(__ovr_weekend__initial) || (__initial_conditions[weekend] = __ovr_weekend__initial)
+  __ovr_weekend__guess = pop!(__overrides, "weekend.guess", nothing)
+  __ovr_s = pop!(__overrides, "s", nothing); isnothing(__ovr_s) || push!(__eqs, s ~ __ovr_s)
+  __ovr_s__initial = pop!(__overrides, "s.initial", nothing); isnothing(__ovr_s__initial) || (__initial_conditions[s] = __ovr_s__initial)
+  __ovr_s__guess = pop!(__overrides, "s.guess", nothing)
 
   ### Constants
   __constants = Any[]
@@ -118,6 +147,9 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   ### Guesses
   isnothing(__ovr_C__guess) || (__guesses[C] = __ovr_C__guess)
   isnothing(__ovr_n_in__guess) || (__guesses[n_in] = __ovr_n_in__guess)
+  isnothing(__ovr_w__guess) || (__guesses[w] = __ovr_w__guess)
+  isnothing(__ovr_weekend__guess) || (__guesses[weekend] = __ovr_weekend__guess)
+  isnothing(__ovr_s__guess) || (__guesses[s] = __ovr_s__guess)
 
   ### Initialization Equations
   push!(__initialization_eqs, C ~ 0)
@@ -126,7 +158,10 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __assertions = []
 
   ### Equations
-  push!(__eqs, n_in ~ inflow_daily * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (t - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (t - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day)
+  push!(__eqs, w ~ 0.5 * (1 + tanh(beta * (cos(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day)))))
+  push!(__eqs, weekend ~ 0.5 * (1 + tanh((cos(2 * pi * (t + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05)))
+  push!(__eqs, s ~ 1 - (1 - f_weekend) * weekend)
+  push!(__eqs, n_in ~ inflow_daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (t + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (t + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05))
   push!(__eqs, port.n ~ -n_in)
   push!(__eqs, ModelingToolkit.D_nounits(C) ~ n_in)
 

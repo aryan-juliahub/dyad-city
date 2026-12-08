@@ -10,12 +10,13 @@
 Lisbon over two mid-July days (day 200), Tuesday and Wednesday.
 
 Expected values, worked out by hand from data/lisbon.json:
-- base electricity: sum of E_annual x 0.85 / 8760 h x 48 h / (1 - 0.1 x
-  0.285277), the weekday level of PowerDemandProfile;
+- base electricity: (sum of E_annual - households x 666.3 kWh) / 8760 h
+  x 48 h / (1 - 0.1 x 0.285277), the weekday level of PowerDemandProfile:
+  55.10 TJ;
 - net electricity: base + HVAC - PV. HVAC from the buildings demo
-  (107.8 W per household in mid-July = 26.1 MW, 4.51 TJ); PV from
-  17 MWp x 7.62 kWh/m^2/day x 0.96 x 0.91 hot-cell derating x 2 days =
-  0.23 GWh. About 53.3 TJ;
+  (10.0 W per household in mid-July, only the 17.2 % of homes with air
+  conditioning cool: 2.4 MW, 0.42 TJ); PV from 17 MWp x 7.62 kWh/m^2/day
+  x 0.96 x 0.91 hot-cell derating x 2 days = 0.23 GWh. About 54.7 TJ;
 - water, waste, people and the balances as in the winter week.
 """
 @component function LisbonSummerDayTest(; name = nothing, __overrides = Dict{String, Any}())

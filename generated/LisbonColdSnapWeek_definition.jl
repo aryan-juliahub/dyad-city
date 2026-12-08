@@ -125,7 +125,9 @@ export LisbonColdSnapWeek__System
   # Lowest acceptable service pressure head, for the KPI table (m)
   var"h_service"::Float64 = 20
   # A mid-January week, Monday to Monday, 6 K colder than the climatological mean:
-  # daily lows near 3 C.
+  # daily lows near 3 C. Heat pumps lose COP as it gets colder and the
+  # electric heaters in homes without one run longer. Homes start at the
+  # heating set point, so the cold, not the initial state, drives the load.
   var"model"::Union{Nothing, System} = DyadCity.LisbonColdSnap(; name=:LisbonColdSnap)
   __system::System = LisbonColdSnapWeek__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"dtmax"=var"dtmax", var"sample_dt"=var"sample_dt", var"h_service"=var"h_service")
 end

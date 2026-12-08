@@ -57,15 +57,29 @@ relations
 end
 
 """
-Aggregate housing stock of one parish: indoor temperature and HVAC power.
+Aggregate housing stock of one parish: indoor temperatures, comfort and HVAC power.
 
-All households share one lumped heat capacity, lose heat to the outdoor air
-through a conductance, and gain heat from occupants, appliances and sun
-through windows. Heat pumps and air conditioners act as proportional
-controllers on the indoor temperature with a smooth saturation at full
-capacity. Electrical demand is thermal output divided by `COP`. Solar gains
-come from the irradiance input `G`, so one `LisbonClimate` can drive both
-inputs of every stock in a city.
+Households are split by equipment, using the INE/DGEG/ADENE household energy
+survey ICESD 2020. A share `f_ac` owns reversible split air conditioners
+(heat pumps) that both heat and cool; the rest has no cooling and heats with
+portable heaters, of which a share `f_heat_elec` of the heat is electric.
+Each group is one lumped heat capacity losing heat to the outdoor air
+through a conductance, with gains from occupants, appliances and sun, and a
+proportional controller with smooth saturation at the installed capacity.
+When a home is warmer than both 24 degC and the outdoor air, windows are
+opened (`UA_vent`).
+
+Heat-pump COP follows the outdoor temperature as a fixed fraction of the
+Carnot COP across the lift between indoor and outdoor air plus `dT_hx` on
+each heat exchanger, scaled so the COP equals `COP` at the EN 14511 rating
+points (7 degC outdoor / 20 degC indoor heating, 35 degC / 27 degC cooling).
+Heat that the equipment cannot deliver shows as indoor temperature drift:
+`DH` accumulates household-mean degree-hours outside the comfort band.
+
+Homes start at `T_in0`, moved to where their controller already delivers
+the load at time 0 when `T_in0` lies inside the band the equipment holds,
+so HVAC demand starts at its operating level instead of ramping up from
+zero.
 """
 component BuildingStock
   "Outdoor air temperature (K)"
@@ -74,7 +88,7 @@ component BuildingStock
   G = RealInput()
   "HVAC electrical demand of the whole stock (W)"
   P_elec = RealOutput()
-  "Indoor air temperature (K)"
+  "Household-mean indoor air temperature (K)"
   T_in = RealOutput()
   "Number of households"
   parameter households::Real = 10100.0
@@ -82,57 +96,111 @@ component BuildingStock
   parameter UA_per_household::ThermalConductance = 180.0
   "Effective heat capacity per household (J/K); C/UA is about 1.5 days"
   parameter C_per_household::HeatCapacity = 2.4e7
-  "Heating set point (K), 19.5 degC"
-  parameter T_heat_set::Temperature = 292.65
+  "Heating set point (K), 18.5 degC"
+  parameter T_heat_set::Temperature = 291.65
   "Cooling set point (K), 25.5 degC"
   parameter T_cool_set::Temperature = 298.65
-  "Coefficient of performance of heat pumps and air conditioners (1)"
+  "Heat-pump COP at the EN 14511 rating points, stock average of older split units (1)"
   parameter COP::Real = 3.0
   "Controller gain per household (W/K)"
-  parameter K_per_household::ThermalConductance = 1000.0
-  "Heating capacity per household (W)"
-  parameter Q_heat_max::Power = 1500.0
-  "Cooling capacity per household (W)"
-  parameter Q_cool_max::Power = 1500.0
+  parameter K_per_household::ThermalConductance = 5000.0
+  "Heating capacity per household without a heat pump (W): ICESD 2020 electric heaters, 1.6 per user home x 2 kW, over the homes without one"
+  parameter Q_heat_max::Power = 2040.0
+  "Heat-pump capacity per air-conditioned household (W): ICESD 2020, 2.0 units per home x 3.5 kW"
+  parameter Q_cool_max::Power = 7000.0
+  "Share of households with air conditioning (1): ICESD 2020, 32.7 % cool x (45.4 % reversible + 7.3 % cooling-only units)"
+  parameter f_ac::Real(units = "1") = 0.172
+  "Electric share of the heat delivered in homes without a heat pump (1): ICESD 2020 electricity over non-biomass heating energy"
+  parameter f_heat_elec::Real(units = "1") = 0.405
   "Occupant and appliance heat gain per household (W)"
   parameter Q_int::Power = 300.0
   "Effective solar aperture per household (m^2): window area times SHGC times shading"
   parameter A_sol::Area = 1.5
+  "Extra conductance with windows open (W/K), about 2 air changes per hour"
+  parameter UA_vent::ThermalConductance = 170.0
+  "Indoor temperature above which residents open windows when it is cooler outside (K)"
+  parameter T_vent::Temperature = 297.15
+  "Temperature approach of each heat-pump heat exchanger (K)"
+  parameter dT_hx::Real(units = "K") = 10.0
+  "Smallest temperature lift the heat-pump COP is evaluated at (K)"
+  parameter dT_lift_min::Real(units = "K") = 15.0
+  "Lower edge of the comfort band (K), 18 degC"
+  parameter T_comfort_min::Temperature = 291.15
+  "Upper edge of the comfort band (K), 26 degC"
+  parameter T_comfort_max::Temperature = 299.15
   "Initial indoor temperature (K)"
   parameter T_in0::Temperature = 291.65
   "Smoothing width of the saturation, in units of full capacity (1)"
   parameter eps::Real = 0.01
-  "Heating demand as a fraction of capacity, before saturation (1)"
+  "Carnot fraction of the heat pumps in heating (1)"
+  final parameter eta_heat::Real = COP * (293.15 + dT_hx - (280.15 - dT_hx)) / (293.15 + dT_hx)
+  "Carnot fraction of the heat pumps in cooling (1)"
+  final parameter eta_cool::Real = COP * (308.15 + dT_hx - (300.15 - dT_hx)) / (300.15 - dT_hx)
+  "Indoor temperature of the air-conditioned homes (K)"
+  variable T_ac::Temperature
+  "Indoor temperature of the homes without air conditioning (K)"
+  variable T_noac::Temperature
+  "Heat-pump heating demand as a fraction of capacity, before saturation (1)"
   variable u_heat::Real
   "Cooling demand as a fraction of capacity, before saturation (1)"
   variable u_cool::Real
-  "Heat delivered by heating (W)"
+  "Heater demand in homes without a heat pump as a fraction of capacity, before saturation (1)"
+  variable u_heat_noac::Real
+  "Heat delivered by heat pumps (W)"
+  variable Q_hp::Power
+  "Heat delivered in homes without a heat pump, all fuels (W)"
+  variable Q_heat_noac::Power
+  "Heat delivered by all heating (W)"
   variable Q_heat::Power
   "Heat removed by cooling (W)"
   variable Q_cool::Power
-  mass = ThermalComponents.Components.HeatCapacitor(C = households * C_per_household, T0 = T_in0)
-  envelope = ThermalComponents.Components.ThermalConductor(G = households * UA_per_household)
-  outdoor = ThermalComponents.Sources.PrescribedTemperature()
-  hvac = ThermalComponents.Sources.PrescribedHeatFlow()
-  gains = ThermalComponents.Sources.PrescribedHeatFlow()
+  "Heat-pump COP in heating at the current outdoor temperature (1)"
+  variable COP_heat::Real
+  "Heat-pump COP in cooling at the current outdoor temperature (1)"
+  variable COP_cool::Real
+  "Household-mean distance below or above the comfort band (K)"
+  variable dT_discomfort::Real(units = "K")
+  "Household-mean degree-hours outside the comfort band since the start (K.h)"
+  variable DH::Real(units = "K.h")
+  "Indoor temperature at which heating would just cover the current heat loss (K)"
+  variable T_heat_floor::Temperature
+  "Indoor temperature at which cooling would just cover the current heat gain (K)"
+  variable T_cool_ceiling::Temperature
 relations
-  connect(T_amb, outdoor.T)
-  connect(mass.port, envelope.port_a, hvac.port, gains.port)
-  connect(envelope.port_b, outdoor.port)
-  gains.Q_flow = households * (Q_int + A_sol * G)
-  u_heat = K_per_household * (T_heat_set - mass.T) / Q_heat_max
-  u_cool = K_per_household * (mass.T - T_cool_set) / Q_cool_max
-  Q_heat = households * Q_heat_max * 0.5 * (u_heat + sqrt(u_heat ^ 2 + eps ^ 2) - (u_heat - 1) - sqrt((u_heat - 1) ^ 2 + eps ^ 2))
-  Q_cool = households * Q_cool_max * 0.5 * (u_cool + sqrt(u_cool ^ 2 + eps ^ 2) - (u_cool - 1) - sqrt((u_cool - 1) ^ 2 + eps ^ 2))
-  hvac.Q_flow = Q_heat - Q_cool
-  P_elec = (Q_heat + Q_cool) / COP
-  T_in = mass.T
+  initial T_ac = ifelse(T_in0 <= T_heat_set, min(T_in0, T_heat_floor), ifelse(T_in0 >= T_cool_set, max(T_in0, T_cool_ceiling), T_in0))
+  initial T_noac = ifelse(T_in0 <= T_heat_set, min(T_in0, T_heat_floor), T_in0)
+  initial DH = 0
+  u_heat = K_per_household * (T_heat_set - T_ac) / Q_cool_max
+  u_cool = K_per_household * (T_ac - T_cool_set) / Q_cool_max
+  u_heat_noac = K_per_household * (T_heat_set - T_noac) / Q_heat_max
+  Q_hp = households * f_ac * Q_cool_max * 0.5 * (u_heat + sqrt(u_heat ^ 2 + eps ^ 2) - (u_heat - 1) - sqrt((u_heat - 1) ^ 2 + eps ^ 2))
+  Q_cool = households * f_ac * Q_cool_max * 0.5 * (u_cool + sqrt(u_cool ^ 2 + eps ^ 2) - (u_cool - 1) - sqrt((u_cool - 1) ^ 2 + eps ^ 2))
+  Q_heat_noac = households * (1 - f_ac) * Q_heat_max * 0.5 * (u_heat_noac + sqrt(u_heat_noac ^ 2 + eps ^ 2) - (u_heat_noac - 1) - sqrt((u_heat_noac - 1) ^ 2 + eps ^ 2))
+  Q_heat = Q_hp + Q_heat_noac
+  C_per_household * der(T_ac) = (UA_per_household + UA_vent * 0.25 * (1 + tanh(T_ac - T_amb)) * (1 + tanh(T_ac - T_vent))) * (T_amb - T_ac) + Q_int + A_sol * G + (Q_hp - Q_cool) / (households * f_ac)
+  C_per_household * der(T_noac) = (UA_per_household + UA_vent * 0.25 * (1 + tanh(T_noac - T_amb)) * (1 + tanh(T_noac - T_vent))) * (T_amb - T_noac) + Q_int + A_sol * G + Q_heat_noac / (households * (1 - f_ac))
+  COP_heat = eta_heat * (T_heat_set + dT_hx) / (0.5 * (T_heat_set - T_amb + 2 * dT_hx + dT_lift_min + sqrt((T_heat_set - T_amb + 2 * dT_hx - dT_lift_min) ^ 2 + 1)))
+  COP_cool = eta_cool * (T_cool_set - dT_hx) / (0.5 * (T_amb - T_cool_set + 2 * dT_hx + dT_lift_min + sqrt((T_amb - T_cool_set + 2 * dT_hx - dT_lift_min) ^ 2 + 1)))
+  P_elec = Q_hp / COP_heat + Q_cool / COP_cool + f_heat_elec * Q_heat_noac
+  T_in = f_ac * T_ac + (1 - f_ac) * T_noac
+  dT_discomfort = f_ac * (0.5 * (T_comfort_min - T_ac + sqrt((T_comfort_min - T_ac) ^ 2 + 1e-4)) + 0.5 * (T_ac - T_comfort_max + sqrt((T_ac - T_comfort_max) ^ 2 + 1e-4))) + (1 - f_ac) * (0.5 * (T_comfort_min - T_noac + sqrt((T_comfort_min - T_noac) ^ 2 + 1e-4)) + 0.5 * (T_noac - T_comfort_max + sqrt((T_noac - T_comfort_max) ^ 2 + 1e-4)))
+  der(DH) = dT_discomfort / 3600
+  T_heat_floor = T_heat_set - 0.5 * (UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G + sqrt((UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G) ^ 2 + 1)) / K_per_household
+  T_cool_ceiling = T_cool_set + 0.5 * (Q_int + A_sol * G - UA_per_household * (T_cool_set - T_amb) + sqrt((Q_int + A_sol * G - UA_per_household * (T_cool_set - T_amb)) ^ 2 + 1)) / K_per_household
 end
+
 
 """
 Campo de Ourique (10,370 households, INE Censos 2021) over two mid-January
 days. Integrators give the two-day means of outdoor temperature, indoor
 temperature and irradiance, and the HVAC electricity used.
+
+Expected HVAC power, by energy balance per household: both groups of homes
+sit just under the 18.5 degC set point (the controller offset is heat/K,
+about 0.15 K), mean 18.35 degC. Heat needed = UA (18.35 - 11.82) - Q_int -
+A_sol G_mean - C dT/dt = 1175 - 300 - 139 + 10 = 746 W. Electricity =
+0.172 x 746 / COP_heat (3.5 at 12 degC outdoor) + 0.828 x 0.405 x 746 =
+37 + 250 = 287 W; the simulation gives 285.1 W.
 """
 test component BuildingsJanuaryTest
   "Averaging window (s)"
@@ -185,9 +253,9 @@ metadata {
         "expect": {
           "final": {
             "T_amb_mean_C": 11.822,
-            "T_in_mean_C": 18.678,
+            "T_in_mean_C": 18.353,
             "H_day_kWh": 2.231,
-            "P_per_household": 274.0,
+            "P_per_household": 285.1,
             "stock.Q_cool": 0.0
           }
         }
@@ -204,7 +272,16 @@ end
 
 """
 Campo de Ourique (10,370 households) over two mid-July days. Same
-integrators as the January demo; cooling dominates.
+integrators as the January demo; only the 17.2 % of homes with air
+conditioning can cool.
+
+Expected HVAC power, by energy balance: the air-conditioned homes sit near
+25.0 degC (set point 25.5 degC less the controller offset), so their
+cooling load is Q_int + A_sol G_mean - UA (25.0 - 23.07) = 300 + 476 - 347 =
+430 W, less what night window opening removes. At COP_cool about 4.5 that is
+at most 0.172 x 430 / 4.5 = 16 W per household of the stock; the simulation
+gives 10.0 W. The homes without air conditioning float at about 25.3 degC
+mean, so the stock mean is 25.27 degC.
 """
 test component BuildingsJulyTest
   "Averaging window (s)"
@@ -251,15 +328,15 @@ metadata {
           "T_amb_mean_C": 0.05,
           "T_in_mean_C": 0.05,
           "H_day_kWh": 0.02,
-          "P_per_household": 2.0,
+          "P_per_household": 0.5,
           "stock.Q_heat": 1000.0
         },
         "expect": {
           "final": {
             "T_amb_mean_C": 23.068,
-            "T_in_mean_C": 25.681,
+            "T_in_mean_C": 25.267,
             "H_day_kWh": 7.623,
-            "P_per_household": 107.8,
+            "P_per_household": 10.04,
             "stock.Q_heat": 0.0
           }
         }
@@ -272,4 +349,46 @@ end
 analysis BuildingsDemoJuly
   extends FocusedTransient(stop = 172800, plot_vars = "Temperature (K): climate.T_amb, stock.T_in; Electric heating/cooling (W): stock.P_elec")
   model = BuildingsJulyTest()
+end
+
+"""
+One household of the default stock through a typical Lisbon year, from
+1 January. Its HVAC electricity is the `e_hvac_household` that `Parish`
+removes from `E_annual`, so the annual parish energy stays `E_annual`.
+
+Expected value, worked out from the parts of the stock: the 17.2 % of
+homes with heat pumps hold 18.5 degC for about 490 kWh of electricity a
+year each (84 kWh per household of the stock); the other 82.8 % need about
+1,730 kWh of heat a year, 40.5 % of it electric (580 kWh per household);
+cooling to 25.5 degC adds about 10 kWh. That gives 673 kWh from a
+fixed-step (60 s) integration of the same equations; the adaptive solver
+gives 666.3 kWh, the value `Parish.e_hvac_household` uses.
+"""
+test component BuildingsYearTest
+  climate = LisbonClimate(day_of_year = 1.0)
+  stock = BuildingStock(households = 1.0, T_in0 = 291.65)
+  "HVAC electricity used since 1 January (J)"
+  variable E_elec::Energy
+  "HVAC electricity used since 1 January (kWh)"
+  variable E_kWh::Real
+  "Household-mean degree-hours outside 18-26 degC over the year (K.h)"
+  variable DH::Real
+relations
+  initial E_elec = 0
+  connect(climate.T_amb, stock.T_amb)
+  connect(climate.G, stock.G)
+  der(E_elec) = stock.P_elec
+  E_kWh = E_elec / 3.6e6
+  DH = stock.DH
+metadata {
+  "Dyad": {
+    "tests": {
+      "year": {
+        "stop": 31536000,
+        "atol": {"E_kWh": 1.0},
+        "expect": {"final": {"E_kWh": 666.3}}
+      }
+    }
+  }
+}
 end
