@@ -24,6 +24,14 @@ Expected values, worked out by hand from data/lisbon.json:
   About 219 TJ;
 - water: every parish fully served, so 7 x 153,367 m^3;
 - waste: 7 x 545,796 residents x 1.42766 kg;
+- reservoirs: each starts at its 00:00 level on the daily orbit (the
+  generator's water pre-solve), so after 7 whole days every level is
+  back at its start (drift below 2 mm);
+- Valorsul burns its annual intake of 662,000 t evenly, 12,695.9 t a week;
+  11.973 kg/s of it comes from municipalities outside the model. The
+  bunker starts at its 00:00 orbit stock of 466.3 t (generator's waste
+  pre-solve), is back there after a week (+- 1 t) and never overflows its
+  6,048 t;
 - the commuting activity is a = s(t) w(t): w the working-hours profile,
   s = 1 - 0.64 x weekend, so 1 on weekdays, 0.36 at weekends and 0.68 at
   Monday 00:00, the midpoint of the weekend ramp. Gateways hold

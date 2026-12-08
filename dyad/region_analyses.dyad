@@ -18,6 +18,18 @@ data/amadora.json; the generator prints these sums:
   climate shifts the HVAC part by a few per cent, hence rtol 0.03;
 - water: every parish fully served, so 7 x 321,058 m^3;
 - waste: 7 x 2,093,976 kg (residents x per-capita rate, per municipality);
+- reservoirs: each starts at its 00:00 level on the daily orbit (the
+  generator's water pre-solve) and its aqueduct carries the mean zone
+  demand at the mean level, so after 7 whole days every level is back at
+  its start: drift below 2 mm in all 17;
+- plants: each burns its whole annual intake (data) evenly over the year,
+  so a week processes 7/365 of it: Valorsul 662,000 t -> 12,695.9 t,
+  Tratolixo 469,898 t -> 9,011.7 t. Waste from unmodelled municipalities
+  (Valorsul 9.745 kg/s, Tratolixo 1.911 kg/s) is intake minus modelled
+  generation. Bunkers start at their 00:00 orbit stock (generator's waste
+  pre-solve: 575.0 t and 648.8 t) and are back there after a week (+- 1 t);
+  each holds at most about one night of deliveries (~0.7 kt) against
+  6,048 t and 4,427 t of bunker, so neither ever overflows;
 - commuting activity a(t) = s(t) w(t) as in `LisbonWinterWeekTest`:
   a(Monday 13:00) = 0.997347, a(0) = 3.78e-5. Commuters between the five
   follow the census matrix (destination's figure first) on one
@@ -72,10 +84,56 @@ metadata {
           "region.waste_balance": 10.0,
           "region.E_balance": 1e8,
           "region.V_violation": 1e-6,
-          "region.p_violation": 1e-6
+          "region.p_violation": 1e-6,
+          "region.lisbon.res_monsanto.level": 0.002,
+          "region.lisbon.res_campo_de_ourique.level": 0.002,
+          "region.lisbon.res_telheiras.level": 0.002,
+          "region.lisbon.res_amoreiras.level": 0.002,
+          "region.lisbon.res_barbadinhos.level": 0.002,
+          "region.sintra.res_sintra_superior.level": 0.002,
+          "region.sintra.res_sintra_linha.level": 0.002,
+          "region.sintra.res_sintra_serra.level": 0.002,
+          "region.sintra.res_sintra_norte.level": 0.002,
+          "region.cascais.res_alcoitao.level": 0.002,
+          "region.cascais.res_cardosas.level": 0.002,
+          "region.oeiras.res_alto_santa_catarina.level": 0.002,
+          "region.oeiras.res_paco_de_arcos.level": 0.002,
+          "region.oeiras.res_taguspark.level": 0.002,
+          "region.oeiras.res_alto_carnaxide.level": 0.002,
+          "region.amadora.res_amadora_serra_da_mira.level": 0.002,
+          "region.amadora.res_amadora_baixa.level": 0.002,
+          "region.lisbon.valorsul.S": 1000.0,
+          "region.tratolixo_trajouce.S": 1000.0,
+          "region.lisbon.valorsul.M_processed": 1000.0,
+          "region.tratolixo_trajouce.M_processed": 1000.0,
+          "region.lisbon.valorsul.overflow": 1e-6,
+          "region.tratolixo_trajouce.overflow": 1e-6
         },
         "expect": {
           "final": {
+            "region.lisbon.res_monsanto.level": 3.9217,
+            "region.lisbon.res_campo_de_ourique.level": 3.9184,
+            "region.lisbon.res_telheiras.level": 3.9164,
+            "region.lisbon.res_amoreiras.level": 3.9196,
+            "region.lisbon.res_barbadinhos.level": 3.9254,
+            "region.sintra.res_sintra_superior.level": 3.9038,
+            "region.sintra.res_sintra_linha.level": 3.9029,
+            "region.sintra.res_sintra_serra.level": 3.9036,
+            "region.sintra.res_sintra_norte.level": 3.9047,
+            "region.cascais.res_alcoitao.level": 3.9185,
+            "region.cascais.res_cardosas.level": 3.9189,
+            "region.oeiras.res_alto_santa_catarina.level": 3.7328,
+            "region.oeiras.res_paco_de_arcos.level": 3.7816,
+            "region.oeiras.res_taguspark.level": 3.7954,
+            "region.oeiras.res_alto_carnaxide.level": 3.7872,
+            "region.amadora.res_amadora_serra_da_mira.level": 3.9199,
+            "region.amadora.res_amadora_baixa.level": 3.9174,
+            "region.lisbon.valorsul.S": 574950.0,
+            "region.tratolixo_trajouce.S": 648815.0,
+            "region.lisbon.valorsul.M_processed": 12695890.0,
+            "region.tratolixo_trajouce.M_processed": 9011742.0,
+            "region.lisbon.valorsul.overflow": 0.0,
+            "region.tratolixo_trajouce.overflow": 0.0,
             "region.E_base": 3.5146565e14,
             "region.E_net": 4.55e14,
             "region.V_served": 2247406.0,

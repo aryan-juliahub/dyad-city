@@ -133,7 +133,12 @@ The extra keys a municipality file may carry are listed at the top of
 - **Waste.** A municipality whose plant is `shared` exposes a `waste_plant`
   port. The region connects it to the municipality that owns the plant
   (Amadora to Lisbon's Valorsul) or to a region-level plant (Tratolixo).
-- **Water** stays per municipality. **Climate**: one `LisbonClimate` per
+  Each plant's `intake_t_per_year` minus the modelled municipalities'
+  generation arrives as `m_ext`, waste from municipalities outside the model.
+  A waste pre-solve starts bins and bunkers on their daily orbit.
+- **Water** stays per municipality. The water pre-solve sizes aqueducts for
+  the mean demand at each reservoir's mean level and starts every reservoir
+  and parish node on its daily orbit, so levels are weekly periodic. **Climate**: one `LisbonClimate` per
   municipality, shifted by the file's `climate` offsets.
 
 ## Results and figures

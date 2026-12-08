@@ -16,6 +16,14 @@ Expected values, worked out by hand from data/lisbon.json:
   About 219 TJ;
 - water: every parish fully served, so 7 x 153,367 m^3;
 - waste: 7 x 545,796 residents x 1.42766 kg;
+- reservoirs: each starts at its 00:00 level on the daily orbit (the
+  generator's water pre-solve), so after 7 whole days every level is
+  back at its start (drift below 2 mm);
+- Valorsul burns its annual intake of 662,000 t evenly, 12,695.9 t a week;
+  11.973 kg/s of it comes from municipalities outside the model. The
+  bunker starts at its 00:00 orbit stock of 466.3 t (generator's waste
+  pre-solve), is back there after a week (+- 1 t) and never overflows its
+  6,048 t;
 - the commuting activity is a = s(t) w(t): w the working-hours profile,
   s = 1 - 0.64 x weekend, so 1 on weekdays, 0.36 at weekends and 0.68 at
   Monday 00:00, the midpoint of the weekend ramp. Gateways hold
@@ -68,10 +76,26 @@ metadata {
           "city.waste_balance": 10.0,
           "city.E_balance": 1e8,
           "city.V_violation": 1e-6,
-          "city.p_violation": 1e-6
+          "city.p_violation": 1e-6,
+          "city.res_monsanto.level": 0.002,
+          "city.res_campo_de_ourique.level": 0.002,
+          "city.res_telheiras.level": 0.002,
+          "city.res_amoreiras.level": 0.002,
+          "city.res_barbadinhos.level": 0.002,
+          "city.valorsul.S": 1000.0,
+          "city.valorsul.M_processed": 1000.0,
+          "city.valorsul.overflow": 1e-6
         },
         "expect": {
           "final": {
+            "city.res_monsanto.level": 3.9217,
+            "city.res_campo_de_ourique.level": 3.9184,
+            "city.res_telheiras.level": 3.9164,
+            "city.res_amoreiras.level": 3.9196,
+            "city.res_barbadinhos.level": 3.9254,
+            "city.valorsul.S": 466313.0,
+            "city.valorsul.M_processed": 12695890.0,
+            "city.valorsul.overflow": 0.0,
             "city.E_base": 1.7755942e14,
             "city.E_net": 2.189e14,
             "city.V_served": 1073569.0,

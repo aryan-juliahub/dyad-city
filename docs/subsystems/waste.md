@@ -35,9 +35,14 @@ m_a = k\,w\,(fill_a - fill_b),\qquad m_a + m_b = 0
 The plant burns waste at a rate that saturates smoothly at its capacity:
 
 ```math
-\dot m_{proc} = C\frac{S}{S + S_{1/2}},\qquad \dot S = m_{port} - \dot m_{proc},\qquad
+\dot m_{proc} = C\frac{S}{S + S_{1/2}},\qquad \dot S = m_{port} + m_{ext} - \dot m_{proc},\qquad
 P_{elec} = e\,\dot m_{proc},\qquad fill = S/S_{cap}
 ```
+
+`m_ext` is the waste the plant receives from municipalities outside the
+model. While mean arrivals stay below $C$ the bunker empties every afternoon
+to $S_{1/2}\,m_{ext}/(C - m_{ext})$, so its stock is daily periodic.
+`overflow` integrates any stock above `S_cap` and stays 0 when it never spills.
 
 ## Parameters and Lisbon sources
 
@@ -49,9 +54,22 @@ P_{elec} = e\,\dot m_{proc},\qquad fill = S/S_{cap}
 | `M_cap` | 2 days of generation | Assumed bin capacity |
 | `t_shift_mid`, `shift_duration` | 01:00, 8 h | Lisbon collects mostly overnight, about 21:00 to 05:00 |
 | `k` | 10 kg/s | Gives a bin-drain time constant $M_{cap}/k$ of about 2 h |
-| `capacity` $C$ | 23 kg/s | Valorsul São João da Talha, about 2,000 t/day |
+| `capacity` $C$ | 23.33 kg/s | Valorsul São João da Talha: 3 lines × 28 t/h = 2,016 t/day nominal |
+| `S_half` $S_{1/2}$ | 20 t | Assumed; the furnace runs at capacity until the bunker is nearly empty |
+| `m_ext` | 0 | Set by the generator: annual intake minus modelled generation |
 | `e_spec` $e$ | 1.98 MJ/kg | 0.55 MWh of electricity per tonne burned |
-| `S_cap` | 12,000 t | Assumed bunker size; keeps plant `fill` near 0 |
+| `S_cap` | 6,048 t | Assumed bunker size, 3 days at capacity; keeps plant `fill` near 0.1 |
+
+The city and region models set each plant from its data file:
+
+| Plant | Capacity | Annual intake | External share | Source |
+|---|---|---|---|---|
+| Valorsul, São João da Talha | 84 t/h (23.33 kg/s) | 662,000 t (design: 84 t/h at 90 % availability) | 9.745 kg/s in the region (Loures, Odivelas, Vila Franca de Xira), 11.973 kg/s for Lisbon alone | EGF technical visit 2020 (28 t/h per line); Valorsul fact sheet 2016 (2,016 t/day nominal) |
+| Tratolixo, Trajouce | 17.08 kg/s (peak annual intake 484,690 t in 2008 at 90 % availability) | 469,898 t (INE 2021, Cascais + Oeiras + Sintra + Mafra) | 1.911 kg/s (Mafra) | PAPERSU 2020 Tratolixo |
+
+The generator's waste pre-solve integrates bins, routes and bunker for 20
+days and starts every bin and bunker at its 00:00 stock on the daily orbit,
+so a week-long run is periodic from the first day.
 
 ## Test: `WasteDemoNight`
 

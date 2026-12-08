@@ -1047,10 +1047,12 @@
   ],
   "waste": {
     "plant": {
+      "bunker_t": 4427.0,
+      "capacity_kg_s": 17.08,
       "id": "tratolixo_trajouce",
-      "name": "Tratolixo Ecoparque de Trajouce (Cascais), MBT",
-      "capacity_kg_s": 9.51,
-      "provenance": "Trajouce mechanical treatment unit 300 kt/yr (2024 expansion), shared by Cascais, Mafra, Oeiras and Sintra; anaerobic digestion at Ecoparque da Abrunheira (Mafra), 120 kt/yr"
+      "intake_t_per_year": 469898.0,
+      "name": "Tratolixo, Ecoparque de Trajouce (S\u00e3o Domingos de Rana)",
+      "provenance": "Tratolixo handles all waste of Cascais, Mafra, Oeiras and Sintra (>840,000 residents), forwarding what its own units (Trajouce mechanical treatment, Abrunheira anaerobic digestion 75 kt/yr) cannot treat (PAPERSU 2020 Tratolixo). capacity = peak annual intake 484,690 t (2008, PAPERSU 2020) at 90 % availability; intake = 2021 INE collected tonnage of the four municipalities (Cascais 142,355 + Oeiras 80,479 + Sintra 195,214 + Mafra 51,850 t); Mafra and the INE/model difference arrive as external inflow. Bunker ESTIMATED 3 days at capacity"
     },
     "route_k_per_resident": 0.00044,
     "tonnes_2021_est": 189333

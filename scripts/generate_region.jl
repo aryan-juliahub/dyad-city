@@ -462,6 +462,148 @@ function water_presolve(d, pidx, trunks, edges_R; factor = 1.0)
     return h, outflow, res_head
 end
 
+const A_STORE = 50.0   # Parish.A_store (m^2)
+const DEMAND_HARMONICS = [(0.15, 43200.0, 1), (0.49, 32400.0, 2)]   # WaterParishDemand (a1, t1), (a2, t2)
+
+"""
+Heads at time 0 on the daily periodic orbit of the linearised network (every
+parish fully served): the mean solution plus the two demand harmonics as
+phasors. Starting there, every reservoir and parish node is daily periodic.
+Returns (parish heads, reservoir levels).
+"""
+function water_orbit(d, pidx, trunks, edges_R, aq, srcs)
+    rs = d["water"]["reservoirs"]
+    n, m = length(pidx), length(rs)
+    ridx = Dict(r["id"] => n + k for (k, r) in enumerate(rs))
+    G = zeros(n + m, n + m)
+    b = zeros(n + m)
+    C = zeros(n + m)
+    C[1:n] .= A_STORE
+    link!(i, j, g) = (G[i, i] += g; G[j, j] += g; G[i, j] -= g; G[j, i] -= g)
+    for (a, c, R) in edges_R
+        link!(pidx[a], pidx[c], 1 / R)
+    end
+    for (r, p, R) in trunks
+        link!(ridx[r], pidx[p], 1 / R)
+    end
+    for r in rs
+        i = ridx[r["id"]]
+        G[i, i] += 1 / aq[r["id"]]
+        b[i] += srcs[r["source"]]["h_source"] / aq[r["id"]]
+        C[i] = r["area"]
+    end
+    q = zeros(n)
+    for p in d["parishes"]
+        q[pidx[p["id"]]] = p["Q_daily_m3"] / 86400
+    end
+    b[1:n] .-= q
+    x = G \ b
+    for (a, t, k) in DEMAND_HARMONICS
+        ω = 2π * k / 86400
+        B = zeros(ComplexF64, n + m)
+        B[1:n] .= -q .* a .* exp(-im * ω * t)
+        M = complex(G)
+        for i in eachindex(C)
+            M[i, i] += im * ω * C[i]
+        end
+        x .+= real.(M \ B)
+    end
+    return x[1:n], Dict(r["id"] => x[ridx[r["id"]]] - r["z_base"] for r in rs)
+end
+
+# ---------------------------------------------------------------------------
+# Waste plants
+
+"Mean waste generation of a municipality (kg/s)."
+waste_rate(m) = sum(p["population"] for p in m.d["parishes"]) * m.d["city"]["kg_per_capita_day"] / 86400
+
+"""
+Waste the plant receives from municipalities outside the model (kg/s): its
+annual intake minus the mean generation of the modelled municipalities it serves.
+"""
+function plant_external(pl, served)
+    ext = pl["intake_t_per_year"] * 1e3 / (365 * 86400) - sum(waste_rate, served)
+    ext >= 0 || error("plant $(pl["name"]): modelled municipalities exceed its annual intake")
+    ext < pl["capacity_kg_s"] || error("plant $(pl["name"]): intake exceeds capacity")
+    return ext
+end
+
+plant_args(pl, ext, S0) = "capacity = $(fmt(pl["capacity_kg_s"])), S_cap = $(fmt(pl["bunker_t"] * 1e3)), m_ext = $ext, S0 = $S0"
+
+const PLANT_S_HALF = 2.0e4   # WasteTreatmentPlant.S_half (kg)
+
+"Bunker stock once the night's deliveries are burned and only external waste arrives (kg)."
+plant_floor(pl, ext) = PLANT_S_HALF * ext / (pl["capacity_kg_s"] - ext)
+
+route_k(m, p) = round(m.d["waste"]["route_k_per_resident"] * p["population"]; sigdigits = 3)
+
+"""
+Bin stocks and bunker stock at 00:00 on the daily periodic orbit of one plant
+and the parishes it serves, from the equations of `WasteGeneration`,
+`WasteCollectionRoute` and `WasteTreatmentPlant` integrated (RK4, 30 s) over
+20 days from the default start. Returns (parish id => M0, S0).
+"""
+function waste_orbit(pl, served, ext)
+    par = [((m.key, p["id"]), p["population"] * m.d["city"]["kg_per_capita_day"], route_k(m, p)) for m in served for p in m.d["parishes"]]
+    g = [x[2] / 86400 for x in par]
+    Mc = [2 * x[2] for x in par]
+    k = [x[3] for x in par]
+    cap, Sc = pl["capacity_kg_s"], pl["bunker_t"] * 1e3
+    win(t) = 0.5 * (1 + tanh((cos(2π * (t - 3600) / 86400) - cos(π * 28800 / 86400)) / 0.05))
+    function f(t, M, S)
+        gen = 1 + 0.5 * cos(2π * (t - 72000) / 86400)
+        r = k .* win(t) .* (M ./ Mc .- S / Sc)
+        return g .* gen .- r, sum(r) + ext - cap * S / (S + PLANT_S_HALF)
+    end
+    M, S, dt = 0.25 .* Mc, 0.0, 30.0
+    for n in 0:(20 * 2880 - 1)
+        t = n * dt
+        k1 = f(t, M, S)
+        k2 = f(t + dt / 2, M .+ dt / 2 .* k1[1], S + dt / 2 * k1[2])
+        k3 = f(t + dt / 2, M .+ dt / 2 .* k2[1], S + dt / 2 * k2[2])
+        k4 = f(t + dt, M .+ dt .* k3[1], S + dt * k3[2])
+        M = M .+ dt / 6 .* (k1[1] .+ 2 .* k2[1] .+ 2 .* k3[1] .+ k4[1])
+        S += dt / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])
+    end
+    return Dict(x[1] => round(Mi; sigdigits = 6) for (x, Mi) in zip(par, M)), round(S; sigdigits = 6)
+end
+
+"""
+Waste start state: a file that owns its plant (Lisbon's Valorsul) starts on
+its standalone orbit, and the region on the orbit with every modelled
+municipality each plant serves (the host's bins and bunker are overridden there).
+"""
+function waste_plan(munis, plan)
+    served = Dict{String,Vector{Muni}}()
+    for m in munis
+        push!(get!(served, plant_id(m), Muni[]), m)
+    end
+    M0 = Dict{Tuple{String,String},Float64}()
+    S0_host = Dict{String,Float64}()
+    region = Dict{String,NamedTuple}()
+    for (pid, ms) in served
+        hosts = [m for m in ms if plan === nothing || !plan.shared[m.key]]
+        for h in hosts
+            pl = h.d["waste"]["plant"]
+            ext = round(plant_external(pl, [h]); sigdigits = 6)
+            bins, S0 = waste_orbit(pl, [h], ext)
+            merge!(M0, bins)
+            S0_host[h.key] = S0
+        end
+        (plan === nothing || length(ms) == length(hosts)) && continue
+        pl = argmax(m -> m.d["waste"]["plant"]["capacity_kg_s"], ms).d["waste"]["plant"]
+        ext = round(plant_external(pl, ms); sigdigits = 6)
+        bins, S0 = waste_orbit(pl, ms, ext)
+        for m in ms, p in m.d["parishes"]
+            plan.shared[m.key] && (M0[(m.key, p["id"])] = bins[(m.key, p["id"])])
+        end
+        region[pid] = (; ext, S0, bins, floor = plant_floor(pl, ext), rate = sum(waste_rate, ms))
+        println("waste pre-solve $pid: modelled ", round(region[pid].rate; digits = 4), " kg/s, external $ext kg/s, ",
+                "bunker at 00:00 $S0 kg, floor ", round(region[pid].floor; digits = 1), " kg")
+    end
+    return (; M0, S0_host, region)
+end
+
 # ---------------------------------------------------------------------------
 # Municipality component
 
@@ -519,7 +661,7 @@ function check_commuters!(m::Muni, gws)
     end
 end
 
-function generate_muni(m::Muni, plan)
+function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
     d = m.d
     P = d["parishes"]
     ids = [p["id"] for p in P]
@@ -565,8 +707,10 @@ function generate_muni(m::Muni, plan)
     hpk, _, _ = water_presolve(d, pidx, trunks, edges_R; factor = 1.65)
     ppk, ppk_id = findmin(i -> hpk[i] - byid[ids[i]]["z"], 1:length(ids))
     println("  at peak demand (x1.65, initial levels): ", round(ppk; digits = 1), " m at ", ids[ppk_id])
+    h0_node, h0_res = water_orbit(d, pidx, trunks, edges_R, aq, srcs)
     for r in wt["reservoirs"]
-        println("  ", r["id"], ": mean outflow ", round(outflow[r["id"]]; digits = 4), " m^3/s, aqueduct R ", round(aq[r["id"]]; digits = 1))
+        println("  ", r["id"], ": mean outflow ", round(outflow[r["id"]]; digits = 4), " m^3/s, aqueduct R ",
+                round(aq[r["id"]]; digits = 1), ", mean level ", r["h0"], " m, level at 00:00 ", round(h0_res[r["id"]]; digits = 4), " m")
     end
 
     # Metro (or suburban rail) links inside the municipality
@@ -632,6 +776,12 @@ function generate_muni(m::Muni, plan)
     w("  parameter V_hv::Voltage = $(fmt(gsp.V_hv))")
     w("  \"Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff\"")
     w("  parameter R_gsp::Resistance = $(fmt(gsp.R_th))")
+    if !shared_plant
+        w("  \"Waste delivered to $(pl["name"]) by municipalities outside this component (kg/s)\"")
+        w("  parameter waste_ext::MassFlowRate = $(fmt(round(plant_external(pl, [m]); sigdigits = 6)))")
+        w("  \"Waste in the $(pl["name"]) bunker at t = 0 (kg)\"")
+        w("  parameter waste_S0::Mass = $(fmt(wp.S0_host[m.key]))")
+    end
     w("  \"Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)\"")
     w("  parameter out_modelled::Real = 0.0")
     for g in gws
@@ -649,8 +799,8 @@ function generate_muni(m::Muni, plan)
         w("  $(p["id"]) = Parish(population = $(fmt(p["population"])), households = $(fmt(p["households"])), " *
           "E_annual = $(fmt(p["E_annual_MWh"] * 1e6)), t_week = t_week, T_in0 = T_in0, " *
           "P_peak = $(fmt(p["P_peak_Wp"])), E_batt = $(fmt(p["E_batt_Wh"])), P_batt = $(fmt(p["P_batt_W"])), " *
-          "Q_daily = $(fmt(p["Q_daily_m3"])), z = $(fmt(p["z"])), h0_water = $(fmt(round(h[pidx[p["id"]]]; digits = 2))), jobs = $(fmt(p["jobs"])), f_out = $(fmt(p["f_out"])) + out_modelled * $(fmt(oshare(p))) / $(fmt(p["population"])), " *
-          "kg_per_capita_day = $(fmt(city["kg_per_capita_day"])))")
+          "Q_daily = $(fmt(p["Q_daily_m3"])), z = $(fmt(p["z"])), h0_water = $(fmt(round(h0_node[pidx[p["id"]]]; digits = 3))), jobs = $(fmt(p["jobs"])), f_out = $(fmt(p["f_out"])) + out_modelled * $(fmt(oshare(p))) / $(fmt(p["population"])), " *
+          "kg_per_capita_day = $(fmt(city["kg_per_capita_day"])), bins(M0 = $(fmt(wp.M0[(m.key, p["id"])]))))")
     end
     sf = pw["substation_feeder"]
     for s in pw["substations"]
@@ -675,8 +825,8 @@ function generate_muni(m::Muni, plan)
     end
     for r in wt["reservoirs"]
         w("  \"Reservoir $(r["name"])\"")
-        w("  $(r["id"]) = WaterReservoir(area = $(fmt(r["area"])), h0 = $(fmt(r["h0"])), z_base = $(fmt(r["z_base"])))")
-        w("  \"Aqueduct main $(r["source"]) to $(r["id"]), sized for the mean zone demand\"")
+        w("  $(r["id"]) = WaterReservoir(area = $(fmt(r["area"])), h0 = $(fmt(round(h0_res[r["id"]]; digits = 4))), z_base = $(fmt(r["z_base"])))")
+        w("  \"Aqueduct main $(r["source"]) to $(r["id"]), sized for the mean zone demand at mean level $(fmt(r["h0"])) m\"")
         w("  aq_$(r["id"]) = WaterMain(R = $(fmt(aq[r["id"]])))")
     end
     for (r, s, R) in trunks
@@ -701,11 +851,11 @@ function generate_muni(m::Muni, plan)
     end
     if !shared_plant
         w("  \"$(pl["name"])\"")
-        w("  $(plant_id(m)) = WasteTreatmentPlant(capacity = $(fmt(pl["capacity_kg_s"])))")
+        w("  $(plant_id(m)) = WasteTreatmentPlant($(plant_args(pl, "waste_ext", "waste_S0")))")
     end
     for p in P
         w("  \"Overnight collection route from $(p["name"])\"")
-        w("  route_$(p["id"]) = WasteCollectionRoute(k = $(fmt(round(ws["route_k_per_resident"] * p["population"]; sigdigits = 3))))")
+        w("  route_$(p["id"]) = WasteCollectionRoute(k = $(fmt(route_k(m, p))))")
     end
 
     sumof(f) = join([f(p) for p in P], " + ")
@@ -752,7 +902,7 @@ function generate_muni(m::Muni, plan)
         w("  variable M_exported::Mass")
         w("  \"Waste generated minus waste in bins and delivered to the shared plant (kg)\"")
     else
-        w("  \"Waste generated minus waste in bins, in the bunker and processed (kg)\"")
+        w("  \"Waste generated plus external deliveries minus waste in bins, in the bunker and processed (kg)\"")
     end
     w("  variable waste_balance::Mass")
     w("relations")
@@ -850,7 +1000,7 @@ function generate_muni(m::Muni, plan)
         w("  waste_balance = waste_generated - (", sumof(p -> "$(p["id"]).bins.M - $(p["id"]).bins.M0"), ") - M_exported")
     else
         w("  waste_balance = waste_generated - (", sumof(p -> "$(p["id"]).bins.M - $(p["id"]).bins.M0"),
-          ") - ($(plant_id(m)).S - $(plant_id(m)).S0) - $(plant_id(m)).M_processed")
+          ") - ($(plant_id(m)).S - $(plant_id(m)).S0) - $(plant_id(m)).M_processed + $(plant_id(m)).M_external")
     end
     w("end")
 
@@ -886,7 +1036,7 @@ function intertie_pairs(links)
     return sort(pairs)
 end
 
-function generate_region(munis, plan, gws_of, name, out)
+function generate_region(munis, plan, gws_of, name, out, wp)
     io = IOBuffer()
     w(s...) = println(io, s...)
     byk = plan.byk
@@ -934,9 +1084,16 @@ function generate_region(munis, plan, gws_of, name, out)
         args = ["day_of_year = day_of_year", "t_week = t_week", "T_in0 = T_in0",
                 "R_gsp = $(fmt(region_R_gsp(m, gsps[m.key])))"]
         plan.out_modelled[m.key] > 0 && push!(args, "out_modelled = $(fmt(plan.out_modelled[m.key]))")
+        nested = String[]
+        for (pid, k) in plan.hosts
+            (k == m.key && haskey(wp.region, pid)) || continue
+            push!(args, "waste_ext = $(fmt(wp.region[pid].ext))", "waste_S0 = $(fmt(wp.region[pid].S0))")
+            append!(nested, ["$(p["id"])(bins(M0 = $(fmt(wp.region[pid].bins[(m.key, p["id"])]))))" for p in m.d["parishes"]])
+        end
         for (gid, v) in sort(collect(plan.overrides[m.key]); by = first)
             push!(args, "inflow_$gid = $(fmt(v))")
         end
+        append!(args, nested)
         w("  \"$(m.comp)\"")
         w("  $(m.key) = $(m.comp)(", join(args, ", "), ")")
     end
@@ -955,7 +1112,7 @@ function generate_region(munis, plan, gws_of, name, out)
     for (pid, v) in sort(collect(shared_plants); by = first)
         haskey(plan.hosts, pid) && continue
         w("  \"$(v["plant"]["name"])\"")
-        w("  $pid = WasteTreatmentPlant(capacity = $(fmt(v["plant"]["capacity_kg_s"])))")
+        w("  $pid = WasteTreatmentPlant($(plant_args(v["plant"], fmt(wp.region[pid].ext), fmt(wp.region[pid].S0))))")
     end
     vars = [
         ("E_base", "Energy", "Base (non-HVAC) electricity since the start (J)"),
@@ -977,7 +1134,7 @@ function generate_region(munis, plan, gws_of, name, out)
         ("people_present", "Real", "People present in all parishes (people)"),
         ("people_target", "Real", "Occupancy the parishes aim for at this hour, summed (people)"),
         ("waste_generated", "Mass", "Waste generated by all parishes since the start (kg)"),
-        ("waste_balance", "Mass", "Waste generated minus waste in bins, bunkers and processed (kg)"),
+        ("waste_balance", "Mass", "Waste generated plus external deliveries minus waste in bins, bunkers and processed (kg)"),
     ]
     for m in munis
         push!(vars, ("people_in_$(m.key)", "Real", "Net commuters moved into $(m.comp) from the other modelled municipalities (people)"))
@@ -1028,7 +1185,7 @@ function generate_region(munis, plan, gws_of, name, out)
     w("  E_balance = ", msum("E_balance"), " + (", join(["$(k).gsp.E" for k in keys_], " + "), ") - (",
       join(hv_subs, " + "), ")", isempty(ties) ? "" : " - (" * join(["$t.E_loss" for t in ties], " + ") * ")")
     exported = ["$(k).M_exported" for k in keys_ if plan.shared[k]]
-    plants_ = ["($pid.S - $pid.S0) + $pid.M_processed" for pid in sort(collect(keys(shared_plants))) if !haskey(plan.hosts, pid)]
+    plants_ = ["($pid.S - $pid.S0) + $pid.M_processed - $pid.M_external" for pid in sort(collect(keys(shared_plants))) if !haskey(plan.hosts, pid)]
     w("  waste_balance = ", msum("waste_balance"),
       isempty(exported) ? "" : " + " * join(exported, " + "), isempty(plants_) ? "" : " - (" * join(plants_, " + ") * ")")
     w("end")
@@ -1127,9 +1284,10 @@ function main(args)
     munis = [load_muni(f) for f in files]
     length(unique(m.key for m in munis)) == length(munis) || error("duplicate municipality keys")
     plan = region_plan(munis)
-    gws_of = Dict(m.key => generate_muni(m, plan) for m in munis)
+    wp = waste_plan(munis, region && length(munis) > 1 ? plan : nothing)
+    gws_of = Dict(m.key => generate_muni(m, plan, wp) for m in munis)
     if region && length(munis) > 1
-        generate_region(munis, plan, gws_of, name, out)
+        generate_region(munis, plan, gws_of, name, out, wp)
         for m in munis, (gid, v) in sort(collect(plan.overrides[m.key]); by = first)
             println("  region gateway $(m.key).$gid: ", v)
         end

@@ -28,7 +28,7 @@ week in under two minutes. 220 tests check conservation laws and hand-derived va
 | 🏠 **Buildings** | `LisbonClimate`, `BuildingStock`, `ServicesStock` | `RealInput` (stdlib) | 242,143 / 628,414 households; 17.2 % with heat-pump air conditioning, electric heaters elsewhere (ICESD 2020); 874,205 jobs in air-conditioned offices and shops (20 m² per job); IPMA normals, PVGIS irradiance |
 | ☀️ **Solar** | `RooftopPV`, `SolarBattery` | `RealInput` / `RealOutput` (stdlib) | 17 / 84 MWp of rooftop PV (DGEG, E-REDES self-consumption units); community batteries 2 Wh per Wp |
 | 🚇 **Mobility** | `MobilityDistrict`, `MobilityRoad`, `MobilityMetroLink`, `MobilityGateway`, `MobilityCommuterFlow` | `MobilityPort` (ours) | 874,000 jobs in the region; Metro and CP lines; 20 census origin-destination pairs between the five (INE Censos 2021); weekend commuting 36 % of weekdays (IMob 2017) |
-| 🗑️ **Waste** | `WasteGeneration`, `WasteCollectionRoute`, `WasteTreatmentPlant` | `WastePort` (ours) | 2,094 t/day; Lisbon and Amadora to Valorsul, Sintra, Cascais and Oeiras to Tratolixo (Trajouce) |
+| 🗑️ **Waste** | `WasteGeneration`, `WasteCollectionRoute`, `WasteTreatmentPlant` | `WastePort` (ours) | 2,094 t/day; Lisbon and Amadora to Valorsul (84 t/h, 662 kt/yr), Sintra, Cascais and Oeiras to Tratolixo (Trajouce, 470 kt/yr), plus the plants' other municipalities as external inflow |
 | 🏙️ **City and region** | `Parish` ×50, `Lisbon`, `Sintra`, `Cascais`, `Oeiras`, `Amadora`, `LisbonRegion` | all of the above | generated from [`data/*.json`](data/) by [`scripts/generate_region.jl`](scripts/generate_region.jl) |
 
 Each subsystem has its own page with equations and tests: [docs/](docs/README.md).
@@ -187,7 +187,7 @@ the 20 m service minimum.
 
 <img src="assets/results/water.png" alt="Reservoir levels over the January week and lowest pressure head per parish">
 
-**Waste.** Bins fill through the day, peak at about 37 % of capacity, and are emptied by the
+**Waste.** Bins fill through the day, peak at about 42 % of capacity, and are emptied by the
 21:00–05:00 collection routes.
 
 <img src="assets/results/waste.png" alt="Waste in street bins for four parishes over two days">
@@ -288,7 +288,7 @@ and they are labelled as such in each data file, with a per-municipality write-u
 | Commuters between the five | ✔️ official totals, ⚠️ estimated parish split | INE Censos 2021 origin-destination matrix (employed, one way). Origin parishes: per-parish census destinations in Oeiras and Amadora, out-commuters (Cascais) or employed residents (Sintra, Lisbon) elsewhere; destination parishes by jobs. Sintra's direction split is a gravity estimate from two-way interactions |
 | Commuters from elsewhere | ⚠️ dated / estimated | Lisbon: CML corridor counts, c. 2016–2019. Others: INE in-commuter totals |
 | Weekend commuting | ✔️ survey | INE IMob 2017: weekend work trips are 36 % of a weekday's |
-| Waste | ✔️ official rates | CML Higiene Urbana 2021 (Lisbon), INE municipal waste per inhabitant (others); Valorsul and Tratolixo plants, capacities estimated |
+| Waste | ✔️ official rates | CML Higiene Urbana 2021 (Lisbon), INE municipal waste per inhabitant (others); Valorsul capacity 3 × 28 t/h and 662 kt/yr design (EGF, Valorsul); Tratolixo intake INE 2021, capacity from its 2008 peak intake (PAPERSU 2020); bunker sizes estimated |
 | Zone grouping | ⚠️ unverified | Lisbon's five zones were not checked against CML documents. The maps and `data/lisbon.json` disagree on Santo António and Penha de França |
 | Climate | ✔️ normals | Instituto Geofísico 1981–2010 temperatures (Cascais offset from IPMA), PVGIS 2010–2020 irradiance |
 | Elevation | ✔️ derived | Copernicus GLO-90 DEM via Open-Meteo, mean per parish |
