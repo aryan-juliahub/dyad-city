@@ -13,7 +13,7 @@ Metro links and collection routes join them into one component per municipality 
 `Sintra`, `Cascais`, `Oeiras`, `Amadora`). `LisbonRegion` then joins those with 60 kV interties,
 the census commuter matrix and shared waste plants. Parameters come from census, energy and
 utility data. The region compiles to a single system of equations and simulates a January
-week in under two minutes. 211 tests check conservation laws and hand-derived values.
+week in under two minutes. 220 tests check conservation laws and hand-derived values.
 
 <p align="center">
   <img src="assets/results/lisbon_day.gif" alt="A Monday in Lisbon: people present per resident and net electrical load per km², hour by hour" width="90%">
@@ -101,7 +101,7 @@ which write [`results/`](results/).
 |---|---|---|
 | ⚡ | Region peak net demand: January week / July days / heatwave / cold snap | **1,112 / 957 / 1,010 / 1,374 MW** |
 | ⚡ | Lisbon peak substation load, January (Thursday 20:15) / July (Tuesday 20:00) | **555 / 498 MW** |
-| 🚇 | Commuters from the other four municipalities in Lisbon at weekday 13:00 | **123,980** (census 124,316 a day) |
+| 🚇 | Commuters from the other four municipalities in Lisbon at weekday 13:00 | **123,978** (census 124,316 a day) |
 | 🚇 | People present in the region at weekday 13:00 (1,488,638 residents) | **1,727,890** |
 | ☀️ | Rooftop PV share of demand, region, July Tuesday and Wednesday (61 MW peak) | **3.7 %** |
 | 💧 | Lowest pressure head over the week (Benfica; minimum is 20 m) | **30.0 m** |
@@ -115,11 +115,11 @@ For scale, the source data put Lisbon's real peak at 500–650 MW. No published 
 | Municipality | Parishes | Residents | January week | July days | Heatwave | Cold snap | Commuters in Lisbon at 13:00 (census) |
 |---|---|---|---|---|---|---|---|
 | Lisbon | 24 | 545,796 | 551 | 495 | 516 | 651 | |
-| Sintra | 11 | 385,606 | 204 | 165 | 178 | 268 | 52,103 (52,244) |
-| Cascais | 4 | 214,124 | 141 | 117 | 123 | 177 | 18,539 (18,589) |
-| Oeiras | 5 | 171,658 | 124 | 105 | 112 | 155 | 24,504 (24,570) |
-| Amadora | 6 | 171,454 | 93 | 75 | 81 | 124 | 28,835 (28,913) |
-| **Region** | **50** | **1,488,638** | **1,112** | **957** | **1,010** | **1,374** | **123,980 (124,316)** |
+| Sintra | 11 | 385,606 | 204 | 165 | 178 | 268 | 52,102 (52,244) |
+| Cascais | 4 | 214,124 | 141 | 117 | 123 | 177 | 18,538 (18,589) |
+| Oeiras | 5 | 171,658 | 124 | 105 | 112 | 155 | 24,503 (24,570) |
+| Amadora | 6 | 171,454 | 93 | 75 | 81 | 124 | 28,834 (28,913) |
+| **Region** | **50** | **1,488,638** | **1,112** | **957** | **1,010** | **1,374** | **123,978 (124,316)** |
 
 The model holds 99.73 % of a day's commuters at 13:00, because the working-hours profile is
 smooth. Every origin-destination pair, including the 16 not shown, is in
@@ -208,7 +208,7 @@ export JULIA_EXECUTABLE="$(julia +1.13.2 -e 'print(joinpath(Sys.BINDIR, "julia")
 # Compile dyad/*.dyad into generated/
 dyad compile .
 
-# Run the 211 tests (about 4 min)
+# Run the 220 tests (about 4 min)
 julia +1.13.2 --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 ```
 
@@ -281,7 +281,7 @@ and they are labelled as such in each data file, with a per-municipality write-u
 | Substations | ✔️ sites outside Lisbon, ⚠️ estimated in Lisbon | E-REDES 60/10 kV substations from OSM operator tags and E-REDES open data (Sintra, Cascais, Oeiras, Amadora); 6 plausibly placed in Lisbon |
 | Rooftop PV | ⚠️ estimated | E-REDES self-consumption units per parish outside Lisbon; about 17 MWp in Lisbon, inferred from DGEG |
 | Jobs per parish | ⚠️ estimated ±25–30 % | INE polarisation index or census employment totals, split with an OSM workplace index |
-| Commuters between the five | ✔️ official totals, ⚠️ estimated routes | INE Censos 2021 origin-destination matrix (employed, one way). The split over boundary links is estimated per data file. Sintra's direction split is a gravity estimate from two-way interactions |
+| Commuters between the five | ✔️ official totals, ⚠️ estimated parish split | INE Censos 2021 origin-destination matrix (employed, one way). Origin parishes: per-parish census destinations in Oeiras and Amadora, out-commuters (Cascais) or employed residents (Sintra, Lisbon) elsewhere; destination parishes by jobs. Sintra's direction split is a gravity estimate from two-way interactions |
 | Commuters from elsewhere | ⚠️ dated / estimated | Lisbon: CML corridor counts, c. 2016–2019. Others: INE in-commuter totals |
 | Weekend commuting | ✔️ survey | INE IMob 2017: weekend work trips are 36 % of a weekday's |
 | Waste | ✔️ official rates | CML Higiene Urbana 2021 (Lisbon), INE municipal waste per inhabitant (others); Valorsul and Tratolixo plants, capacities estimated |
@@ -299,8 +299,9 @@ and they are labelled as such in each data file, with a per-municipality write-u
   cooling. Offices and other non-domestic buildings are in the base load profile.
 - Inside a municipality, people move between parishes through a congestion potential.
   Between municipalities they follow the census matrix on fixed `MobilityCommuterFlow`s,
-  which start at a boundary parish, so inside the origin people first walk there over
-  local roads. There are no individual trips, modes or timetables.
+  one per pair. Each leaves from every origin parish, weighted by its out-commuters,
+  and arrives at every destination parish, weighted by its jobs, with no travel time.
+  There are no individual trips, modes or timetables.
 - The housing stock uses national ICESD shares in every parish, and its annual HVAC energy
   per household (666.3 kWh) is taken off every parish's metered electricity.
 - Every network node carries a small capacitor (power) or tank (water). They exist for

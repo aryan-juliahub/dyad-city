@@ -468,7 +468,7 @@ end
 
 """
 Inter-municipal commuters present at 13:00 on weekdays, per origin and
-destination, from the `od_<origin>_to_<destination>_<n>` commuter flows.
+destination, from the `od_<origin>_to_<destination>` commuter flows.
 """
 function od_commuters(d::CityData)
     out = Dict{Tuple{String, String}, Float64}()
@@ -477,7 +477,7 @@ function od_commuters(d::CityData)
     isempty(k) && return out
     names, m = d.groups["od_transferred"]
     for (j, n) in enumerate(names)
-        r = match(r"^od_(.+)_to_(.+)_\d+$", n)
+        r = match(r"^od_(.+)_to_(.+?)(?:_\d+)?$", n)
         r === nothing && continue
         key = (pretty(r[1]), pretty(r[2]))
         out[key] = get(out, key, 0.0) + sum(m[k, j]) / length(k)

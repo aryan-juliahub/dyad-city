@@ -196,7 +196,7 @@ it, and how gateways, power, waste and water are joined, is in
 | Network | Region-level wiring |
 |---|---|
 | Power | each municipality's supply point gets a Thevenin `R_gsp` (2 % sag at its estimated peak); `PowerTransmissionLine` 60 kV interties join neighbouring supply points |
-| Mobility | 58 `MobilityCommuterFlow`s, one per (origin parish, destination parish), carry the INE Censos 2021 commuter matrix between the five. Each one moves `daily x (a(t) - a(0))` people, the gateway profile, so the weekday total of every origin-destination pair is its census figure. Commuters leave their home municipality's parishes (`out_modelled`) instead of being dropped in by the destination's gateways, so they are counted once |
+| Mobility | 20 `MobilityCommuterFlow`s, one per origin-destination pair, carry the INE Censos 2021 commuter matrix between the five. Each one moves `daily x (a(t) - a(0))` people, the gateway profile, so the weekday total of every pair is its census figure. Commuters leave from every parish of their home municipality (`out_modelled`) instead of being dropped in by the destination's gateways, so they are counted once, and they arrive at every parish of the destination |
 | Waste | Sintra, Cascais and Oeiras send waste to a region-level Tratolixo plant; Amadora to Lisbon's Valorsul |
 | Water, climate | per municipality (climate offsets from the data file) |
 
@@ -206,10 +206,25 @@ municipality): `RegionWinterWeek`, `RegionSummerDay`, `RegionHeatwaveWeek`,
 `RegionColdSnapWeek`. A first call takes about 110 s
 (`LisbonWinterWeek`: about 42 s), a re-run 6-8 s.
 
-Each origin-destination total is split over the boundary links that the
-data files assign it to, in proportion to their listed flows (the origin's
-file first, else the destination's). A pair with no link data (Amadora to
-Cascais in Amadora's file) uses the closest pair of parishes. The flow
-starts at the link's parish in the origin municipality, so inside the
-origin people first walk, through the local roads, from their home parish
-to that boundary parish.
+Each origin-destination total `F(o, d)` is spread over parishes as a
+doubly constrained distribution:
+
+- Origin parish i sends `X(i, d) = F(o, d) s(i, d) / sum_i s(i, d)`. `s`
+  is the parish's own census count of residents working in `d` where the
+  data file has one (Oeiras `commuting.by_municipality`, Amadora
+  `commuting_2021.to_municipality`). Elsewhere it is the same figure for
+  every destination: `employed_out_of_municipality` in Cascais and
+  `resident_employed` in Sintra and Lisbon.
+- Destination parish j receives `F(o, d) jobs(j) / sum(jobs)`.
+
+The parish-to-parish matrix is `T(i, j) = X(i, d) jobs(j) / sum(jobs)`.
+Every flow follows the same time profile, so a parish only sees its row and
+column sums, and one flow component per pair, with weight vectors `w_a`
+and `w_b` over its `a[i]` and `b[j]` ports, is exact. Each origin parish's
+`f_out` rises by `out_modelled x share / population`, which is its own
+outflow. So commuters between municipalities no longer cross their home
+municipality's roads to reach a boundary parish, and they no longer pile up
+in one boundary parish of the destination.
+
+The 20 flows connect 400 parish ports. A first `RegionWinterWeek` call
+took 113 s, against 102 s with the earlier 58 boundary-parish flows.

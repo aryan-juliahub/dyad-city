@@ -33,7 +33,7 @@ and pressure violations are computed for the tests.
 | `V_band`         | Allowed relative deviation of bus voltages (1)                         | 1  |   0.1 |
 | `V_hv`         | Open-circuit voltage of the REN grid supply point (V)                         | V  |   60000.0 |
 | `R_gsp`         | Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff                         | Ω  |   0.0 |
-| `out_modelled`         | Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)                         | --  |   0.0 |
+| `out_modelled`         | Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)                         | --  |   0.0 |
 | `inflow_gw_a9_crel_norte`         | Commuters entering through A9 CREL north (Loures, Odivelas, Vila Franca de Xira, Mafra and rest of country) (people/day, negative = net outflow)                         | --  |   9660.0 |
 | `inflow_gw_south_bank`         | Commuters entering through South bank via Lisbon (Ponte 25 de Abril / ferries, then A5, CRIL, Marginal) (people/day, negative = net outflow)                         | --  |   6198.0 |
 | `inflow_gwx_lisbon`         | Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)                         | --  |   10475.0 |
@@ -144,7 +144,7 @@ component. ([`WastePort`](@ref))
   append!(__params, @parameters (R_gsp::Real), [description = "Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, R_gsp, __local__R_gsp)
   __local__out_modelled = out_modelled
-  append!(__params, @parameters (out_modelled::Real), [description = "Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)"])
+  append!(__params, @parameters (out_modelled::Real), [description = "Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, out_modelled, __local__out_modelled)
   __local__inflow_gw_a9_crel_norte = inflow_gw_a9_crel_norte
   append!(__params, @parameters (inflow_gw_a9_crel_norte::Real), [description = "Commuters entering through A9 CREL north (Loures, Odivelas, Vila Franca de Xira, Mafra and rest of country) (people/day, negative = net outflow)"])
@@ -273,19 +273,19 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named gsp = DyadCity.PowerSubstation(; V_nom=V_hv, R_int=R_gsp, __overrides = gsp_overrides))
   # Subcomponent alges_linda_a_velha_e_cruz_quebrada_dafundo of type DyadCity.Parish
   alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides = __pop_subcomponent_overrides!(__overrides, "alges_linda_a_velha_e_cruz_quebrada_dafundo")
-  push!(__systems, @named alges_linda_a_velha_e_cruz_quebrada_dafundo = DyadCity.Parish(; population=Float64(47936), households=Float64(21100), E_annual=Float64(136949000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(2478182.0), E_batt=Float64(4956364.0), P_batt=Float64(1239091.0), Q_daily=Float64(8786), z=49.4, h0_water=103.8, jobs=Float64(14913.0), f_out=0.1882 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides))
+  push!(__systems, @named alges_linda_a_velha_e_cruz_quebrada_dafundo = DyadCity.Parish(; population=Float64(47936), households=Float64(21100), E_annual=Float64(136949000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(2478182.0), E_batt=Float64(4956364.0), P_batt=Float64(1239091.0), Q_daily=Float64(8786), z=49.4, h0_water=103.8, jobs=Float64(14913.0), f_out=0.1882 + out_modelled * 0.2902195 / 47936, kg_per_capita_day=1.243836, __overrides = alges_linda_a_velha_e_cruz_quebrada_dafundo_overrides))
   # Subcomponent barcarena of type DyadCity.Parish
   barcarena_overrides = __pop_subcomponent_overrides!(__overrides, "barcarena")
-  push!(__systems, @named barcarena = DyadCity.Parish(; population=Float64(14451), households=Float64(5792), E_annual=Float64(65759000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1273758.0), E_batt=Float64(2547516.0), P_batt=Float64(636879.0), Q_daily=Float64(2649), z=109.2, h0_water=147.8, jobs=Float64(9461.0), f_out=0.1977 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = barcarena_overrides))
+  push!(__systems, @named barcarena = DyadCity.Parish(; population=Float64(14451), households=Float64(5792), E_annual=Float64(65759000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1273758.0), E_batt=Float64(2547516.0), P_batt=Float64(636879.0), Q_daily=Float64(2649), z=109.2, h0_water=147.8, jobs=Float64(9461.0), f_out=0.1977 + out_modelled * 0.09737861 / 14451, kg_per_capita_day=1.243836, __overrides = barcarena_overrides))
   # Subcomponent carnaxide_e_queijas of type DyadCity.Parish
   carnaxide_e_queijas_overrides = __pop_subcomponent_overrides!(__overrides, "carnaxide_e_queijas")
-  push!(__systems, @named carnaxide_e_queijas = DyadCity.Parish(; population=Float64(36079), households=Float64(14573), E_annual=Float64(137913000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(2668959.0), E_batt=Float64(5337918.0), P_batt=Float64(1334480.0), Q_daily=Float64(6613), z=98.6, h0_water=162.69, jobs=Float64(18958.0), f_out=0.1871 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = carnaxide_e_queijas_overrides))
+  push!(__systems, @named carnaxide_e_queijas = DyadCity.Parish(; population=Float64(36079), households=Float64(14573), E_annual=Float64(137913000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(2668959.0), E_batt=Float64(5337918.0), P_batt=Float64(1334480.0), Q_daily=Float64(6613), z=98.6, h0_water=162.69, jobs=Float64(18958.0), f_out=0.1871 + out_modelled * 0.2128672 / 36079, kg_per_capita_day=1.243836, __overrides = carnaxide_e_queijas_overrides))
   # Subcomponent oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias of type DyadCity.Parish
   oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides = __pop_subcomponent_overrides!(__overrides, "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias")
-  push!(__systems, @named oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.Parish(; population=Float64(58094), households=Float64(25746), E_annual=Float64(186700000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(3437657.0), E_batt=Float64(6875314.0), P_batt=Float64(1718828.0), Q_daily=Float64(10648), z=43.4, h0_water=78.62, jobs=Float64(21939.0), f_out=0.1848 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
+  push!(__systems, @named oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = DyadCity.Parish(; population=Float64(58094), households=Float64(25746), E_annual=Float64(186700000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(3437657.0), E_batt=Float64(6875314.0), P_batt=Float64(1718828.0), Q_daily=Float64(10648), z=43.4, h0_water=78.62, jobs=Float64(21939.0), f_out=0.1848 + out_modelled * 0.3226696 / 58094, kg_per_capita_day=1.243836, __overrides = oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_overrides))
   # Subcomponent porto_salvo of type DyadCity.Parish
   porto_salvo_overrides = __pop_subcomponent_overrides!(__overrides, "porto_salvo")
-  push!(__systems, @named porto_salvo = DyadCity.Parish(; population=Float64(15098), households=Float64(5815), E_annual=Float64(109185000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(2267842.0), E_batt=Float64(4535684.0), P_batt=Float64(1133921.0), Q_daily=Float64(2767), z=101.3, h0_water=147.77, jobs=Float64(18443.0), f_out=0.183 + out_modelled / 171658.0, kg_per_capita_day=1.243836, __overrides = porto_salvo_overrides))
+  push!(__systems, @named porto_salvo = DyadCity.Parish(; population=Float64(15098), households=Float64(5815), E_annual=Float64(109185000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(2267842.0), E_batt=Float64(4535684.0), P_batt=Float64(1133921.0), Q_daily=Float64(2767), z=101.3, h0_water=147.77, jobs=Float64(18443.0), f_out=0.183 + out_modelled * 0.07686504 / 15098, kg_per_capita_day=1.243836, __overrides = porto_salvo_overrides))
   # Subcomponent se_miraflores of type DyadCity.PowerHVSubstation
   se_miraflores_overrides = __pop_subcomponent_overrides!(__overrides, "se_miraflores")
   push!(__systems, @named se_miraflores = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_miraflores_overrides))

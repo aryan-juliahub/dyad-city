@@ -26,14 +26,24 @@ data/amadora.json; the generator prints these sums:
 - waste: 7 x 2,093,976 kg (residents x per-capita rate, per municipality);
 - commuting activity a(t) = s(t) w(t) as in `LisbonWinterWeekTest`:
   a(Monday 13:00) = 0.997347, a(0) = 3.78e-5. Commuters between the five
-  follow the census matrix (destination's figure first) on
-  `MobilityCommuterFlow`s, each holding daily x (a - a(0)) people;
+  follow the census matrix (destination's figure first) on one
+  `MobilityCommuterFlow` per pair, each holding daily x (a - a(0)) people;
 - Monday 13:00: the region's gateways bring 239,903 people a day from
   unmodelled municipalities, so people present = 1,488,638 + 239,903 x
   (a - a(0)) = 1,727,895.5; the summed targets are 1,727,918.6. Lisbon
   gains 124,316 (from the other four) - 20,394 (its residents working
-  there) = 103,922 a day, x (a - a(0)) = 103,642.4. The single Sintra ->
-  Lisbon flow (Linha de Sintra + IC19, 52,244 a day) holds 52,103.4;
+  there) = 103,922 a day, x (a - a(0)) = 103,642.4. The Sintra -> Lisbon
+  flow (52,244 a day) holds 52,103.4;
+- each origin parish sends its share of its municipality's out-commuters
+  to the other four, and its target drops by the same amount: N_target =
+  pop x (1 - f_out a) + jobs a - share x out_modelled x a. Colares has no
+  per-parish destinations, so its share is Sintra's resident_employed share
+  3,251 / 177,102 = 0.018357 of 81,038 = 1,487.6 a day: 7,746 x (1 -
+  0.1856 a) + 4,210 a - 1,487.6 a = 9,027.35. Alges has per-parish census
+  destinations, 8,088 to Lisbon, 727 to Amadora, 584 to Sintra and 577 to
+  Cascais, each scaled by the pair's census total over the sum of Oeiras's
+  parish figures (Sintra: 3,759 / 3,170), so 10,084.8 a day: 47,936 x (1 -
+  0.1882 a) + 14,913 a - 10,084.8 a = 43,753.73;
 - people, water, waste and energy balances close (the energy balance
   includes the HV interties); no bus leaves 10 kV +- 10 % and no parish
   falls below its 20 m service head.

@@ -35,7 +35,7 @@ component Amadora
   parameter V_hv::Voltage = 60000.0
   "Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff"
   parameter R_gsp::Resistance = 0.0
-  "Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)"
+  "Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)"
   parameter out_modelled::Real = 0.0
   "Commuters entering through Odivelas (Pontinha e Famoes border; IC16 / Estrada Militar) (people/day, negative = net outflow)"
   parameter inflow_gw_odivelas::Real = 2182.0
@@ -58,17 +58,17 @@ component Amadora
   "REN grid supply point"
   gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
   "Águas Livres (Amadora)"
-  aguas_livres = Parish(population = 37607, households = 16689, E_annual = 1.01565e11, t_week = t_week, T_in0 = T_in0, P_peak = 1722301, E_batt = 3444603, P_batt = 861151, Q_daily = 6223, z = 132.1, h0_water = 167.94, jobs = 10880.0, f_out = 0.1438 + out_modelled / 171454.0, kg_per_capita_day = 1.122854)
+  aguas_livres = Parish(population = 37607, households = 16689, E_annual = 1.01565e11, t_week = t_week, T_in0 = T_in0, P_peak = 1722301, E_batt = 3444603, P_batt = 861151, Q_daily = 6223, z = 132.1, h0_water = 167.94, jobs = 10880.0, f_out = 0.1438 + out_modelled * 0.2167865 / 37607, kg_per_capita_day = 1.122854)
   "Alfragide (Amadora)"
-  alfragide = Parish(population = 16837, households = 6639, E_annual = 4.4258e10, t_week = t_week, T_in0 = T_in0, P_peak = 685143, E_batt = 1370287, P_batt = 342572, Q_daily = 2786, z = 123.6, h0_water = 168.42, jobs = 5460.0, f_out = 0.1475 + out_modelled / 171454.0, kg_per_capita_day = 1.122854)
+  alfragide = Parish(population = 16837, households = 6639, E_annual = 4.4258e10, t_week = t_week, T_in0 = T_in0, P_peak = 685143, E_batt = 1370287, P_batt = 342572, Q_daily = 2786, z = 123.6, h0_water = 168.42, jobs = 5460.0, f_out = 0.1475 + out_modelled * 0.1072501 / 16837, kg_per_capita_day = 1.122854)
   "Encosta do Sol (Amadora)"
-  encosta_do_sol = Parish(population = 27093, households = 11247, E_annual = 7.194e10, t_week = t_week, T_in0 = T_in0, P_peak = 1160688, E_batt = 2321376, P_batt = 580344, Q_daily = 4483, z = 98.4, h0_water = 168.59, jobs = 7320.0, f_out = 0.141 + out_modelled / 171454.0, kg_per_capita_day = 1.122854)
+  encosta_do_sol = Parish(population = 27093, households = 11247, E_annual = 7.194e10, t_week = t_week, T_in0 = T_in0, P_peak = 1160688, E_batt = 2321376, P_batt = 580344, Q_daily = 4483, z = 98.4, h0_water = 168.59, jobs = 7320.0, f_out = 0.141 + out_modelled * 0.1478779 / 27093, kg_per_capita_day = 1.122854)
   "Falagueira-Venda Nova (Amadora)"
-  falagueira_venda_nova = Parish(population = 20788, households = 9377, E_annual = 5.7261e10, t_week = t_week, T_in0 = T_in0, P_peak = 967705, E_batt = 1935409, P_batt = 483852, Q_daily = 3440, z = 107.0, h0_water = 168.97, jobs = 5350.0, f_out = 0.1364 + out_modelled / 171454.0, kg_per_capita_day = 1.122854)
+  falagueira_venda_nova = Parish(population = 20788, households = 9377, E_annual = 5.7261e10, t_week = t_week, T_in0 = T_in0, P_peak = 967705, E_batt = 1935409, P_batt = 483852, Q_daily = 3440, z = 107.0, h0_water = 168.97, jobs = 5350.0, f_out = 0.1364 + out_modelled * 0.1117838 / 20788, kg_per_capita_day = 1.122854)
   "Mina de Água (Amadora)"
-  mina_de_agua = Parish(population = 42961, households = 17429, E_annual = 1.14853e11, t_week = t_week, T_in0 = T_in0, P_peak = 1798669, E_batt = 3597339, P_batt = 899335, Q_daily = 7109, z = 194.5, h0_water = 228.4, jobs = 13250.0, f_out = 0.153 + out_modelled / 171454.0, kg_per_capita_day = 1.122854)
+  mina_de_agua = Parish(population = 42961, households = 17429, E_annual = 1.14853e11, t_week = t_week, T_in0 = T_in0, P_peak = 1798669, E_batt = 3597339, P_batt = 899335, Q_daily = 7109, z = 194.5, h0_water = 228.4, jobs = 13250.0, f_out = 0.153 + out_modelled * 0.2602064 / 42961, kg_per_capita_day = 1.122854)
   "Venteira (Amadora)"
-  venteira = Parish(population = 26168, households = 12158, E_annual = 7.3704e10, t_week = t_week, T_in0 = T_in0, P_peak = 1254703, E_batt = 2509406, P_batt = 627352, Q_daily = 4330, z = 151.1, h0_water = 223.92, jobs = 8780.0, f_out = 0.1452 + out_modelled / 171454.0, kg_per_capita_day = 1.122854)
+  venteira = Parish(population = 26168, households = 12158, E_annual = 7.3704e10, t_week = t_week, T_in0 = T_in0, P_peak = 1254703, E_batt = 2509406, P_batt = 627352, Q_daily = 4330, z = 151.1, h0_water = 223.92, jobs = 8780.0, f_out = 0.1452 + out_modelled * 0.1560953 / 26168, kg_per_capita_day = 1.122854)
   "Primary substation Venda Nova (Amadora)"
   se_venda_nova = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Venda Nova (Amadora) to Falagueira-Venda Nova"
