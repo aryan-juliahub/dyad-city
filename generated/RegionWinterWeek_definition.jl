@@ -130,21 +130,27 @@ export RegionWinterWeek__System
   # Expected values, worked out by hand from data/lisbon.json,
   # data/sintra.json, data/cascais.json, data/oeiras.json and
   # data/amadora.json; the generator prints these sums:
-  # - base electricity: sum of E_annual (2,874,699 + 1,025,296 + 730,428
-  #   + 636,506 + 463,581 MWh) x 0.85 x 168 h / 8760 h, exact over a week;
-  # - net electricity: base + HVAC - PV. Lisbon alone 207.9 TJ. The other
-  #   four: base 167.6 TJ; HVAC 386,271 households x 274 W x 604,800 s
-  #   = 64.0 TJ; PV 66.6 MWp x 2.23 kWh/m^2/day x 0.99 x 7 days = 3.7 TJ.
-  #   About 436 TJ;
+  # - base electricity: (sum of E_annual 5,730,510 MWh - 628,414 households
+  #   x 666.3 kWh of housing-stock HVAC = 5,311,798 MWh) x 168 h / 8760 h
+  #   = 366.73 TJ, exact over a week;
+  # - net electricity: base + HVAC - PV. Lisbon alone 228.1 TJ (see
+  #   `LisbonWinterWeekTest`). The other four: base (2,855,811 MWh - 386,271
+  #   households x 666.3 kWh) x 168 / 8760 = 179.4 TJ; HVAC 386,271
+  #   households x 285.1 W x 604,800 s = 66.6 TJ; PV 66.6 MWp x 2.23
+  #   kWh/m^2/day x 0.99 x 7 days = 3.7 TJ. About 470 TJ; Cascais's cooler
+  #   climate shifts the HVAC part by a few per cent, hence rtol 0.03;
   # - water: every parish fully served, so 7 x 321,058 m^3;
   # - waste: 7 x 2,093,976 kg (residents x per-capita rate, per municipality);
-  # - at 13:00 the commuters are in. In-commuters between the five come from
-  #   the census matrix (destination's figure first): Lisbon's gateways lose
-  #   the 124,316 from the other four, and the region's gateways still bring
-  #   239,903 people a day from unmodelled municipalities, so people present
-  #   = 1,488,638 + 239,903 x (w(13 h) - w(0)) = 1,727,891.2; the summed
-  #   targets are 1,727,918.6. Lisbon gains 124,316 - 20,394 (its residents
-  #   working in the other four) = 103,922 people a day, 103,640.5 by 13:00;
+  # - commuting activity a(t) = s(t) w(t) as in `LisbonWinterWeekTest`:
+  #   a(Monday 13:00) = 0.997347, a(0) = 3.78e-5. Commuters between the five
+  #   follow the census matrix (destination's figure first) on
+  #   `MobilityCommuterFlow`s, each holding daily x (a - a(0)) people;
+  # - Monday 13:00: the region's gateways bring 239,903 people a day from
+  #   unmodelled municipalities, so people present = 1,488,638 + 239,903 x
+  #   (a - a(0)) = 1,727,895.5; the summed targets are 1,727,918.6. Lisbon
+  #   gains 124,316 (from the other four) - 20,394 (its residents working
+  #   there) = 103,922 a day, x (a - a(0)) = 103,642.4. The single Sintra ->
+  #   Lisbon flow (Linha de Sintra + IC19, 52,244 a day) holds 52,103.4;
   # - people, water, waste and energy balances close (the energy balance
   #   includes the HV interties); no bus leaves 10 kV +- 10 % and no parish
   #   falls below its 20 m service head.

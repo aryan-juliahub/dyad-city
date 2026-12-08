@@ -33,7 +33,7 @@ P_{pros} = f_{pros} P_{base}
 - $P_{base}$ is `PowerDemandProfile` with $E_{annual} - N_{hh}\,e_{hvac}$,
   where $e_{hvac}$ = 666.3 kWh/yr is one household's HVAC electricity in a
   typical year (`BuildingsYearTest`), so the HVAC energy is not counted
-  twice. `hvac_share` is still accepted but no longer used.
+  twice.
 - $P_{hvac}$ is `BuildingStock.P_elec`.
 - The community battery sits behind the prosumers' meters. It sees PV
   minus the prosumers' own base demand. Its output `P_grid` (+ = export)
@@ -43,8 +43,8 @@ P_{pros} = f_{pros} P_{base}
 
 Parameters the generator sets per parish: `population`, `households`,
 `E_annual`, `P_peak`, `E_batt`, `P_batt`, `Q_daily`, `z`, `h0_water`,
-`jobs`, `f_out`, `kg_per_capita_day`, and the city-wide `hvac_share`,
-`t_week` and `T_in0`. Outputs as variables: `P_base`, `P_hvac`, `P_pv`,
+`jobs`, `f_out`, `kg_per_capita_day`, and the city-wide `t_week` and
+`T_in0`. Outputs as variables: `P_base`, `P_hvac`, `P_pv`,
 `P_net`, `T_in`, `crowding`, `fill`, `p_water`.
 
 `Parish` has no `day_of_year`: after the refactor `BuildingStock` takes
@@ -196,17 +196,20 @@ it, and how gateways, power, waste and water are joined, is in
 | Network | Region-level wiring |
 |---|---|
 | Power | each municipality's supply point gets a Thevenin `R_gsp` (2 % sag at its estimated peak); `PowerTransmissionLine` 60 kV interties join neighbouring supply points |
-| Mobility | every `boundary_links` entry is a `MobilityCorridor` (capacity in people/h at a potential step of 0.01). Commuters between the five leave their home parishes (`out_modelled`) instead of being dropped in by the destination's gateways, so they are counted once |
+| Mobility | 58 `MobilityCommuterFlow`s, one per (origin parish, destination parish), carry the INE Censos 2021 commuter matrix between the five. Each one moves `daily x (a(t) - a(0))` people, the gateway profile, so the weekday total of every origin-destination pair is its census figure. Commuters leave their home municipality's parishes (`out_modelled`) instead of being dropped in by the destination's gateways, so they are counted once |
 | Waste | Sintra, Cascais and Oeiras send waste to a region-level Tratolixo plant; Amadora to Lisbon's Valorsul |
 | Water, climate | per municipality (climate offsets from the data file) |
 
 Tests: `RegionWinterWeekTest` and `RegionSummerDayTest` in
 `dyad/region_analyses.dyad`. Analyses (all `CityAnalysis`, reported per
-municipality): `RegionWinterWeek`, `RegionSummerDay`, `RegionHeatwaveWeek`. A first call takes about 80 s
+municipality): `RegionWinterWeek`, `RegionSummerDay`, `RegionHeatwaveWeek`,
+`RegionColdSnapWeek`. A first call takes about 80 s
 (`LisbonWinterWeek`: about 42 s), a re-run 6-8 s.
 
-Commuter routes come out of the potentials, not from an origin-destination
-matrix: the totals crossing each municipal boundary match the data, but
-the split across parallel links follows their capacities. The Linha de
-Cascais, for example, carries Sintra commuters bound for Lisbon on top of
-Cascais's own.
+Each origin-destination total is split over the boundary links that the
+data files assign it to, in proportion to their listed flows (the origin's
+file first, else the destination's). A pair with no link data (Amadora to
+Cascais in Amadora's file) uses the closest pair of parishes. The flow
+starts at the link's parish in the origin municipality, so inside the
+origin people first walk, through the local roads, from their home parish
+to that boundary parish.

@@ -27,8 +27,6 @@ component Cascais
   parameter t_week::Time = 0.0
   "Initial indoor temperature of every housing stock (K)"
   parameter T_in0::Temperature = 291.65
-  "Share of parish electricity used for heating and cooling (1)"
-  parameter hvac_share::Real(units = "1") = 0.15
   "Nominal bus voltage for the voltage-band check (V)"
   parameter V_nom::Voltage = 10000.0
   "Allowed relative deviation of bus voltages (1)"
@@ -60,13 +58,13 @@ component Cascais
   "Trajouce (REN 220/60 kV)"
   gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
   "Alcabideche (Cascais)"
-  alcabideche = Parish(population = 44165, households = 16615, E_annual = 1.45528e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 4264985, E_batt = 8529971, P_batt = 2132493, Q_daily = 8228, z = 132.0, h0_water = 166.41, jobs = 16300.0, f_out = 0.2414 + out_modelled / 214124.0, kg_per_capita_day = 1.821439)
+  alcabideche = Parish(population = 44165, households = 16615, E_annual = 1.45528e11, t_week = t_week, T_in0 = T_in0, P_peak = 4264985, E_batt = 8529971, P_batt = 2132493, Q_daily = 8228, z = 132.0, h0_water = 166.41, jobs = 16300.0, f_out = 0.2414 + out_modelled / 214124.0, kg_per_capita_day = 1.821439)
   "Carcavelos e Parede (Cascais)"
-  carcavelos_e_parede = Parish(population = 46529, households = 19976, E_annual = 1.63683e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 5127737, E_batt = 10255474, P_batt = 2563868, Q_daily = 9051, z = 38.5, h0_water = 125.23, jobs = 14980.0, f_out = 0.2443 + out_modelled / 214124.0, kg_per_capita_day = 1.821439)
+  carcavelos_e_parede = Parish(population = 46529, households = 19976, E_annual = 1.63683e11, t_week = t_week, T_in0 = T_in0, P_peak = 5127737, E_batt = 10255474, P_batt = 2563868, Q_daily = 9051, z = 38.5, h0_water = 125.23, jobs = 14980.0, f_out = 0.2443 + out_modelled / 214124.0, kg_per_capita_day = 1.821439)
   "Cascais e Estoril (Cascais)"
-  cascais_e_estoril = Parish(population = 64192, households = 27127, E_annual = 2.24007e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 6963362, E_batt = 13926724, P_batt = 3481681, Q_daily = 20225, z = 49.9, h0_water = 157.18, jobs = 25700.0, f_out = 0.2259 + out_modelled / 214124.0, kg_per_capita_day = 1.821439)
+  cascais_e_estoril = Parish(population = 64192, households = 27127, E_annual = 2.24007e11, t_week = t_week, T_in0 = T_in0, P_peak = 6963362, E_batt = 13926724, P_batt = 3481681, Q_daily = 20225, z = 49.9, h0_water = 157.18, jobs = 25700.0, f_out = 0.2259 + out_modelled / 214124.0, kg_per_capita_day = 1.821439)
   "São Domingos de Rana (Cascais)"
-  sao_domingos_de_rana = Parish(population = 59238, households = 22766, E_annual = 1.9721e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 5843916, E_batt = 11687831, P_batt = 2921958, Q_daily = 9251, z = 95.4, h0_water = 129.64, jobs = 16410.0, f_out = 0.2561 + out_modelled / 214124.0, kg_per_capita_day = 1.821439)
+  sao_domingos_de_rana = Parish(population = 59238, households = 22766, E_annual = 1.9721e11, t_week = t_week, T_in0 = T_in0, P_peak = 5843916, E_batt = 11687831, P_batt = 2921958, Q_daily = 9251, z = 95.4, h0_water = 129.64, jobs = 16410.0, f_out = 0.2561 + out_modelled / 214124.0, kg_per_capita_day = 1.821439)
   "Primary substation Estoril (E-REDES 60/10 kV)"
   se_estoril = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Estoril (E-REDES 60/10 kV) to Cascais e Estoril"
@@ -142,19 +140,19 @@ component Cascais
   "Metro line cascais, Cascais e Estoril - Carcavelos e Parede"
   metro_cascais_cascais_e_estoril_carcavelos_e_parede = MobilityMetroLink(k = 300.0)
   "Commuter corridor Península de Setúbal (via A5 / Lisboa / Ponte 25 de Abril) into São Domingos de Rana, 1837.0 people/day by default"
-  gw_south_bank = MobilityGateway(inflow_daily = inflow_gw_south_bank)
+  gw_south_bank = MobilityGateway(inflow_daily = inflow_gw_south_bank, t_week = t_week)
   "Commuter corridor Loures, Odivelas, Mafra, VFX, Torres Vedras (via A16/IC30 and A9 CREL) into Alcabideche, 2292.0 people/day by default"
-  gw_north_aml = MobilityGateway(inflow_daily = inflow_gw_north_aml)
+  gw_north_aml = MobilityGateway(inflow_daily = inflow_gw_north_aml, t_week = t_week)
   "Commuter corridor Rest of Portugal (via A5 / A16) into São Domingos de Rana, 1222.0 people/day by default"
-  gw_rest_of_country = MobilityGateway(inflow_daily = inflow_gw_rest_of_country)
+  gw_rest_of_country = MobilityGateway(inflow_daily = inflow_gw_rest_of_country, t_week = t_week)
   "Commuter corridor commuters from Lisbon (modelled in the region) into Carcavelos e Parede, 2689.0 people/day by default"
-  gwx_lisbon = MobilityGateway(inflow_daily = inflow_gwx_lisbon)
+  gwx_lisbon = MobilityGateway(inflow_daily = inflow_gwx_lisbon, t_week = t_week)
   "Commuter corridor commuters from Sintra (modelled in the region) into Alcabideche, 8673.0 people/day by default"
-  gwx_sintra = MobilityGateway(inflow_daily = inflow_gwx_sintra)
+  gwx_sintra = MobilityGateway(inflow_daily = inflow_gwx_sintra, t_week = t_week)
   "Commuter corridor commuters from Oeiras (modelled in the region) into São Domingos de Rana, 3840.0 people/day by default"
-  gwx_oeiras = MobilityGateway(inflow_daily = inflow_gwx_oeiras)
+  gwx_oeiras = MobilityGateway(inflow_daily = inflow_gwx_oeiras, t_week = t_week)
   "Commuter corridor commuters from Amadora (modelled in the region) into Alcabideche, 1133.0 people/day by default"
-  gwx_amadora = MobilityGateway(inflow_daily = inflow_gwx_amadora)
+  gwx_amadora = MobilityGateway(inflow_daily = inflow_gwx_amadora, t_week = t_week)
   "Overnight collection route from Alcabideche"
   route_alcabideche = WasteCollectionRoute(k = 19.4)
   "Overnight collection route from Carcavelos e Parede"

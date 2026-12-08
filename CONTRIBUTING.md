@@ -101,11 +101,15 @@ The extra keys a municipality file may carry are listed at the top of
   `DEFAULT_REPLACES`, and the other files' synthetic `gwx_<origin>`
   gateways are set to zero. The origin's parishes send its commuters out
   instead, through the `out_modelled` parameter, which is added to every
-  parish's `f_out` pro rata. They then travel over the `boundary_links`,
-  each one a `MobilityCorridor`, so they are counted once. Gateways from
-  unmodelled municipalities stay. The generator checks each file's
-  `sum(jobs - f_out x residents)` against its gateway inflow. If they
-  differ, it rescales `f_out` and prints a warning (Sintra: 1 %).
+  parish's `f_out` pro rata. They travel on `MobilityCommuterFlow`s, one per
+  (origin parish, destination parish): each origin-destination total from
+  the census is split over the `boundary_links` whose data list flows for
+  that pair, in proportion to those flows, so every pair carries exactly
+  its census figure and nothing passes through a third municipality.
+  Gateways from unmodelled municipalities stay. The generator checks each
+  file's `sum(jobs - f_out x residents)` against its gateway inflow. If they
+  differ by more than 0.1 %, it rescales `f_out` and prints a warning (no
+  file needs it now).
 - **Power.** Substations are `PowerHVSubstation`s hanging off one REN grid
   supply point per municipality (`gsp`, a `PowerSubstation` at 60 kV with
   Thevenin resistance `R_gsp`). Standalone, `R_gsp = 0` and the model behaves
@@ -121,7 +125,8 @@ The extra keys a municipality file may carry are listed at the top of
 ## Results and figures
 
 ```sh
-julia +1.13.2 --project=. scripts/run_lisbon.jl          # analyses -> results/*.csv (about 1 min)
+julia +1.13.2 --project=. scripts/run_lisbon.jl          # Lisbon analyses -> results/*.csv (about 1 min)
+julia +1.13.2 --project=. scripts/run_region.jl          # region analyses -> results/region_*.csv
 julia +1.13.2 --project=scripts -e 'using Pkg; Pkg.instantiate()'
 julia +1.13.2 --project=scripts scripts/make_figures.jl  # -> assets/results/*.png
 python3 -I scripts/maps/map_results.py                   # -> choropleths + GIF
@@ -150,11 +155,11 @@ One subsystem per file in `dyad/`:
 | `dyad/lisbon_analyses.dyad` | Hand-written city tests, scenario components and analyses (`LisbonWinterWeek`, `LisbonSummerDay`, `LisbonHeatwaveWeek`, `LisbonColdSnapWeek`, `LisbonSubstationOutageWeek`) |
 | `dyad/city_analysis.dyad` | Declarations of the custom analyses `CityAnalysis` and `FocusedTransient`; their Julia side is `src/city_analysis.jl` |
 | `data/lisbon.json` | Per-parish parameters and network topology, with provenance |
-| `dyad/region.dyad` | Region-level components: `PowerHVSubstation`, `PowerTransmissionLine`, `MobilityCorridor` |
+| `dyad/region.dyad` | Region-level components: `PowerHVSubstation`, `PowerTransmissionLine`, `MobilityCommuterFlow` |
 | `dyad/sintra.dyad`, `cascais.dyad`, `oeiras.dyad`, `amadora.dyad` | Municipality components, **generated** by `scripts/generate_region.jl` |
 | `data/sintra.json`, `cascais.json`, `oeiras.json`, `amadora.json` | Per-parish data for the other four municipalities, Lisbon's schema plus `boundary_links` and gateways |
 | `dyad/lisbon_region.dyad` | `LisbonRegion`, **generated** by `scripts/generate_region.jl` |
-| `dyad/region_analyses.dyad` | Hand-written region tests and analyses (`RegionWinterWeek`, `RegionSummerDay`, `RegionHeatwaveWeek`) |
+| `dyad/region_analyses.dyad` | Hand-written region tests and analyses (`RegionWinterWeek`, `RegionSummerDay`, `RegionHeatwaveWeek`, `RegionColdSnapWeek`) |
 
 Every definition shares one namespace, whichever file it's in. You refer
 to your own library's definitions by bare name (`WaterPort()`, not

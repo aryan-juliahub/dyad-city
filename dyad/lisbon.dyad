@@ -24,8 +24,6 @@ component Lisbon
   parameter t_week::Time = 0.0
   "Initial indoor temperature of every housing stock (K)"
   parameter T_in0::Temperature = 291.65
-  "Share of parish electricity used for heating and cooling (1)"
-  parameter hvac_share::Real(units = "1") = 0.15
   "Nominal bus voltage for the voltage-band check (V)"
   parameter V_nom::Voltage = 10000.0
   "Allowed relative deviation of bus voltages (1)"
@@ -55,53 +53,53 @@ component Lisbon
   "REN grid supply point"
   gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
   "Ajuda (Ocidental)"
-  ajuda = Parish(population = 14306, households = 6560, E_annual = 7.6371e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 460554.0, E_batt = 921109.0, P_batt = 230277.0, Q_daily = 4020, z = 109.3, h0_water = 157.36, jobs = 6400.0, f_out = 0.3927 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  ajuda = Parish(population = 14306, households = 6560, E_annual = 7.6371e10, t_week = t_week, T_in0 = T_in0, P_peak = 460554.0, E_batt = 921109.0, P_batt = 230277.0, Q_daily = 4020, z = 109.3, h0_water = 157.36, jobs = 6400.0, f_out = 0.3927 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Alcântara (Ocidental)"
-  alcantara = Parish(population = 13850, households = 6673, E_annual = 7.5927e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 468488.0, E_batt = 936975.0, P_batt = 234244.0, Q_daily = 3892, z = 78.3, h0_water = 121.23, jobs = 16800.0, f_out = 0.4381 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  alcantara = Parish(population = 13850, households = 6673, E_annual = 7.5927e10, t_week = t_week, T_in0 = T_in0, P_peak = 468488.0, E_batt = 936975.0, P_batt = 234244.0, Q_daily = 3892, z = 78.3, h0_water = 121.23, jobs = 16800.0, f_out = 0.4381 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Alvalade (Avenidas Novas/Centro)"
-  alvalade = Parish(population = 33309, households = 14767, E_annual = 1.75426e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.036739e6, E_batt = 2.073477e6, P_batt = 518369.0, Q_daily = 9360, z = 87.4, h0_water = 127.14, jobs = 33000.0, f_out = 0.444 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  alvalade = Parish(population = 33309, households = 14767, E_annual = 1.75426e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.036739e6, E_batt = 2.073477e6, P_batt = 518369.0, Q_daily = 9360, z = 87.4, h0_water = 127.14, jobs = 33000.0, f_out = 0.444 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Areeiro (Avenidas Novas/Centro)"
-  areeiro = Parish(population = 21160, households = 9453, E_annual = 1.1065e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 663662.0, E_batt = 1.327323e6, P_batt = 331831.0, Q_daily = 5946, z = 77.9, h0_water = 125.15, jobs = 19300.0, f_out = 0.4505 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  areeiro = Parish(population = 21160, households = 9453, E_annual = 1.1065e11, t_week = t_week, T_in0 = T_in0, P_peak = 663662.0, E_batt = 1.327323e6, P_batt = 331831.0, Q_daily = 5946, z = 77.9, h0_water = 125.15, jobs = 19300.0, f_out = 0.4505 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Arroios (Avenidas Novas/Centro)"
-  arroios = Parish(population = 33302, households = 15035, E_annual = 1.74281e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.055554e6, E_batt = 2.111108e6, P_batt = 527777.0, Q_daily = 9358, z = 68.3, h0_water = 117.69, jobs = 34000.0, f_out = 0.4898 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  arroios = Parish(population = 33302, households = 15035, E_annual = 1.74281e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.055554e6, E_batt = 2.111108e6, P_batt = 527777.0, Q_daily = 9358, z = 68.3, h0_water = 117.69, jobs = 34000.0, f_out = 0.4898 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Avenidas Novas (Avenidas Novas/Centro)"
-  avenidas_novas = Parish(population = 23261, households = 10434, E_annual = 1.22438e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 732534.0, E_batt = 1.465068e6, P_batt = 366267.0, Q_daily = 6536, z = 86.4, h0_water = 119.81, jobs = 69500.0, f_out = 0.4574 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  avenidas_novas = Parish(population = 23261, households = 10434, E_annual = 1.22438e11, t_week = t_week, T_in0 = T_in0, P_peak = 732534.0, E_batt = 1.465068e6, P_batt = 366267.0, Q_daily = 6536, z = 86.4, h0_water = 119.81, jobs = 69500.0, f_out = 0.4574 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Beato (Oriental)"
-  beato = Parish(population = 12183, households = 5714, E_annual = 6.4977e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 401160.0, E_batt = 802319.0, P_batt = 200580.0, Q_daily = 3423, z = 35.3, h0_water = 93.43, jobs = 6800.0, f_out = 0.403 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  beato = Parish(population = 12183, households = 5714, E_annual = 6.4977e10, t_week = t_week, T_in0 = T_in0, P_peak = 401160.0, E_batt = 802319.0, P_batt = 200580.0, Q_daily = 3423, z = 35.3, h0_water = 93.43, jobs = 6800.0, f_out = 0.403 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Belém (Ocidental)"
-  belem = Parish(population = 16546, households = 7155, E_annual = 8.8446e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 502327.0, E_batt = 1.004654e6, P_batt = 251164.0, Q_daily = 4649, z = 46.3, h0_water = 93.81, jobs = 20300.0, f_out = 0.4206 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  belem = Parish(population = 16546, households = 7155, E_annual = 8.8446e10, t_week = t_week, T_in0 = T_in0, P_peak = 502327.0, E_batt = 1.004654e6, P_batt = 251164.0, Q_daily = 4649, z = 46.3, h0_water = 93.81, jobs = 20300.0, f_out = 0.4206 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Benfica (Norte)"
-  benfica = Parish(population = 35362, households = 16490, E_annual = 1.90178e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.157704e6, E_batt = 2.315409e6, P_batt = 578852.0, Q_daily = 9937, z = 126.7, h0_water = 157.6, jobs = 17000.0, f_out = 0.4079 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  benfica = Parish(population = 35362, households = 16490, E_annual = 1.90178e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.157704e6, E_batt = 2.315409e6, P_batt = 578852.0, Q_daily = 9937, z = 126.7, h0_water = 157.6, jobs = 17000.0, f_out = 0.4079 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Campo de Ourique (Centro Histórico)"
-  campo_de_ourique = Parish(population = 22140, households = 10370, E_annual = 1.17165e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 728041.0, E_batt = 1.456082e6, P_batt = 364020.0, Q_daily = 6221, z = 77.7, h0_water = 121.79, jobs = 13600.0, f_out = 0.4304 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  campo_de_ourique = Parish(population = 22140, households = 10370, E_annual = 1.17165e11, t_week = t_week, T_in0 = T_in0, P_peak = 728041.0, E_batt = 1.456082e6, P_batt = 364020.0, Q_daily = 6221, z = 77.7, h0_water = 121.79, jobs = 13600.0, f_out = 0.4304 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Campolide (Avenidas Novas/Centro)"
-  campolide = Parish(population = 14787, households = 6636, E_annual = 7.837e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 465890.0, E_batt = 931780.0, P_batt = 232945.0, Q_daily = 4155, z = 79.3, h0_water = 121.3, jobs = 20900.0, f_out = 0.4348 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  campolide = Parish(population = 14787, households = 6636, E_annual = 7.837e10, t_week = t_week, T_in0 = T_in0, P_peak = 465890.0, E_batt = 931780.0, P_batt = 232945.0, Q_daily = 4155, z = 79.3, h0_water = 121.3, jobs = 20900.0, f_out = 0.4348 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Carnide (Norte)"
-  carnide = Parish(population = 18028, households = 7430, E_annual = 9.3667e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 521634.0, E_batt = 1.043268e6, P_batt = 260817.0, Q_daily = 5066, z = 100.0, h0_water = 156.31, jobs = 14800.0, f_out = 0.417 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  carnide = Parish(population = 18028, households = 7430, E_annual = 9.3667e10, t_week = t_week, T_in0 = T_in0, P_peak = 521634.0, E_batt = 1.043268e6, P_batt = 260817.0, Q_daily = 5066, z = 100.0, h0_water = 156.31, jobs = 14800.0, f_out = 0.417 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Estrela (Centro Histórico)"
-  estrela = Parish(population = 20267, households = 8929, E_annual = 1.06312e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 626873.0, E_batt = 1.253747e6, P_batt = 313437.0, Q_daily = 5695, z = 44.1, h0_water = 93.16, jobs = 24900.0, f_out = 0.4515 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  estrela = Parish(population = 20267, households = 8929, E_annual = 1.06312e11, t_week = t_week, T_in0 = T_in0, P_peak = 626873.0, E_batt = 1.253747e6, P_batt = 313437.0, Q_daily = 5695, z = 44.1, h0_water = 93.16, jobs = 24900.0, f_out = 0.4515 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Lumiar (Norte)"
-  lumiar = Parish(population = 46334, households = 19550, E_annual = 2.40457e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.372536e6, E_batt = 2.745072e6, P_batt = 686268.0, Q_daily = 13020, z = 98.9, h0_water = 149.13, jobs = 25900.0, f_out = 0.462 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  lumiar = Parish(population = 46334, households = 19550, E_annual = 2.40457e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.372536e6, E_batt = 2.745072e6, P_batt = 686268.0, Q_daily = 13020, z = 98.9, h0_water = 149.13, jobs = 25900.0, f_out = 0.462 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Marvila (Oriental)"
-  marvila = Parish(population = 35479, households = 14127, E_annual = 1.82269e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 991806.0, E_batt = 1.983613e6, P_batt = 495903.0, Q_daily = 9970, z = 54.0, h0_water = 88.72, jobs = 13300.0, f_out = 0.3713 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  marvila = Parish(population = 35479, households = 14127, E_annual = 1.82269e11, t_week = t_week, T_in0 = T_in0, P_peak = 991806.0, E_batt = 1.983613e6, P_batt = 495903.0, Q_daily = 9970, z = 54.0, h0_water = 88.72, jobs = 13300.0, f_out = 0.3713 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Misericórdia (Centro Histórico)"
-  misericordia = Parish(population = 9658, households = 4864, E_annual = 5.2399e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 341484.0, E_batt = 682968.0, P_batt = 170742.0, Q_daily = 2714, z = 40.8, h0_water = 93.95, jobs = 24000.0, f_out = 0.4524 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  misericordia = Parish(population = 9658, households = 4864, E_annual = 5.2399e10, t_week = t_week, T_in0 = T_in0, P_peak = 341484.0, E_batt = 682968.0, P_batt = 170742.0, Q_daily = 2714, z = 40.8, h0_water = 93.95, jobs = 24000.0, f_out = 0.4524 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Olivais (Oriental)"
-  olivais = Parish(population = 32179, households = 13986, E_annual = 1.70394e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 981907.0, E_batt = 1.963815e6, P_batt = 490954.0, Q_daily = 9042, z = 82.8, h0_water = 123.9, jobs = 22000.0, f_out = 0.4024 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  olivais = Parish(population = 32179, households = 13986, E_annual = 1.70394e11, t_week = t_week, T_in0 = T_in0, P_peak = 981907.0, E_batt = 1.963815e6, P_batt = 490954.0, Q_daily = 9042, z = 82.8, h0_water = 123.9, jobs = 22000.0, f_out = 0.4024 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Parque das Nações (Oriental)"
-  parque_das_nacoes = Parish(population = 22382, households = 9023, E_annual = 1.15898e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 633473.0, E_batt = 1.266946e6, P_batt = 316736.0, Q_daily = 6289, z = 11.7, h0_water = 55.45, jobs = 40200.0, f_out = 0.4506 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  parque_das_nacoes = Parish(population = 22382, households = 9023, E_annual = 1.15898e11, t_week = t_week, T_in0 = T_in0, P_peak = 633473.0, E_batt = 1.266946e6, P_batt = 316736.0, Q_daily = 6289, z = 11.7, h0_water = 55.45, jobs = 40200.0, f_out = 0.4506 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Penha de França (Centro Histórico)"
-  penha_de_franca = Parish(population = 28475, households = 13245, E_annual = 1.50453e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 929884.0, E_batt = 1.859769e6, P_batt = 464942.0, Q_daily = 8001, z = 61.4, h0_water = 115.92, jobs = 9900.0, f_out = 0.4488 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  penha_de_franca = Parish(population = 28475, households = 13245, E_annual = 1.50453e11, t_week = t_week, T_in0 = T_in0, P_peak = 929884.0, E_batt = 1.859769e6, P_batt = 464942.0, Q_daily = 8001, z = 61.4, h0_water = 115.92, jobs = 9900.0, f_out = 0.4488 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Santa Clara (Norte)"
-  santa_clara = Parish(population = 23645, households = 9214, E_annual = 1.20355e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 646882.0, E_batt = 1.293764e6, P_batt = 323441.0, Q_daily = 6644, z = 113.6, h0_water = 152.19, jobs = 5400.0, f_out = 0.3839 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  santa_clara = Parish(population = 23645, households = 9214, E_annual = 1.20355e11, t_week = t_week, T_in0 = T_in0, P_peak = 646882.0, E_batt = 1.293764e6, P_batt = 323441.0, Q_daily = 6644, z = 113.6, h0_water = 152.19, jobs = 5400.0, f_out = 0.3839 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Santa Maria Maior (Centro Histórico)"
-  santa_maria_maior = Parish(population = 10051, households = 4545, E_annual = 5.3139e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 319088.0, E_batt = 638177.0, P_batt = 159544.0, Q_daily = 2824, z = 33.4, h0_water = 93.74, jobs = 40500.0, f_out = 0.4492 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  santa_maria_maior = Parish(population = 10051, households = 4545, E_annual = 5.3139e10, t_week = t_week, T_in0 = T_in0, P_peak = 319088.0, E_batt = 638177.0, P_batt = 159544.0, Q_daily = 2824, z = 33.4, h0_water = 93.74, jobs = 40500.0, f_out = 0.4492 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Santo António (Avenidas Novas/Centro)"
-  santo_antonio = Parish(population = 11060, households = 5163, E_annual = 5.8881e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 362476.0, E_batt = 724952.0, P_batt = 181238.0, Q_daily = 3108, z = 64.2, h0_water = 120.68, jobs = 47600.0, f_out = 0.4759 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  santo_antonio = Parish(population = 11060, households = 5163, E_annual = 5.8881e10, t_week = t_week, T_in0 = T_in0, P_peak = 362476.0, E_batt = 724952.0, P_batt = 181238.0, Q_daily = 3108, z = 64.2, h0_water = 120.68, jobs = 47600.0, f_out = 0.4759 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "São Domingos de Benfica (Norte)"
-  sao_domingos_de_benfica = Parish(population = 34076, households = 15852, E_annual = 1.81056e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.112913e6, E_batt = 2.225825e6, P_batt = 556456.0, Q_daily = 9575, z = 88.7, h0_water = 128.0, jobs = 26400.0, f_out = 0.454 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  sao_domingos_de_benfica = Parish(population = 34076, households = 15852, E_annual = 1.81056e11, t_week = t_week, T_in0 = T_in0, P_peak = 1.112913e6, E_batt = 2.225825e6, P_batt = 556456.0, Q_daily = 9575, z = 88.7, h0_water = 128.0, jobs = 26400.0, f_out = 0.454 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "São Vicente (Centro Histórico)"
-  sao_vicente = Parish(population = 13956, households = 6928, E_annual = 7.519e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 486390.0, E_batt = 972781.0, P_batt = 243195.0, Q_daily = 3922, z = 58.3, h0_water = 93.41, jobs = 7300.0, f_out = 0.4602 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
+  sao_vicente = Parish(population = 13956, households = 6928, E_annual = 7.519e10, t_week = t_week, T_in0 = T_in0, P_peak = 486390.0, E_batt = 972781.0, P_batt = 243195.0, Q_daily = 3922, z = 58.3, h0_water = 93.41, jobs = 7300.0, f_out = 0.4602 + out_modelled / 545796.0, kg_per_capita_day = 1.42766)
   "Primary substation Alto de Sao Joao (Oriental)"
   se_alto_sao_joao = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Alto de Sao Joao (Oriental) to Penha de França"
@@ -563,17 +561,17 @@ component Lisbon
   "Metro line vermelha, Areeiro - Avenidas Novas"
   metro_vermelha_areeiro_avenidas_novas = MobilityMetroLink(k = 300.0)
   "Commuter corridor Ponte 25 de Abril (A2) into Alcântara, 56505.0 people/day by default"
-  gw_ponte_25_abril = MobilityGateway(inflow_daily = inflow_gw_ponte_25_abril)
+  gw_ponte_25_abril = MobilityGateway(inflow_daily = inflow_gw_ponte_25_abril, t_week = t_week)
   "Commuter corridor Ponte Vasco da Gama into Parque das Nações, 23519.0 people/day by default"
-  gw_ponte_vasco_da_gama = MobilityGateway(inflow_daily = inflow_gw_ponte_vasco_da_gama)
+  gw_ponte_vasco_da_gama = MobilityGateway(inflow_daily = inflow_gw_ponte_vasco_da_gama, t_week = t_week)
   "Commuter corridor A1 Norte into Olivais, 77716.0 people/day by default"
-  gw_a1_norte = MobilityGateway(inflow_daily = inflow_gw_a1_norte)
+  gw_a1_norte = MobilityGateway(inflow_daily = inflow_gw_a1_norte, t_week = t_week)
   "Commuter corridor A5 Cascais (Duarte Pacheco) into Campolide, 61557.0 people/day by default"
-  gw_a5_cascais = MobilityGateway(inflow_daily = inflow_gw_a5_cascais)
+  gw_a5_cascais = MobilityGateway(inflow_daily = inflow_gw_a5_cascais, t_week = t_week)
   "Commuter corridor IC19 Sintra / 2a Circular into Benfica, 51554.0 people/day by default"
-  gw_ic19_sintra = MobilityGateway(inflow_daily = inflow_gw_ic19_sintra)
+  gw_ic19_sintra = MobilityGateway(inflow_daily = inflow_gw_ic19_sintra, t_week = t_week)
   "Commuter corridor A8 / IC17 north (Calcada de Carriche) into Lumiar, 51554.0 people/day by default"
-  gw_a8_oeste = MobilityGateway(inflow_daily = inflow_gw_a8_oeste)
+  gw_a8_oeste = MobilityGateway(inflow_daily = inflow_gw_a8_oeste, t_week = t_week)
   "Valorsul, Sao Joao da Talha (Loures)"
   valorsul = WasteTreatmentPlant(capacity = 23.0)
   "Overnight collection route from Ajuda"

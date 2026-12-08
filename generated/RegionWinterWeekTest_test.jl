@@ -19,10 +19,11 @@ __dyad_run_test_case!(
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
   expected_final=Tuple[
-    (m -> m.region.people_present, "region.people_present", 1727891.2, 1, 1e-5),
+    (m -> m.region.people_present, "region.people_present", 1727895.5, 1, 1e-5),
     (m -> m.region.people_target, "region.people_target", 1727918.6, 1e-5, 0.0001),
     (m -> m.region.people_total, "region.people_total", 1488638, 0.1, 1e-5),
-    (m -> m.region.people_in_lisbon, "region.people_in_lisbon", 103640.5, 1e-5, 0.001),
+    (m -> m.region.people_in_lisbon, "region.people_in_lisbon", 103642.4, 1, 1e-5),
+    (m -> m.region.od_sintra_to_lisbon_1.transferred, "region.od_sintra_to_lisbon_1.transferred", 52103.4, 1, 1e-5),
   ],
   signals=Tuple[],
 )
@@ -41,8 +42,8 @@ __dyad_run_test_case!(
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
   expected_final=Tuple[
-    (m -> m.region.E_base, "region.E_base", 336294590000000, 1e-5, 0.001),
-    (m -> m.region.E_net, "region.E_net", 435800000000000, 1e-5, 0.03),
+    (m -> m.region.E_base, "region.E_base", 366732340000000, 1e-5, 0.001),
+    (m -> m.region.E_net, "region.E_net", 470000000000000, 1e-5, 0.03),
     (m -> m.region.V_served, "region.V_served", 2247406, 1e-5, 0.0001),
     (m -> m.region.waste_generated, "region.waste_generated", 14657832.7, 1e-5, 0.00001),
     (m -> m.region.people_total, "region.people_total", 1488638, 0.1, 1e-5),

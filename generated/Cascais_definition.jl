@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   Cascais(; name, day_of_year, t_week, T_in0, hvac_share, V_nom, V_band, V_hv, R_gsp, out_modelled, inflow_gw_south_bank, inflow_gw_north_aml, inflow_gw_rest_of_country, inflow_gwx_lisbon, inflow_gwx_sintra, inflow_gwx_oeiras, inflow_gwx_amadora, __overrides)
+   Cascais(; name, day_of_year, t_week, T_in0, V_nom, V_band, V_hv, R_gsp, out_modelled, inflow_gw_south_bank, inflow_gw_north_aml, inflow_gw_rest_of_country, inflow_gwx_lisbon, inflow_gwx_sintra, inflow_gwx_oeiras, inflow_gwx_amadora, __overrides)
 
 Cascais: all 4 freguesias wired into four city networks.
 
@@ -29,7 +29,6 @@ and pressure violations are computed for the tests.
 | `day_of_year`         | Day of year at time = 0 (1 = 1 January)                         | --  |   15.0 |
 | `t_week`         | Time since Monday 00:00 at simulation time 0 (s)                         | s  |   0.0 |
 | `T_in0`         | Initial indoor temperature of every housing stock (K)                         | K  |   291.65 |
-| `hvac_share`         | Share of parish electricity used for heating and cooling (1)                         | 1  |   0.15 |
 | `V_nom`         | Nominal bus voltage for the voltage-band check (V)                         | V  |   10000.0 |
 | `V_band`         | Allowed relative deviation of bus voltages (1)                         | 1  |   0.1 |
 | `V_hv`         | Open-circuit voltage of the REN grid supply point (V)                         | V  |   60000.0 |
@@ -77,7 +76,7 @@ component. ([`WastePort`](@ref))
 | `M_exported`         | Waste delivered to the shared plant since the start (kg)                         | kg  |
 | `waste_balance`         | Waste generated minus waste in bins and delivered to the shared plant (kg)                         | kg  |
 """
-@component function Cascais(; name = nothing, var"day_of_year"=Float64(15.0), var"t_week"=Float64(0.0), var"T_in0"=291.65, var"hvac_share"=0.15, var"V_nom"=Float64(10000.0), var"V_band"=0.1, var"V_hv"=Float64(60000.0), var"R_gsp"=Float64(0.0), var"out_modelled"=Float64(0.0), var"inflow_gw_south_bank"=Float64(1837.0), var"inflow_gw_north_aml"=Float64(2292.0), var"inflow_gw_rest_of_country"=Float64(1222.0), var"inflow_gwx_lisbon"=Float64(2689.0), var"inflow_gwx_sintra"=Float64(8673.0), var"inflow_gwx_oeiras"=Float64(3840.0), var"inflow_gwx_amadora"=Float64(1133.0), __overrides = Dict{String, Any}())
+@component function Cascais(; name = nothing, var"day_of_year"=Float64(15.0), var"t_week"=Float64(0.0), var"T_in0"=291.65, var"V_nom"=Float64(10000.0), var"V_band"=0.1, var"V_hv"=Float64(60000.0), var"R_gsp"=Float64(0.0), var"out_modelled"=Float64(0.0), var"inflow_gw_south_bank"=Float64(1837.0), var"inflow_gw_north_aml"=Float64(2292.0), var"inflow_gw_rest_of_country"=Float64(1222.0), var"inflow_gwx_lisbon"=Float64(2689.0), var"inflow_gwx_sintra"=Float64(8673.0), var"inflow_gwx_oeiras"=Float64(3840.0), var"inflow_gwx_amadora"=Float64(1133.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -99,7 +98,6 @@ component. ([`WastePort`](@ref))
   haskey(__overrides, "day_of_year") && (day_of_year = pop!(__overrides, "day_of_year"))
   haskey(__overrides, "t_week") && (t_week = pop!(__overrides, "t_week"))
   haskey(__overrides, "T_in0") && (T_in0 = pop!(__overrides, "T_in0"))
-  haskey(__overrides, "hvac_share") && (hvac_share = pop!(__overrides, "hvac_share"))
   haskey(__overrides, "V_nom") && (V_nom = pop!(__overrides, "V_nom"))
   haskey(__overrides, "V_band") && (V_band = pop!(__overrides, "V_band"))
   haskey(__overrides, "V_hv") && (V_hv = pop!(__overrides, "V_hv"))
@@ -135,9 +133,6 @@ component. ([`WastePort`](@ref))
   __local__T_in0 = T_in0
   append!(__params, @parameters (T_in0::Real), [description = "Initial indoor temperature of every housing stock (K)", bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, T_in0, __local__T_in0)
-  __local__hvac_share = hvac_share
-  append!(__params, @parameters (hvac_share::Real), [description = "Share of parish electricity used for heating and cooling (1)"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, hvac_share, __local__hvac_share)
   __local__V_nom = V_nom
   append!(__params, @parameters (V_nom::Real), [description = "Nominal bus voltage for the voltage-band check (V)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, V_nom, __local__V_nom)
@@ -283,16 +278,16 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named gsp = DyadCity.PowerSubstation(; V_nom=V_hv, R_int=R_gsp, __overrides = gsp_overrides))
   # Subcomponent alcabideche of type DyadCity.Parish
   alcabideche_overrides = __pop_subcomponent_overrides!(__overrides, "alcabideche")
-  push!(__systems, @named alcabideche = DyadCity.Parish(; population=Float64(44165), households=Float64(16615), E_annual=Float64(145528000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(4264985), E_batt=Float64(8529971), P_batt=Float64(2132493), Q_daily=Float64(8228), z=Float64(132.0), h0_water=166.41, jobs=Float64(16300.0), f_out=0.2414 + out_modelled / 214124.0, kg_per_capita_day=1.821439, __overrides = alcabideche_overrides))
+  push!(__systems, @named alcabideche = DyadCity.Parish(; population=Float64(44165), households=Float64(16615), E_annual=Float64(145528000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(4264985), E_batt=Float64(8529971), P_batt=Float64(2132493), Q_daily=Float64(8228), z=Float64(132.0), h0_water=166.41, jobs=Float64(16300.0), f_out=0.2414 + out_modelled / 214124.0, kg_per_capita_day=1.821439, __overrides = alcabideche_overrides))
   # Subcomponent carcavelos_e_parede of type DyadCity.Parish
   carcavelos_e_parede_overrides = __pop_subcomponent_overrides!(__overrides, "carcavelos_e_parede")
-  push!(__systems, @named carcavelos_e_parede = DyadCity.Parish(; population=Float64(46529), households=Float64(19976), E_annual=Float64(163683000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(5127737), E_batt=Float64(10255474), P_batt=Float64(2563868), Q_daily=Float64(9051), z=38.5, h0_water=125.23, jobs=Float64(14980.0), f_out=0.2443 + out_modelled / 214124.0, kg_per_capita_day=1.821439, __overrides = carcavelos_e_parede_overrides))
+  push!(__systems, @named carcavelos_e_parede = DyadCity.Parish(; population=Float64(46529), households=Float64(19976), E_annual=Float64(163683000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(5127737), E_batt=Float64(10255474), P_batt=Float64(2563868), Q_daily=Float64(9051), z=38.5, h0_water=125.23, jobs=Float64(14980.0), f_out=0.2443 + out_modelled / 214124.0, kg_per_capita_day=1.821439, __overrides = carcavelos_e_parede_overrides))
   # Subcomponent cascais_e_estoril of type DyadCity.Parish
   cascais_e_estoril_overrides = __pop_subcomponent_overrides!(__overrides, "cascais_e_estoril")
-  push!(__systems, @named cascais_e_estoril = DyadCity.Parish(; population=Float64(64192), households=Float64(27127), E_annual=Float64(224007000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(6963362), E_batt=Float64(13926724), P_batt=Float64(3481681), Q_daily=Float64(20225), z=49.9, h0_water=157.18, jobs=Float64(25700.0), f_out=0.2259 + out_modelled / 214124.0, kg_per_capita_day=1.821439, __overrides = cascais_e_estoril_overrides))
+  push!(__systems, @named cascais_e_estoril = DyadCity.Parish(; population=Float64(64192), households=Float64(27127), E_annual=Float64(224007000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(6963362), E_batt=Float64(13926724), P_batt=Float64(3481681), Q_daily=Float64(20225), z=49.9, h0_water=157.18, jobs=Float64(25700.0), f_out=0.2259 + out_modelled / 214124.0, kg_per_capita_day=1.821439, __overrides = cascais_e_estoril_overrides))
   # Subcomponent sao_domingos_de_rana of type DyadCity.Parish
   sao_domingos_de_rana_overrides = __pop_subcomponent_overrides!(__overrides, "sao_domingos_de_rana")
-  push!(__systems, @named sao_domingos_de_rana = DyadCity.Parish(; population=Float64(59238), households=Float64(22766), E_annual=Float64(197210000000.0), hvac_share=hvac_share, t_week=t_week, T_in0=T_in0, P_peak=Float64(5843916), E_batt=Float64(11687831), P_batt=Float64(2921958), Q_daily=Float64(9251), z=95.4, h0_water=129.64, jobs=Float64(16410.0), f_out=0.2561 + out_modelled / 214124.0, kg_per_capita_day=1.821439, __overrides = sao_domingos_de_rana_overrides))
+  push!(__systems, @named sao_domingos_de_rana = DyadCity.Parish(; population=Float64(59238), households=Float64(22766), E_annual=Float64(197210000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(5843916), E_batt=Float64(11687831), P_batt=Float64(2921958), Q_daily=Float64(9251), z=95.4, h0_water=129.64, jobs=Float64(16410.0), f_out=0.2561 + out_modelled / 214124.0, kg_per_capita_day=1.821439, __overrides = sao_domingos_de_rana_overrides))
   # Subcomponent se_estoril of type DyadCity.PowerHVSubstation
   se_estoril_overrides = __pop_subcomponent_overrides!(__overrides, "se_estoril")
   push!(__systems, @named se_estoril = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_estoril_overrides))
@@ -406,25 +401,25 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named metro_cascais_cascais_e_estoril_carcavelos_e_parede = DyadCity.MobilityMetroLink(; k=Float64(300.0), __overrides = metro_cascais_cascais_e_estoril_carcavelos_e_parede_overrides))
   # Subcomponent gw_south_bank of type DyadCity.MobilityGateway
   gw_south_bank_overrides = __pop_subcomponent_overrides!(__overrides, "gw_south_bank")
-  push!(__systems, @named gw_south_bank = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_south_bank, __overrides = gw_south_bank_overrides))
+  push!(__systems, @named gw_south_bank = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_south_bank, t_week=t_week, __overrides = gw_south_bank_overrides))
   # Subcomponent gw_north_aml of type DyadCity.MobilityGateway
   gw_north_aml_overrides = __pop_subcomponent_overrides!(__overrides, "gw_north_aml")
-  push!(__systems, @named gw_north_aml = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_north_aml, __overrides = gw_north_aml_overrides))
+  push!(__systems, @named gw_north_aml = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_north_aml, t_week=t_week, __overrides = gw_north_aml_overrides))
   # Subcomponent gw_rest_of_country of type DyadCity.MobilityGateway
   gw_rest_of_country_overrides = __pop_subcomponent_overrides!(__overrides, "gw_rest_of_country")
-  push!(__systems, @named gw_rest_of_country = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_rest_of_country, __overrides = gw_rest_of_country_overrides))
+  push!(__systems, @named gw_rest_of_country = DyadCity.MobilityGateway(; inflow_daily=inflow_gw_rest_of_country, t_week=t_week, __overrides = gw_rest_of_country_overrides))
   # Subcomponent gwx_lisbon of type DyadCity.MobilityGateway
   gwx_lisbon_overrides = __pop_subcomponent_overrides!(__overrides, "gwx_lisbon")
-  push!(__systems, @named gwx_lisbon = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_lisbon, __overrides = gwx_lisbon_overrides))
+  push!(__systems, @named gwx_lisbon = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_lisbon, t_week=t_week, __overrides = gwx_lisbon_overrides))
   # Subcomponent gwx_sintra of type DyadCity.MobilityGateway
   gwx_sintra_overrides = __pop_subcomponent_overrides!(__overrides, "gwx_sintra")
-  push!(__systems, @named gwx_sintra = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_sintra, __overrides = gwx_sintra_overrides))
+  push!(__systems, @named gwx_sintra = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_sintra, t_week=t_week, __overrides = gwx_sintra_overrides))
   # Subcomponent gwx_oeiras of type DyadCity.MobilityGateway
   gwx_oeiras_overrides = __pop_subcomponent_overrides!(__overrides, "gwx_oeiras")
-  push!(__systems, @named gwx_oeiras = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_oeiras, __overrides = gwx_oeiras_overrides))
+  push!(__systems, @named gwx_oeiras = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_oeiras, t_week=t_week, __overrides = gwx_oeiras_overrides))
   # Subcomponent gwx_amadora of type DyadCity.MobilityGateway
   gwx_amadora_overrides = __pop_subcomponent_overrides!(__overrides, "gwx_amadora")
-  push!(__systems, @named gwx_amadora = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_amadora, __overrides = gwx_amadora_overrides))
+  push!(__systems, @named gwx_amadora = DyadCity.MobilityGateway(; inflow_daily=inflow_gwx_amadora, t_week=t_week, __overrides = gwx_amadora_overrides))
   # Subcomponent route_alcabideche of type DyadCity.WasteCollectionRoute
   route_alcabideche_overrides = __pop_subcomponent_overrides!(__overrides, "route_alcabideche")
   push!(__systems, @named route_alcabideche = DyadCity.WasteCollectionRoute(; k=19.4, __overrides = route_alcabideche_overrides))

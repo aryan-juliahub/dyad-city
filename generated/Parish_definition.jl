@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   Parish(; name, population, households, E_annual, hvac_share, e_hvac_household, peak_ratio, t_week, T_in0, P_peak, pv_yield, f_prosumer, E_batt, P_batt, Q_daily, z, h_min, residents, jobs, f_out, capacity, kg_per_capita_day, C_bus, V0, A_store, h0_water, __overrides)
+   Parish(; name, population, households, E_annual, e_hvac_household, peak_ratio, t_week, T_in0, P_peak, pv_yield, f_prosumer, E_batt, P_batt, Q_daily, z, h_min, residents, jobs, f_out, capacity, kg_per_capita_day, C_bus, V0, A_store, h0_water, __overrides)
 
 One Lisbon freguesia: its electricity, water, people and waste in one block.
 
@@ -34,7 +34,6 @@ the substations carry the load from the first instant.
 | `population`         | Resident population (people), INE Censos 2021                         | --  |   22700.0 |
 | `households`         | Private households (1), INE Censos 2021                         | --  |   10100.0 |
 | `E_annual`         | Annual electricity consumption including HVAC (Wh/yr)                         | W.h  |   120e9 |
-| `hvac_share`         | Unused, kept so existing callers still compile: the HVAC energy removed from E_annual is households * e_hvac_household (1)                         | 1  |   0.15 |
 | `e_hvac_household`         | Annual HVAC electricity per household of the default BuildingStock in a typical Lisbon year (Wh/yr); BuildingsYearTest checks it                         | W.h  |   666.3e3 |
 | `peak_ratio`         | Weekday evening peak of the base demand over its annual mean (1)                         | 1  |   1.6 |
 | `t_week`         | Time since Monday 00:00 at simulation time 0 (s)                         | s  |   0.0 |
@@ -91,7 +90,7 @@ component. ([`WastePort`](@ref))
 | `fill`         | Street bin fill fraction (1)                         | 1  |
 | `p_water`         | Pressure head at the parish (m)                         | m  |
 """
-@component function Parish(; name = nothing, var"population"=Float64(22700.0), var"households"=Float64(10100.0), var"E_annual"=Float64(120000000000.0), var"hvac_share"=0.15, var"e_hvac_household"=Float64(666300.0), var"peak_ratio"=1.6, var"t_week"=Float64(0.0), var"T_in0"=291.65, var"P_peak"=Float64(708000.0), var"pv_yield"=Float64(1450.0), var"E_batt"=Float64(1400000.0), var"P_batt"=Float64(350000.0), var"Q_daily"=Float64(6400.0), var"z"=Float64(50.0), var"h_min"=Float64(20.0), var"jobs"=Float64(15000.0), var"f_out"=0.5, var"kg_per_capita_day"=1.4277, var"C_bus"=0.05, var"V0"=Float64(9900.0), var"A_store"=Float64(50.0), var"residents"=nothing, var"f_prosumer"=nothing, var"h0_water"=nothing, var"capacity"=nothing, __overrides = Dict{String, Any}())
+@component function Parish(; name = nothing, var"population"=Float64(22700.0), var"households"=Float64(10100.0), var"E_annual"=Float64(120000000000.0), var"e_hvac_household"=Float64(666300.0), var"peak_ratio"=1.6, var"t_week"=Float64(0.0), var"T_in0"=291.65, var"P_peak"=Float64(708000.0), var"pv_yield"=Float64(1450.0), var"E_batt"=Float64(1400000.0), var"P_batt"=Float64(350000.0), var"Q_daily"=Float64(6400.0), var"z"=Float64(50.0), var"h_min"=Float64(20.0), var"jobs"=Float64(15000.0), var"f_out"=0.5, var"kg_per_capita_day"=1.4277, var"C_bus"=0.05, var"V0"=Float64(9900.0), var"A_store"=Float64(50.0), var"residents"=nothing, var"f_prosumer"=nothing, var"h0_water"=nothing, var"capacity"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -113,7 +112,6 @@ component. ([`WastePort`](@ref))
   haskey(__overrides, "population") && (population = pop!(__overrides, "population"))
   haskey(__overrides, "households") && (households = pop!(__overrides, "households"))
   haskey(__overrides, "E_annual") && (E_annual = pop!(__overrides, "E_annual"))
-  haskey(__overrides, "hvac_share") && (hvac_share = pop!(__overrides, "hvac_share"))
   haskey(__overrides, "e_hvac_household") && (e_hvac_household = pop!(__overrides, "e_hvac_household"))
   haskey(__overrides, "peak_ratio") && (peak_ratio = pop!(__overrides, "peak_ratio"))
   haskey(__overrides, "t_week") && (t_week = pop!(__overrides, "t_week"))
@@ -164,9 +162,6 @@ component. ([`WastePort`](@ref))
   __local__E_annual = E_annual
   append!(__params, @parameters (E_annual::Real), [description = "Annual electricity consumption including HVAC (Wh/yr)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, E_annual, __local__E_annual)
-  __local__hvac_share = hvac_share
-  append!(__params, @parameters (hvac_share::Real), [description = "Unused, kept so existing callers still compile: the HVAC energy removed from E_annual is households * e_hvac_household (1)"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, hvac_share, __local__hvac_share)
   __local__e_hvac_household = e_hvac_household
   append!(__params, @parameters (e_hvac_household::Real), [description = "Annual HVAC electricity per household of the default BuildingStock in a typical Lisbon year (Wh/yr); BuildingsYearTest checks it"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, e_hvac_household, __local__e_hvac_household)

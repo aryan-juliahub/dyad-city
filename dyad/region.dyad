@@ -100,28 +100,49 @@ relations
 end
 
 """
-Inter-municipal commuter corridor (suburban rail line or motorway).
-Same law as `MobilityRoad`, with the conductance set from a capacity:
-`capacity` people per hour flow at a potential difference of `rho_cap`.
-`transferred` is the net number of people moved from `a` to `b`.
+Commuters from one parish to another in a different municipality, on the
+census origin-destination figure rather than a potential difference. It
+moves `daily * (a(t) - a(0))` people from `a` to `b`, with `a` the
+commuting activity of `MobilityDistrict` (`f_weekend` of it at weekends),
+so people are conserved exactly and the weekday 13:00 flow is the census
+figure. `transferred` is the net number of people moved from `a` to `b`.
 """
-component MobilityCorridor
+component MobilityCommuterFlow
+  "Origin parish node"
   a = MobilityPort()
+  "Destination parish node"
   b = MobilityPort()
-  "Practical capacity of the corridor (people/h)"
-  parameter capacity::Real(units = "1/h") = 20000.0
-  "Potential difference at which the corridor carries its capacity (1)"
-  parameter rho_cap::Real(units = "1") = 0.01
-  "Throughput per unit potential difference (people/s)"
-  parameter k::PeopleFlowRate = capacity / 3600 / rho_cap
+  "Commuters per weekday, one way (people/day)"
+  parameter daily::Real = 1000.0
+  "Time of day half the commuters have arrived (s)"
+  parameter t_start::Real(units = "s") = 28800.0
+  "Time of day half the commuters have left (s)"
+  parameter t_end::Real(units = "s") = 64800.0
+  "Steepness of the commute ramps (1)"
+  parameter beta::Real = 4.0
+  "Length of a day (s)"
+  parameter T_day::Real(units = "s") = 86400.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017"
+  parameter f_weekend::Real(units = "1") = 0.36
   "Net flow from a to b (people/s)"
   variable n::PeopleFlowRate
   "Net people moved from a to b since the start (people)"
   variable transferred::Real
+  "Working-hours profile (1)"
+  variable w::Real
+  "Smooth weekend indicator (1)"
+  variable weekend::Real
+  "Day-type factor: 1 on weekdays, f_weekend at weekends (1)"
+  variable s::Real
 relations
   initial transferred = 0
-  n = k * (a.rho - b.rho)
+  w = 0.5 * (1 + tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
+  weekend = 0.5 * (1 + tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))
+  s = 1 - (1 - f_weekend) * weekend
+  n = daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (time + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05)
   a.n = n
-  a.n + b.n = 0
+  b.n = -n
   der(transferred) = n
 end

@@ -127,11 +127,12 @@ export RegionSummerDay__System
   # The region over two mid-July days (day 200), Tuesday and Wednesday.
   # 
   # Expected values, worked out by hand as for the winter week:
-  # - base electricity: sum of E_annual x 0.85 / 8760 h x 48 h / (1 - 0.1 x
-  #   0.285277), the weekday level of PowerDemandProfile;
-  # - net electricity: Lisbon's 53.3 TJ plus the other four: base 49.3 TJ,
-  #   HVAC 386,271 households x 107.8 W x 172,800 s = 7.2 TJ, PV 66.6 MWp
-  #   x 7.62 kWh/m^2/day x 0.87 x 2 days = 3.2 TJ. About 106.6 TJ;
+  # - base electricity: 5,311,798 MWh / 8760 h x 48 h / (1 - 0.1 x
+  #   0.285277), the weekday level of PowerDemandProfile: 107.86 TJ;
+  # - net electricity: Lisbon's 54.7 TJ (see `LisbonSummerDayTest`) plus the
+  #   other four: base 52.8 TJ, HVAC 386,271 households x 10.0 W x 172,800 s
+  #   = 0.7 TJ (only the 17.2 % of homes with air conditioning cool), PV
+  #   66.6 MWp x 7.62 kWh/m^2/day x 0.87 x 2 days = 3.2 TJ. About 105.0 TJ;
   # - water, waste, people and the balances as in the winter week.
   var"model"::Union{Nothing, System} = DyadCity.RegionSummerDayTest(; name=:RegionSummerDayTest)
   __system::System = RegionSummerDay__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"dtmax"=var"dtmax", var"sample_dt"=var"sample_dt", var"h_service"=var"h_service")

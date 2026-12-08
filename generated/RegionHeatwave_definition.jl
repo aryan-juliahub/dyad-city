@@ -9,6 +9,7 @@
 
 A mid-July week, Monday to Monday, 8 K hotter than each municipality's
 climatological mean, the region-wide counterpart of `LisbonHeatwave`.
+Homes start at the cooling set point.
 """
 @component function RegionHeatwave(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -63,7 +64,7 @@ climatological mean, the region-wide counterpart of `LisbonHeatwave`.
   region_dict["oeiras.climate.T_mean"] = ModelingToolkit.default_to_parentscope(298.61)
   region_dict["amadora.climate.T_mean"] = ModelingToolkit.default_to_parentscope(298.61)
   merge!(region_dict, region_overrides)
-  push!(__systems, @named region = DyadCity.LisbonRegion(; day_of_year=Float64(200.0), t_week=Float64(0.0), T_in0=299.15, __overrides = region_dict))
+  push!(__systems, @named region = DyadCity.LisbonRegion(; day_of_year=Float64(200.0), t_week=Float64(0.0), T_in0=298.65, __overrides = region_dict))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

@@ -27,8 +27,6 @@ component Oeiras
   parameter t_week::Time = 0.0
   "Initial indoor temperature of every housing stock (K)"
   parameter T_in0::Temperature = 291.65
-  "Share of parish electricity used for heating and cooling (1)"
-  parameter hvac_share::Real(units = "1") = 0.15
   "Nominal bus voltage for the voltage-band check (V)"
   parameter V_nom::Voltage = 10000.0
   "Allowed relative deviation of bus voltages (1)"
@@ -58,15 +56,15 @@ component Oeiras
   "REN grid supply point"
   gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
   "Algés, Linda-a-Velha e Cruz Quebrada-Dafundo (Oeiras Oriental)"
-  alges_linda_a_velha_e_cruz_quebrada_dafundo = Parish(population = 47936, households = 21100, E_annual = 1.36949e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 2.478182e6, E_batt = 4.956364e6, P_batt = 1.239091e6, Q_daily = 8786, z = 49.4, h0_water = 103.8, jobs = 14913.0, f_out = 0.1882 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  alges_linda_a_velha_e_cruz_quebrada_dafundo = Parish(population = 47936, households = 21100, E_annual = 1.36949e11, t_week = t_week, T_in0 = T_in0, P_peak = 2.478182e6, E_batt = 4.956364e6, P_batt = 1.239091e6, Q_daily = 8786, z = 49.4, h0_water = 103.8, jobs = 14913.0, f_out = 0.1882 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
   "Barcarena (Oeiras Norte)"
-  barcarena = Parish(population = 14451, households = 5792, E_annual = 6.5759e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.273758e6, E_batt = 2.547516e6, P_batt = 636879.0, Q_daily = 2649, z = 109.2, h0_water = 147.8, jobs = 9461.0, f_out = 0.1977 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  barcarena = Parish(population = 14451, households = 5792, E_annual = 6.5759e10, t_week = t_week, T_in0 = T_in0, P_peak = 1.273758e6, E_batt = 2.547516e6, P_batt = 636879.0, Q_daily = 2649, z = 109.2, h0_water = 147.8, jobs = 9461.0, f_out = 0.1977 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
   "Carnaxide e Queijas (Oeiras Oriental)"
-  carnaxide_e_queijas = Parish(population = 36079, households = 14573, E_annual = 1.37913e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 2.668959e6, E_batt = 5.337918e6, P_batt = 1.33448e6, Q_daily = 6613, z = 98.6, h0_water = 162.69, jobs = 18958.0, f_out = 0.1871 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  carnaxide_e_queijas = Parish(population = 36079, households = 14573, E_annual = 1.37913e11, t_week = t_week, T_in0 = T_in0, P_peak = 2.668959e6, E_batt = 5.337918e6, P_batt = 1.33448e6, Q_daily = 6613, z = 98.6, h0_water = 162.69, jobs = 18958.0, f_out = 0.1871 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
   "Oeiras e São Julião da Barra, Paço de Arcos e Caxias (Oeiras Litoral)"
-  oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = Parish(population = 58094, households = 25746, E_annual = 1.867e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 3.437657e6, E_batt = 6.875314e6, P_batt = 1.718828e6, Q_daily = 10648, z = 43.4, h0_water = 78.62, jobs = 21939.0, f_out = 0.1848 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = Parish(population = 58094, households = 25746, E_annual = 1.867e11, t_week = t_week, T_in0 = T_in0, P_peak = 3.437657e6, E_batt = 6.875314e6, P_batt = 1.718828e6, Q_daily = 10648, z = 43.4, h0_water = 78.62, jobs = 21939.0, f_out = 0.1848 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
   "Porto Salvo (Oeiras Norte)"
-  porto_salvo = Parish(population = 15098, households = 5815, E_annual = 1.09185e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 2.267842e6, E_batt = 4.535684e6, P_batt = 1.133921e6, Q_daily = 2767, z = 101.3, h0_water = 147.77, jobs = 18443.0, f_out = 0.183 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
+  porto_salvo = Parish(population = 15098, households = 5815, E_annual = 1.09185e11, t_week = t_week, T_in0 = T_in0, P_peak = 2.267842e6, E_batt = 4.535684e6, P_batt = 1.133921e6, Q_daily = 2767, z = 101.3, h0_water = 147.77, jobs = 18443.0, f_out = 0.183 + out_modelled / 171658.0, kg_per_capita_day = 1.243836)
   "Primary substation Miraflores (E-REDES 60/10 kV, ref 1110S5270000)"
   se_miraflores = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
   "Substation Miraflores (E-REDES 60/10 kV, ref 1110S5270000) to Algés, Linda-a-Velha e Cruz Quebrada-Dafundo"
@@ -160,17 +158,17 @@ component Oeiras
   "Metro line cascais, Oeiras e São Julião da Barra, Paço de Arcos e Caxias - Algés, Linda-a-Velha e Cruz Quebrada-Dafundo"
   metro_cascais_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_alges_linda_a_velha_e_cruz_quebrada_dafundo = MobilityMetroLink(k = 300.0)
   "Commuter corridor A9 CREL north (Loures, Odivelas, Vila Franca de Xira, Mafra and rest of country) into Barcarena, 9660.0 people/day by default"
-  gw_a9_crel_norte = MobilityGateway(inflow_daily = inflow_gw_a9_crel_norte)
+  gw_a9_crel_norte = MobilityGateway(inflow_daily = inflow_gw_a9_crel_norte, t_week = t_week)
   "Commuter corridor South bank via Lisbon (Ponte 25 de Abril / ferries, then A5, CRIL, Marginal) into Algés, Linda-a-Velha e Cruz Quebrada-Dafundo, 6198.0 people/day by default"
-  gw_south_bank = MobilityGateway(inflow_daily = inflow_gw_south_bank)
+  gw_south_bank = MobilityGateway(inflow_daily = inflow_gw_south_bank, t_week = t_week)
   "Commuter corridor commuters from Lisbon (modelled in the region) into Algés, Linda-a-Velha e Cruz Quebrada-Dafundo, 10475.0 people/day by default"
-  gwx_lisbon = MobilityGateway(inflow_daily = inflow_gwx_lisbon)
+  gwx_lisbon = MobilityGateway(inflow_daily = inflow_gwx_lisbon, t_week = t_week)
   "Commuter corridor commuters from Sintra (modelled in the region) into Barcarena, 12059.0 people/day by default"
-  gwx_sintra = MobilityGateway(inflow_daily = inflow_gwx_sintra)
+  gwx_sintra = MobilityGateway(inflow_daily = inflow_gwx_sintra, t_week = t_week)
   "Commuter corridor commuters from Cascais (modelled in the region) into Porto Salvo, 8583.0 people/day by default"
-  gwx_cascais = MobilityGateway(inflow_daily = inflow_gwx_cascais)
+  gwx_cascais = MobilityGateway(inflow_daily = inflow_gwx_cascais, t_week = t_week)
   "Commuter corridor commuters from Amadora (modelled in the region) into Barcarena, 4610.0 people/day by default"
-  gwx_amadora = MobilityGateway(inflow_daily = inflow_gwx_amadora)
+  gwx_amadora = MobilityGateway(inflow_daily = inflow_gwx_amadora, t_week = t_week)
   "Overnight collection route from Algés, Linda-a-Velha e Cruz Quebrada-Dafundo"
   route_alges_linda_a_velha_e_cruz_quebrada_dafundo = WasteCollectionRoute(k = 21.1)
   "Overnight collection route from Barcarena"

@@ -126,6 +126,7 @@ export RegionHeatwaveWeek__System
   var"h_service"::Float64 = 20
   # A mid-July week, Monday to Monday, 8 K hotter than each municipality's
   # climatological mean, the region-wide counterpart of `LisbonHeatwave`.
+  # Homes start at the cooling set point.
   var"model"::Union{Nothing, System} = DyadCity.RegionHeatwave(; name=:RegionHeatwave)
   __system::System = RegionHeatwaveWeek__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"dtmax"=var"dtmax", var"sample_dt"=var"sample_dt", var"h_service"=var"h_service")
 end

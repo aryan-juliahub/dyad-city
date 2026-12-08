@@ -40,8 +40,6 @@ component Parish
   parameter households::Real = 10100.0
   "Annual electricity consumption including HVAC (Wh/yr)"
   parameter E_annual::Real(units = "W.h") = 120e9
-  "Unused, kept so existing callers still compile: the HVAC energy removed from E_annual is households * e_hvac_household (1)"
-  parameter hvac_share::Real(units = "1") = 0.15
   "Annual HVAC electricity per household of the default BuildingStock in a typical Lisbon year (Wh/yr); BuildingsYearTest checks it"
   parameter e_hvac_household::Real(units = "W.h") = 666.3e3
   "Weekday evening peak of the base demand over its annual mean (1)"

@@ -263,7 +263,7 @@ function assemble(opts)
                 "rooftop_pv" => "17 MWp city estimate (DGEG self-consumption), split by households",
             ),
             "assumptions" => Dict(
-                "hvac_share" => "0.15 of parish E_annual is space heating/cooling, modelled by BuildingStock",
+                "hvac" => "BuildingStock models residential heating/cooling; Parish removes households x 666.3 kWh/yr of it from E_annual",
                 "f_out" => "per-parish resident employed / population, scaled so sum(f_out x residents) = jobs - in-commuters",
                 "battery" => "community battery 2 Wh per Wp of PV, rated at 0.5 W per Wp",
                 "substations" => "6 primary substations placed in plausible zones; hosts are estimates, not E-REDES data",
@@ -272,7 +272,6 @@ function assemble(opts)
         "city" => Dict(
             "population" => city["population_2021"],
             "households" => city["households_2021"],
-            "hvac_share" => 0.15,
             "kg_per_capita_day" => 284412e3 / 545796 / 365,
             "pv_total_Wp" => pv_total_Wp,
         ),
