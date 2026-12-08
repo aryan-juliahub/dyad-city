@@ -100,12 +100,26 @@ The extra keys a municipality file may carry are listed at the top of
   gateways. Lisbon's are reduced along `replaces_gateway` or
   `DEFAULT_REPLACES`, and the other files' synthetic `gwx_<origin>`
   gateways are set to zero. The origin's parishes send its commuters out
-  instead, through the `out_modelled` parameter, which is added to every
-  parish's `f_out` pro rata. They travel on `MobilityCommuterFlow`s, one per
-  (origin parish, destination parish): each origin-destination total from
-  the census is split over the `boundary_links` whose data list flows for
-  that pair, in proportion to those flows, so every pair carries exactly
-  its census figure and nothing passes through a third municipality.
+  instead, through the `out_modelled` parameter, which is added to each
+  parish's `f_out` by that parish's share of the out-commuters. They travel
+  on one `MobilityCommuterFlow` per origin-destination pair (`od_<origin>_to_<destination>`),
+  which carries exactly the census figure. It takes people from every origin
+  parish and delivers them to every destination parish (`od_flows` in the
+  generator):
+  - Origin parish i sends `F(o, d) x s(i, d) / sum_i s(i, d)`, where `s` is
+    the parish's own census count of residents working in `d`
+    (`commuting.by_municipality` in Oeiras, `commuting_2021.to_municipality`
+    in Amadora). Where no such count exists, `s` is the same for every
+    destination: `employed_out_of_municipality` in Cascais, else
+    `resident_employed` (Sintra, Lisbon).
+  - Destination parish j receives in proportion to its `jobs`.
+
+  Together these make a doubly constrained parish-to-parish matrix, `T(i, j)
+  = X(i, d) x jobs(j) / sum(jobs)`. Every flow shares one time profile, so a
+  parish only sees the sums of its row and column, and those are what the
+  flow's `w_a` and `w_b` hold. Each origin parish's target drops by exactly
+  what it sends, so inter-municipal commuters don't cross their home
+  municipality's roads.
   Gateways from unmodelled municipalities stay. The generator checks each
   file's `sum(jobs - f_out x residents)` against its gateway inflow. If they
   differ by more than 0.1 %, it rescales `f_out` and prints a warning (no

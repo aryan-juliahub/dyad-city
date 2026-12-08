@@ -100,18 +100,28 @@ relations
 end
 
 """
-Commuters from one parish to another in a different municipality, on the
-census origin-destination figure rather than a potential difference. It
-moves `daily * (a(t) - a(0))` people from `a` to `b`, with `a` the
-commuting activity of `MobilityDistrict` (`f_weekend` of it at weekends),
-so people are conserved exactly and the weekday 13:00 flow is the census
-figure. `transferred` is the net number of people moved from `a` to `b`.
+Commuters from one municipality to another, on the census
+origin-destination figure rather than a potential difference. It moves
+`daily * (a(t) - a(0))` people, with `a` the commuting activity of
+`MobilityDistrict` (`f_weekend` of it at weekends), out of the origin
+parishes `a[i]` in proportion to `w_a` and into the destination parishes
+`b[j]` in proportion to `w_b`. Both weight vectors are normalised here, so
+people are conserved exactly whatever their scale, and the weekday 13:00
+flow is the census figure. `transferred` is the net number of people moved.
 """
 component MobilityCommuterFlow
-  "Origin parish node"
-  a = MobilityPort()
-  "Destination parish node"
-  b = MobilityPort()
+  "Origin parish nodes"
+  a = [MobilityPort() for i in 1:n_a]
+  "Destination parish nodes"
+  b = [MobilityPort() for j in 1:n_b]
+  "Number of origin parishes"
+  structural parameter n_a::Integer = 1
+  "Number of destination parishes"
+  structural parameter n_b::Integer = 1
+  "Relative weight of each origin parish, e.g. its commuters per day (people/day)"
+  parameter w_a::Real[n_a] = fill(1.0, n_a)
+  "Relative weight of each destination parish, e.g. its jobs (people)"
+  parameter w_b::Real[n_b] = fill(1.0, n_b)
   "Commuters per weekday, one way (people/day)"
   parameter daily::Real = 1000.0
   "Time of day half the commuters have arrived (s)"
@@ -126,9 +136,13 @@ component MobilityCommuterFlow
   parameter t_week::Time = 0.0
   "Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017"
   parameter f_weekend::Real(units = "1") = 0.36
-  "Net flow from a to b (people/s)"
+  "Sum of the origin weights"
+  final parameter W_a::Real = sum(w_a)
+  "Sum of the destination weights"
+  final parameter W_b::Real = sum(w_b)
+  "Net flow from the origin to the destination (people/s)"
   variable n::PeopleFlowRate
-  "Net people moved from a to b since the start (people)"
+  "Net people moved from the origin to the destination since the start (people)"
   variable transferred::Real
   "Working-hours profile (1)"
   variable w::Real
@@ -142,7 +156,51 @@ relations
   weekend = 0.5 * (1 + tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))
   s = 1 - (1 - f_weekend) * weekend
   n = daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (time + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05)
-  a.n = n
-  b.n = -n
+  for i in 1:n_a
+    a[i].n = w_a[i] / W_a * n
+  end
+  for j in 1:n_b
+    b[j].n = -w_b[j] / W_b * n
+  end
   der(transferred) = n
+end
+
+"""
+Two origin and three destination districts with no roads, so each one's
+occupancy changes only through the flow. Districts hold `residents` with
+`f_out = 0` and no jobs, a constant target. At Monday 13:00 the commuting
+activity is a = 0.997347 and a(0) = 3.78e-5 (see `RegionWinterWeekTest`),
+so the flow has moved 1000 x (a - a(0)) = 997.309 people: the origins, weighted
+3:1, lose 747.982 and 249.327; the destinations, weighted 1:1:2, gain 249.327,
+249.327 and 498.655; the people total stays 5000.
+"""
+test component MobilityCommuterFlowTest
+  o1 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  o2 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  d1 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  d2 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  d3 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  od = MobilityCommuterFlow(daily = 1000.0, n_a = 2, n_b = 3, w_a = [3.0, 1.0], w_b = [1.0, 1.0, 2.0])
+  "People in the five districts (people)"
+  variable total::Real
+relations
+  connect(od.a[1], o1.port)
+  connect(od.a[2], o2.port)
+  connect(od.b[1], d1.port)
+  connect(od.b[2], d2.port)
+  connect(od.b[3], d3.port)
+  total = o1.N + o2.N + d1.N + d2.N + d3.N
+metadata {
+  "Dyad": {
+    "tests": {
+      "noon": {
+        "stop": 46800,
+        "atol": {"total": 1e-6, "o1.N": 0.01, "o2.N": 0.01, "d1.N": 0.01, "d3.N": 0.01, "od.transferred": 0.01},
+        "expect": {
+          "final": {"total": 5000.0, "o1.N": 252.018, "o2.N": 750.673, "d1.N": 1249.327, "d3.N": 1498.655, "od.transferred": 997.309}
+        }
+      }
+    }
+  }
+}
 end

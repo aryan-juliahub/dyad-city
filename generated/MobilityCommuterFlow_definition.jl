@@ -5,19 +5,25 @@
 
 
 @doc Markdown.doc"""
-   MobilityCommuterFlow(; name, daily, t_start, t_end, beta, T_day, t_week, f_weekend, __overrides)
+   MobilityCommuterFlow(; name, n_a, n_b, w_a, w_b, daily, t_start, t_end, beta, T_day, t_week, f_weekend, __overrides)
 
-Commuters from one parish to another in a different municipality, on the
-census origin-destination figure rather than a potential difference. It
-moves `daily * (a(t) - a(0))` people from `a` to `b`, with `a` the
-commuting activity of `MobilityDistrict` (`f_weekend` of it at weekends),
-so people are conserved exactly and the weekday 13:00 flow is the census
-figure. `transferred` is the net number of people moved from `a` to `b`.
+Commuters from one municipality to another, on the census
+origin-destination figure rather than a potential difference. It moves
+`daily * (a(t) - a(0))` people, with `a` the commuting activity of
+`MobilityDistrict` (`f_weekend` of it at weekends), out of the origin
+parishes `a[i]` in proportion to `w_a` and into the destination parishes
+`b[j]` in proportion to `w_b`. Both weight vectors are normalised here, so
+people are conserved exactly whatever their scale, and the weekday 13:00
+flow is the census figure. `transferred` is the net number of people moved.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
+| `n_a`         | Number of origin parishes                         | --  |   1 |
+| `n_b`         | Number of destination parishes                         | --  |   1 |
+| `w_a`         | Relative weight of each origin parish, e.g. its commuters per day (people/day)                         | --  |   fill(1.0, n_a) |
+| `w_b`         | Relative weight of each destination parish, e.g. its jobs (people)                         | --  |   fill(1.0, n_b) |
 | `daily`         | Commuters per weekday, one way (people/day)                         | --  |   1000.0 |
 | `t_start`         | Time of day half the commuters have arrived (s)                         | s  |   28800.0 |
 | `t_end`         | Time of day half the commuters have left (s)                         | s  |   64800.0 |
@@ -41,13 +47,13 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
-| `n`         | Net flow from a to b (people/s)                         | 1/s  |
-| `transferred`         | Net people moved from a to b since the start (people)                         | --  |
+| `n`         | Net flow from the origin to the destination (people/s)                         | 1/s  |
+| `transferred`         | Net people moved from the origin to the destination since the start (people)                         | --  |
 | `w`         | Working-hours profile (1)                         | --  |
 | `weekend`         | Smooth weekend indicator (1)                         | --  |
 | `s`         | Day-type factor: 1 on weekdays, f_weekend at weekends (1)                         | --  |
 """
-@component function MobilityCommuterFlow(; name = nothing, var"daily"=Float64(1000.0), var"t_start"=Float64(28800.0), var"t_end"=Float64(64800.0), var"beta"=Float64(4.0), var"T_day"=Float64(86400.0), var"t_week"=Float64(0.0), var"f_weekend"=0.36, __overrides = Dict{String, Any}())
+@component function MobilityCommuterFlow(; name = nothing, var"n_a"=1, var"n_b"=1, var"daily"=Float64(1000.0), var"t_start"=Float64(28800.0), var"t_end"=Float64(64800.0), var"beta"=Float64(4.0), var"T_day"=Float64(86400.0), var"t_week"=Float64(0.0), var"f_weekend"=0.36, var"w_a"=nothing, var"w_b"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -66,6 +72,8 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __bindings = Dict{Symbolics.SymbolicT, Symbolics.SymbolicT}()
 
   ### Keyword argument overrides
+  haskey(__overrides, "n_a") && (n_a = pop!(__overrides, "n_a"))
+  haskey(__overrides, "n_b") && (n_b = pop!(__overrides, "n_b"))
   haskey(__overrides, "daily") && (daily = pop!(__overrides, "daily"))
   haskey(__overrides, "t_start") && (t_start = pop!(__overrides, "t_start"))
   haskey(__overrides, "t_end") && (t_end = pop!(__overrides, "t_end"))
@@ -73,6 +81,12 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   haskey(__overrides, "T_day") && (T_day = pop!(__overrides, "T_day"))
   haskey(__overrides, "t_week") && (t_week = pop!(__overrides, "t_week"))
   haskey(__overrides, "f_weekend") && (f_weekend = pop!(__overrides, "f_weekend"))
+  haskey(__overrides, "w_a") && (w_a = pop!(__overrides, "w_a"))
+  haskey(__overrides, "w_b") && (w_b = pop!(__overrides, "w_b"))
+
+  ### Deferred keyword defaults (defaults referencing other keyword arguments)
+  isnothing(w_a) && (w_a = fill(1.0, n_a))
+  isnothing(w_b) && (w_b = fill(1.0, n_b))
 
   ### Structural Parameters (functions)
 
@@ -83,10 +97,18 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   ### Path Parameters (non-final)
 
   ### Final Parameters (declarations)
+  append!(__params, @parameters (W_a::Real), [description = "Sum of the origin weights", misc = "final"])
+  append!(__params, @parameters (W_b::Real), [description = "Sum of the destination weights", misc = "final"])
 
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
+  __local__w_a = w_a
+  append!(__params, @parameters (w_a[1:n_a]::Real), [description = "Relative weight of each origin parish, e.g. its commuters per day (people/day)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, w_a, __local__w_a)
+  __local__w_b = w_b
+  append!(__params, @parameters (w_b[1:n_b]::Real), [description = "Relative weight of each destination parish, e.g. its jobs (people)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, w_b, __local__w_b)
   __local__daily = daily
   append!(__params, @parameters (daily::Real), [description = "Commuters per weekday, one way (people/day)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, daily, __local__daily)
@@ -110,12 +132,14 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __dyad_seed_parameter!(__initial_conditions, __bindings, f_weekend, __local__f_weekend)
 
   ### Final Parameters (assignments)
+  __bindings[W_a] = sum(w_a)
+  __bindings[W_b] = sum(w_b)
 
   ### Final Path Parameters
 
   ### Variables (declarations)
-  append!(__vars, @variables (n(t)::Real), [description = "Net flow from a to b (people/s)"])
-  append!(__vars, @variables (transferred(t)::Real), [description = "Net people moved from a to b since the start (people)"])
+  append!(__vars, @variables (n(t)::Real), [description = "Net flow from the origin to the destination (people/s)"])
+  append!(__vars, @variables (transferred(t)::Real), [description = "Net people moved from the origin to the destination since the start (people)"])
   append!(__vars, @variables (w(t)::Real), [description = "Working-hours profile (1)"])
   append!(__vars, @variables (weekend(t)::Real), [description = "Smooth weekend indicator (1)"])
   append!(__vars, @variables (s(t)::Real), [description = "Day-type factor: 1 on weekdays, f_weekend at weekends (1)"])
@@ -141,8 +165,16 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __constants = Any[]
 
   ### Components
-  push!(__systems, @named a = DyadCity.MobilityPort())
-  push!(__systems, @named b = DyadCity.MobilityPort())
+  a = System[]
+  for i in 1:n_a
+    push!(a, DyadCity.MobilityPort(; name=Symbol("a", "⸺", i)))
+  end
+  append!(__systems, a)
+  b = System[]
+  for j in 1:n_b
+    push!(b, DyadCity.MobilityPort(; name=Symbol("b", "⸺", j)))
+  end
+  append!(__systems, b)
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -165,9 +197,15 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   push!(__eqs, weekend ~ 0.5 * (1 + tanh((cos(2 * pi * (t + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05)))
   push!(__eqs, s ~ 1 - (1 - f_weekend) * weekend)
   push!(__eqs, n ~ daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (t + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (t + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05))
-  push!(__eqs, a.n ~ n)
-  push!(__eqs, b.n ~ -n)
   push!(__eqs, ModelingToolkit.D_nounits(transferred) ~ n)
+
+  ### Control Structures
+  for i in 1:n_a
+    push!(__eqs, getproperty(a[i], :n) ~ w_a[i] / W_a * n)
+  end
+  for j in 1:n_b
+    push!(__eqs, getproperty(b[j], :n) ~ -w_b[j] / W_b * n)
+  end
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

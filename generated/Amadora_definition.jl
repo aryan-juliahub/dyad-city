@@ -33,7 +33,7 @@ and pressure violations are computed for the tests.
 | `V_band`         | Allowed relative deviation of bus voltages (1)                         | 1  |   0.1 |
 | `V_hv`         | Open-circuit voltage of the REN grid supply point (V)                         | V  |   60000.0 |
 | `R_gsp`         | Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff                         | Ω  |   0.0 |
-| `out_modelled`         | Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)                         | --  |   0.0 |
+| `out_modelled`         | Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)                         | --  |   0.0 |
 | `inflow_gw_odivelas`         | Commuters entering through Odivelas (Pontinha e Famoes border; IC16 / Estrada Militar) (people/day, negative = net outflow)                         | --  |   2182.0 |
 | `inflow_gw_loures`         | Commuters entering through Loures (via CRIL IC17 / Odivelas) (people/day, negative = net outflow)                         | --  |   1462.0 |
 | `inflow_gw_other_municipalities`         | Commuters entering through Rest of Portugal (Mafra, Vila Franca, Setubal peninsula, ...) via IC16 / CRIL (people/day, negative = net outflow)                         | --  |   5697.0 |
@@ -146,7 +146,7 @@ component. ([`WastePort`](@ref))
   append!(__params, @parameters (R_gsp::Real), [description = "Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, R_gsp, __local__R_gsp)
   __local__out_modelled = out_modelled
-  append!(__params, @parameters (out_modelled::Real), [description = "Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)"])
+  append!(__params, @parameters (out_modelled::Real), [description = "Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, out_modelled, __local__out_modelled)
   __local__inflow_gw_odivelas = inflow_gw_odivelas
   append!(__params, @parameters (inflow_gw_odivelas::Real), [description = "Commuters entering through Odivelas (Pontinha e Famoes border; IC16 / Estrada Militar) (people/day, negative = net outflow)"])
@@ -278,22 +278,22 @@ component. ([`WastePort`](@ref))
   push!(__systems, @named gsp = DyadCity.PowerSubstation(; V_nom=V_hv, R_int=R_gsp, __overrides = gsp_overrides))
   # Subcomponent aguas_livres of type DyadCity.Parish
   aguas_livres_overrides = __pop_subcomponent_overrides!(__overrides, "aguas_livres")
-  push!(__systems, @named aguas_livres = DyadCity.Parish(; population=Float64(37607), households=Float64(16689), E_annual=Float64(101565000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1722301), E_batt=Float64(3444603), P_batt=Float64(861151), Q_daily=Float64(6223), z=132.1, h0_water=167.94, jobs=Float64(10880.0), f_out=0.1438 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = aguas_livres_overrides))
+  push!(__systems, @named aguas_livres = DyadCity.Parish(; population=Float64(37607), households=Float64(16689), E_annual=Float64(101565000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1722301), E_batt=Float64(3444603), P_batt=Float64(861151), Q_daily=Float64(6223), z=132.1, h0_water=167.94, jobs=Float64(10880.0), f_out=0.1438 + out_modelled * 0.2167865 / 37607, kg_per_capita_day=1.122854, __overrides = aguas_livres_overrides))
   # Subcomponent alfragide of type DyadCity.Parish
   alfragide_overrides = __pop_subcomponent_overrides!(__overrides, "alfragide")
-  push!(__systems, @named alfragide = DyadCity.Parish(; population=Float64(16837), households=Float64(6639), E_annual=Float64(44258000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(685143), E_batt=Float64(1370287), P_batt=Float64(342572), Q_daily=Float64(2786), z=123.6, h0_water=168.42, jobs=Float64(5460.0), f_out=0.1475 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = alfragide_overrides))
+  push!(__systems, @named alfragide = DyadCity.Parish(; population=Float64(16837), households=Float64(6639), E_annual=Float64(44258000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(685143), E_batt=Float64(1370287), P_batt=Float64(342572), Q_daily=Float64(2786), z=123.6, h0_water=168.42, jobs=Float64(5460.0), f_out=0.1475 + out_modelled * 0.1072501 / 16837, kg_per_capita_day=1.122854, __overrides = alfragide_overrides))
   # Subcomponent encosta_do_sol of type DyadCity.Parish
   encosta_do_sol_overrides = __pop_subcomponent_overrides!(__overrides, "encosta_do_sol")
-  push!(__systems, @named encosta_do_sol = DyadCity.Parish(; population=Float64(27093), households=Float64(11247), E_annual=Float64(71940000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1160688), E_batt=Float64(2321376), P_batt=Float64(580344), Q_daily=Float64(4483), z=98.4, h0_water=168.59, jobs=Float64(7320.0), f_out=0.141 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = encosta_do_sol_overrides))
+  push!(__systems, @named encosta_do_sol = DyadCity.Parish(; population=Float64(27093), households=Float64(11247), E_annual=Float64(71940000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1160688), E_batt=Float64(2321376), P_batt=Float64(580344), Q_daily=Float64(4483), z=98.4, h0_water=168.59, jobs=Float64(7320.0), f_out=0.141 + out_modelled * 0.1478779 / 27093, kg_per_capita_day=1.122854, __overrides = encosta_do_sol_overrides))
   # Subcomponent falagueira_venda_nova of type DyadCity.Parish
   falagueira_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "falagueira_venda_nova")
-  push!(__systems, @named falagueira_venda_nova = DyadCity.Parish(; population=Float64(20788), households=Float64(9377), E_annual=Float64(57261000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(967705), E_batt=Float64(1935409), P_batt=Float64(483852), Q_daily=Float64(3440), z=Float64(107.0), h0_water=168.97, jobs=Float64(5350.0), f_out=0.1364 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = falagueira_venda_nova_overrides))
+  push!(__systems, @named falagueira_venda_nova = DyadCity.Parish(; population=Float64(20788), households=Float64(9377), E_annual=Float64(57261000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(967705), E_batt=Float64(1935409), P_batt=Float64(483852), Q_daily=Float64(3440), z=Float64(107.0), h0_water=168.97, jobs=Float64(5350.0), f_out=0.1364 + out_modelled * 0.1117838 / 20788, kg_per_capita_day=1.122854, __overrides = falagueira_venda_nova_overrides))
   # Subcomponent mina_de_agua of type DyadCity.Parish
   mina_de_agua_overrides = __pop_subcomponent_overrides!(__overrides, "mina_de_agua")
-  push!(__systems, @named mina_de_agua = DyadCity.Parish(; population=Float64(42961), households=Float64(17429), E_annual=Float64(114853000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1798669), E_batt=Float64(3597339), P_batt=Float64(899335), Q_daily=Float64(7109), z=194.5, h0_water=228.4, jobs=Float64(13250.0), f_out=0.153 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = mina_de_agua_overrides))
+  push!(__systems, @named mina_de_agua = DyadCity.Parish(; population=Float64(42961), households=Float64(17429), E_annual=Float64(114853000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1798669), E_batt=Float64(3597339), P_batt=Float64(899335), Q_daily=Float64(7109), z=194.5, h0_water=228.4, jobs=Float64(13250.0), f_out=0.153 + out_modelled * 0.2602064 / 42961, kg_per_capita_day=1.122854, __overrides = mina_de_agua_overrides))
   # Subcomponent venteira of type DyadCity.Parish
   venteira_overrides = __pop_subcomponent_overrides!(__overrides, "venteira")
-  push!(__systems, @named venteira = DyadCity.Parish(; population=Float64(26168), households=Float64(12158), E_annual=Float64(73704000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1254703), E_batt=Float64(2509406), P_batt=Float64(627352), Q_daily=Float64(4330), z=151.1, h0_water=223.92, jobs=Float64(8780.0), f_out=0.1452 + out_modelled / 171454.0, kg_per_capita_day=1.122854, __overrides = venteira_overrides))
+  push!(__systems, @named venteira = DyadCity.Parish(; population=Float64(26168), households=Float64(12158), E_annual=Float64(73704000000.0), t_week=t_week, T_in0=T_in0, P_peak=Float64(1254703), E_batt=Float64(2509406), P_batt=Float64(627352), Q_daily=Float64(4330), z=151.1, h0_water=223.92, jobs=Float64(8780.0), f_out=0.1452 + out_modelled * 0.1560953 / 26168, kg_per_capita_day=1.122854, __overrides = venteira_overrides))
   # Subcomponent se_venda_nova of type DyadCity.PowerHVSubstation
   se_venda_nova_overrides = __pop_subcomponent_overrides!(__overrides, "se_venda_nova")
   push!(__systems, @named se_venda_nova = DyadCity.PowerHVSubstation(; V_nom=V_nom, V_hv_nom=V_hv, __overrides = se_venda_nova_overrides))

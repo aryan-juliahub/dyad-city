@@ -18,7 +18,8 @@
 # to residents plus its gross in-commuters, and residents working elsewhere stay
 # home. In the region, commuters between modelled municipalities become
 # endogenous: the destination drops them from its gateways and the origin's
-# parishes send them out through `out_modelled` (added to f_out).
+# parishes send them out through `out_modelled` (added to each parish's f_out
+# by its share of the out-commuters, see `od_flows`).
 #
 # Extra keys a non-Lisbon file may carry on top of the Lisbon schema:
 #   meta.municipality (string or {name}), meta.component, meta.display_name
@@ -284,7 +285,7 @@ function region_plan(munis)
         push!(links, Link(kind, get(l, "name", "$(a[2]) - $(b[2])"), mode, cap, a, b, ab, ba, rep, rk))
     end
     F = commuter_matrix(munis, keys_)
-    routes = od_routes(munis, F, byk)
+    flows, out_share = od_flows(munis, F)
 
     # A gateway naming only modelled municipalities already stands for their commuters.
     covers(g, o) = !isempty(g["municipalities"]) && all(in(keys_), g["municipalities"]) && o in g["municipalities"]
@@ -370,92 +371,65 @@ function region_plan(munis)
     for (pid, ks) in plants, k in ks
         shared[k] || (hosts[pid] = k)
     end
-    return (; links, routes, synth, overrides, out_modelled, F, shared, hosts, byk)
+    return (; links, flows, out_share, synth, overrides, out_modelled, F, shared, hosts, byk)
 end
 
-"Per-destination (outbound) and per-origin (inbound) commuters a link data entry lists."
-function link_od(l, own, other)
-    cd = get(l, "commuters_daily", nothing)
-    if cd isa AbstractDict
-        tod(k) = Dict(munikey(m) => Float64(v) for (m, v) in get(cd, k, Dict()) if v isa Number)
-        return tod("outbound"), tod("inbound")
+"""
+Out-commuters of parish `p` to each modelled municipality, as data allow:
+its own census destinations (`commuting.by_municipality`,
+`commuting_2021.to_municipality`) when given, else one figure for every
+destination, `employed_out_of_municipality`, then `resident_employed`,
+then `population`. With `dests = nothing`, every destination the data list.
+"""
+function parish_out_seed(p, dests)
+    for (k1, k2) in (("commuting", "by_municipality"), ("commuting_2021", "to_municipality"))
+        c = get(get(p, k1, Dict()), k2, nothing)
+        c isa AbstractDict || continue
+        v = Dict{String,Float64}()
+        for (k, x) in c
+            x isa Number && (v[munikey(k)] = get(v, munikey(k), 0.0) + x)
+        end
+        return dests === nothing ? v : Dict(d => get(v, d, 0.0) for d in dests)
     end
-    ab, ba = link_flows(l)
-    return Dict(other => ab), Dict(other => ba)
+    e = Float64(get(p, "employed_out_of_municipality", get(p, "resident_employed", p["population"])))
+    return Dict(d => e for d in something(dests, ["all"]))
 end
 
-"Parish of municipality `mk` nearest to (lat, lon)."
-nearest_parish(byk, mk, lat, lon) = String(argmin(p -> haversine_m(lat, lon, p["lat"], p["lon"]), byk[mk].d["parishes"])["id"])
-
-ploc(byk, mk, pid) = (q = byk[mk].d["parishes"][parish_of(byk[mk], pid)]; (q["lat"], q["lon"]))
-
 """
-Routes for the census commuter matrix: each OD pair `F[(o, d)]` is split over
-the boundary links whose data list flows for it, in proportion to those flows
-(the origin's file first, else the destination's). A route runs from the
-link's parish in the origin to its parish in the destination: the link end,
-its corridor terminus or a `via` parish there, else the nearest parish. Pairs
-without link data take the closest pair of parishes. Routes are merged by
-(origin parish, destination parish); their totals equal `F` exactly.
+Parish-level census commuter flows, one per origin-destination pair with
+`F[(o, d)] > 0`. Origin parish i sends `X[i, d] = F[(o, d)] s[i, d] /
+sum_i s[i, d]` (s from `parish_out_seed`); destination parish j receives in
+proportion to its jobs. The parish-to-parish matrix is then the doubly
+constrained `T[i, j] = X[i, d] jobs[j] / sum(jobs)`; every flow shares one
+time profile, so a parish only feels its row and column sums, which the
+flow's `w_a` and `w_b` carry. `out_share[m][pid]` is parish pid's share of
+municipality m's out-commuters to the other modelled municipalities.
 """
-function od_routes(munis, F, byk)
-    keys_ = Set(m.key for m in munis)
-    # cand[(o, d, :out | :in)] = [(origin parish, destination parish, weight, name)]
-    cand = Dict{Tuple{String,String,Symbol},Vector{Tuple{String,String,Float64,String}}}()
-    function far_parish(l, m, mk_far, other_end)
-        t = get(l, "terminus", nothing)
-        if t isa AbstractDict && haskey(t, "municipality") && munikey(t["municipality"]) == mk_far &&
-           parish_of(byk[mk_far], t["parish"]) !== nothing
-            return String(t["parish"])
-        end
-        other_end[1] == mk_far && parish_of(byk[mk_far], other_end[2]) !== nothing && return other_end[2]
-        for v in get(l, "via", [])
-            parish_of(byk[mk_far], v) !== nothing && return String(v)
-        end
-        return nothing
-    end
+function od_flows(munis, F)
+    keys_ = [m.key for m in munis]
+    X = Dict{Tuple{String,String},Vector{Pair{String,Float64}}}()
+    out_share = Dict{String,Dict{String,Float64}}()
     for m in munis
-        for l in get(m.d, "boundary_links", [])
-            a = endpoint(l["from"], m.key, get(l, "from_municipality", nothing), byk)
-            b = endpoint(l["to"], m.key, get(l, "to_municipality", nothing), byk)
-            (a[1] == m.key && b[1] in keys_) || continue
-            parish_of(m, a[2]) === nothing && continue
-            outs, ins = link_od(l, m.key, b[1])
-            name = get(l, "name", "$(a[2]) - $(b[2])")
-            for (dk, v) in outs
-                (v > 0 && dk in keys_ && dk != m.key) || continue
-                fp = far_parish(l, m, dk, b)
-                fp === nothing && (fp = nearest_parish(byk, dk, ploc(byk, b[1], b[2])...))
-                push!(get!(cand, (m.key, dk, :out), []), (a[2], fp, v, name))
-            end
-            for (ok, v) in ins
-                (v > 0 && ok in keys_ && ok != m.key) || continue
-                fp = far_parish(l, m, ok, b)
-                fp === nothing && (fp = nearest_parish(byk, ok, ploc(byk, b[1], b[2])...))
-                push!(get!(cand, (ok, m.key, :in), []), (fp, a[2], v, name))
+        dests = [d for d in keys_ if get(F, (m.key, d), 0.0) > 0]
+        P = m.d["parishes"]
+        seeds = [parish_out_seed(p, dests) for p in P]
+        R = Dict(String(p["id"]) => 0.0 for p in P)
+        for d in dests
+            S = sum(s[d] for s in seeds)
+            S > 0 || error("$(m.key): no parish data for commuters to $d")
+            X[(m.key, d)] = [String(p["id"]) => F[(m.key, d)] * s[d] / S for (p, s) in zip(P, seeds)]
+            for (pid, v) in X[(m.key, d)]
+                R[pid] += v
             end
         end
+        tot = sum(values(R))
+        out_share[m.key] = Dict(k => tot > 0 ? v / tot : 0.0 for (k, v) in R)
     end
-    routes = Dict{Tuple{String,String,String,String},Tuple{Float64,Vector{String}}}()
-    for ((o, d), total) in sort(collect(F); by = first)
-        total > 0 || continue
-        c = get(cand, (o, d, :out), [])
-        isempty(c) && (c = get(cand, (o, d, :in), []))
-        if isempty(c)
-            po, pd = argmin(((p, q) for p in byk[o].d["parishes"] for q in byk[d].d["parishes"])) do (p, q)
-                haversine_m(p["lat"], p["lon"], q["lat"], q["lon"])
-            end
-            c = [(String(po["id"]), String(pd["id"]), 1.0, "nearest parishes")]
-        end
-        wsum = sum(x[3] for x in c)
-        for (op, dp, v, name) in c
-            k = (o, op, d, dp)
-            prev, names = get(routes, k, (0.0, String[]))
-            routes[k] = (prev + total * v / wsum, unique([names; name]))
-        end
-    end
-    return [(; o = k[1], op = k[2], d = k[3], dp = k[4], daily = v[1], names = v[2])
-            for (k, v) in sort(collect(routes); by = first)]
+    byk = Dict(m.key => m for m in munis)
+    flows = [(; o, d, daily = F[(o, d)], origin = X[(o, d)],
+                dest = [String(p["id"]) => Float64(p["jobs"]) for p in byk[d].d["parishes"]])
+             for (o, d) in sort(collect(keys(X)))]
+    return flows, out_share
 end
 
 # ---------------------------------------------------------------------------
@@ -566,6 +540,8 @@ function generate_muni(m::Muni, plan)
     gws = vcat(own_gateways(m), plan === nothing ? Dict{String,Any}[] : plan.synth[m.key])
     m.embedded || check_commuters!(m, gws)
     popM = Float64(sum(p["population"] for p in P))
+    seed_tot = Dict(p["id"] => sum(values(parish_out_seed(p, nothing))) for p in P)
+    oshare(p) = plan === nothing ? seed_tot[p["id"]] / sum(values(seed_tot)) : plan.out_share[m.key][p["id"]]
     display = get(get(d, "meta", Dict()), "display_name", m.key == "lisbon" ? "The city of Lisbon" : m.comp)
 
     # Water mains
@@ -656,7 +632,7 @@ function generate_muni(m::Muni, plan)
     w("  parameter V_hv::Voltage = $(fmt(gsp.V_hv))")
     w("  \"Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff\"")
     w("  parameter R_gsp::Resistance = $(fmt(gsp.R_th))")
-    w("  \"Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)\"")
+    w("  \"Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)\"")
     w("  parameter out_modelled::Real = 0.0")
     for g in gws
         w("  \"Commuters entering through $(g["name"]) (people/day, negative = net outflow)\"")
@@ -673,7 +649,7 @@ function generate_muni(m::Muni, plan)
         w("  $(p["id"]) = Parish(population = $(fmt(p["population"])), households = $(fmt(p["households"])), " *
           "E_annual = $(fmt(p["E_annual_MWh"] * 1e6)), t_week = t_week, T_in0 = T_in0, " *
           "P_peak = $(fmt(p["P_peak_Wp"])), E_batt = $(fmt(p["E_batt_Wh"])), P_batt = $(fmt(p["P_batt_W"])), " *
-          "Q_daily = $(fmt(p["Q_daily_m3"])), z = $(fmt(p["z"])), h0_water = $(fmt(round(h[pidx[p["id"]]]; digits = 2))), jobs = $(fmt(p["jobs"])), f_out = $(fmt(p["f_out"])) + out_modelled / $(fmt(popM)), " *
+          "Q_daily = $(fmt(p["Q_daily_m3"])), z = $(fmt(p["z"])), h0_water = $(fmt(round(h[pidx[p["id"]]]; digits = 2))), jobs = $(fmt(p["jobs"])), f_out = $(fmt(p["f_out"])) + out_modelled * $(fmt(oshare(p))) / $(fmt(p["population"])), " *
           "kg_per_capita_day = $(fmt(city["kg_per_capita_day"])))")
     end
     sf = pw["substation_feeder"]
@@ -937,10 +913,11 @@ function generate_region(munis, plan, gws_of, name, out)
     w("Power: each municipality's REN grid supply point gets a Thevenin resistance (2 % sag")
     w("at its estimated peak) and")
     w("$(length(pairs)) 60 kV interties join the supply points of neighbouring municipalities.")
-    w("Mobility: $(length(plan.routes)) `MobilityCommuterFlow`s carry the INE Censos 2021 commuters between")
-    w("modelled municipalities, each origin-destination total split over the boundary")
-    w("links that the data assign it to; the gateways they replace are zeroed or reduced,")
-    w("and gateways to unmodelled municipalities stay. Water stays per municipality.")
+    w("Mobility: $(length(plan.flows)) `MobilityCommuterFlow`s, one per origin-destination pair, carry the")
+    w("INE Censos 2021 commuters between modelled municipalities: out of every origin parish")
+    w("by its out-commuters (per-parish census destinations where the data have them) and")
+    w("into every destination parish by its jobs. The gateways they replace are zeroed or")
+    w("reduced, and gateways to unmodelled municipalities stay. Water stays per municipality.")
     w("Waste: ", isempty(shared_plants) ? "per municipality." :
         join(["$(v["plant"]["name"]) also serves " * join(v["munis"], ", ") *
               (haskey(plan.hosts, k) ? " (plant inside $(plan.hosts[k]))" : "") for (k, v) in sort(collect(shared_plants); by = first)], "; ") * ".")
@@ -968,12 +945,12 @@ function generate_region(munis, plan, gws_of, name, out)
         w("  \"60 kV intertie $(byk[a].comp) - $(byk[b].comp)\"")
         w("  tie_$(a)_$(b) = PowerTransmissionLine(length = $(fmt(round(L))), r_per_length = $(fmt(TIE_R_PER_M)), n_parallel = $(fmt(TIE_N_PARALLEL)))")
     end
-    fnames = String[]
-    for r in plan.routes
-        nm = "od_$(r.o)_to_$(r.d)_$(count(n -> startswith(n, "od_$(r.o)_to_$(r.d)_"), fnames) + 1)"
-        push!(fnames, nm)
-        w("  \"Commuters $(byk[r.o].comp) -> $(byk[r.d].comp), $(r.op) to $(r.dp) via $(join(r.names, "; "))\"")
-        w("  $nm = MobilityCommuterFlow(daily = $(fmt(round(r.daily; digits = 1))), t_week = t_week)")
+    fnames = ["od_$(r.o)_to_$(r.d)" for r in plan.flows]
+    vec(x) = "[" * join([fmt(round(v; digits = 1)) for v in x], ", ") * "]"
+    for (nm, r) in zip(fnames, plan.flows)
+        w("  \"Commuters $(byk[r.o].comp) -> $(byk[r.d].comp): from $(join(first.(r.origin), ", ")) to $(join(first.(r.dest), ", "))\"")
+        w("  $nm = MobilityCommuterFlow(daily = $(fmt(round(r.daily; digits = 1))), n_a = $(length(r.origin)), n_b = $(length(r.dest)), " *
+          "w_a = $(vec(last.(r.origin))), w_b = $(vec(last.(r.dest))), t_week = t_week)")
     end
     for (pid, v) in sort(collect(shared_plants); by = first)
         haskey(plan.hosts, pid) && continue
@@ -1014,9 +991,13 @@ function generate_region(munis, plan, gws_of, name, out)
         w("  connect(tie_$(a)_$(b).p, $(a).gsp.p)")
         w("  connect(tie_$(a)_$(b).n, $(b).gsp.p)")
     end
-    for (nm, r) in zip(fnames, plan.routes)
-        w("  connect($nm.a, $(r.o).$(r.op).people)")
-        w("  connect($nm.b, $(r.d).$(r.dp).people)")
+    for (nm, r) in zip(fnames, plan.flows)
+        for (i, (pid, _)) in enumerate(r.origin)
+            w("  connect($nm.a[$i], $(r.o).$pid.people)")
+        end
+        for (j, (pid, _)) in enumerate(r.dest)
+            w("  connect($nm.b[$j], $(r.d).$pid.people)")
+        end
     end
     for (pid, v) in sort(collect(shared_plants); by = first)
         sink = haskey(plan.hosts, pid) ? "$(plan.hosts[pid]).$pid.port" : "$pid.port"
@@ -1031,7 +1012,7 @@ function generate_region(munis, plan, gws_of, name, out)
     end
     for m in munis
         terms = String[]
-        for (nm, r) in zip(fnames, plan.routes)
+        for (nm, r) in zip(fnames, plan.flows)
             r.d == m.key && push!(terms, "+ $nm.transferred")
             r.o == m.key && push!(terms, "- $nm.transferred")
         end
@@ -1053,7 +1034,7 @@ function generate_region(munis, plan, gws_of, name, out)
     w("end")
     write(out, String(take!(io)))
     println("wrote ", out)
-    println("  interties ", length(pairs), ", commuter flows ", length(plan.routes), ", shared plants ", length(shared_plants))
+    println("  interties ", length(pairs), ", commuter flows ", length(plan.flows), ", shared plants ", length(shared_plants))
 end
 
 # ---------------------------------------------------------------------------
@@ -1093,6 +1074,15 @@ function print_expectations(munis, plan, gws_of)
     for m in munis, o in munis
         v = get(plan.F, (o.key, m.key), 0.0)
         v > 0 && println("  OD $(o.key) -> $(m.key): ", v, "/day, ", round(v * (a13 - a0); digits = 1), " by Monday 13:00")
+    end
+    for r in plan.flows
+        println("  flow $(r.o) -> $(r.d): ", r.daily, "/day over ", length(r.origin), " x ", length(r.dest), " parishes")
+    end
+    for m in munis, p in m.d["parishes"]
+        sh = plan.out_share[m.key][p["id"]]
+        sh > 0 && println("  out-commuters $(m.key).$(p["id"]): share ", round(sh; sigdigits = 7), " = ",
+                          round(sh * plan.out_modelled[m.key]; digits = 1), "/day; Monday 13:00 N_target ",
+                          round(p["population"] * (1 - p["f_out"] * a13) + p["jobs"] * a13 - sh * plan.out_modelled[m.key] * a13; digits = 2))
     end
     println("  region gateways net inflow ", G, "/day; Monday 13:00 people_present ", pop + G * (a13 - a0),
             ", people_target ", tgt, " (a13 = ", a13, ", a0 = ", a0, ")")
