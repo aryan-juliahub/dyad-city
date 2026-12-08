@@ -209,6 +209,6 @@ metadata {
 end
 
 analysis ParishPairTransient
-  extends TransientAnalysis(stop = 86400)
+  extends CityAnalysis(stop = 86400)
   model = ParishPairTest()
 end

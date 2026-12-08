@@ -114,13 +114,64 @@ metadata {
 }
 end
 
+"""
+Lisbon over one mid-January week (`LisbonWinterWeekTest`), reported as city
+indicators: peak load and when it happens, energy totals, crowding, water
+pressure and waste, with the conservation residuals.
+"""
 analysis LisbonWinterWeek
-  extends TransientAnalysis(stop = 604800)
+  extends CityAnalysis(stop = 604800)
   model = LisbonWinterWeekTest()
 end
 
+"""
+Lisbon on a mid-July Tuesday and Wednesday (`LisbonSummerDayTest`), reported as
+city indicators.
+"""
 analysis LisbonSummerDay
-  extends TransientAnalysis(stop = 172800)
+  extends CityAnalysis(stop = 172800)
   model = LisbonSummerDayTest()
 end
 
+"""
+A mid-July week, Monday to Monday, 8 K hotter than the climatological mean:
+afternoon highs near 36 C and nights that stay above 26 C.
+"""
+component LisbonHeatwave
+  city = Lisbon(day_of_year = 200.0, t_week = 0.0, T_in0 = 299.15, climate(T_mean = 298.61))
+end
+
+"""Lisbon through a heatwave week: how far evening cooling pushes the peak."""
+analysis LisbonHeatwaveWeek
+  extends CityAnalysis(stop = 604800)
+  model = LisbonHeatwave()
+end
+
+"""
+A mid-January week, Monday to Monday, 6 K colder than the climatological mean:
+daily lows near 3 C.
+"""
+component LisbonColdSnap
+  city = Lisbon(day_of_year = 15.0, t_week = 0.0, T_in0 = 290.15, climate(T_mean = 284.61))
+end
+
+"""Lisbon through a cold-snap week: heating load and the winter peak."""
+analysis LisbonColdSnapWeek
+  extends CityAnalysis(stop = 604800)
+  model = LisbonColdSnap()
+end
+
+"""
+The January week with the Alto Sao Joao primary substation, the most loaded one,
+out of service (N-1). Its internal resistance is raised to 1 kOhm, so it delivers
+almost nothing and the 10 kV mesh carries its parishes from the other five.
+"""
+component LisbonSubstationOutage
+  city = Lisbon(day_of_year = 15.0, t_week = 0.0, T_in0 = 291.65, se_alto_sao_joao(R_int = 1000.0))
+end
+
+"""Lisbon's January week under an N-1 contingency: substation loads, voltages and losses."""
+analysis LisbonSubstationOutageWeek
+  extends CityAnalysis(stop = 604800)
+  model = LisbonSubstationOutage()
+end

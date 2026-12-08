@@ -162,6 +162,6 @@ metadata {
 end
 
 analysis WasteDemoNightTransient
-  extends TransientAnalysis(stop = 172800)
+  extends FocusedTransient(stop = 172800, plot_vars = "Waste in bins (kg): smm.M, benfica.M, marvila.M; Waste at the plant (kg): plant.S")
   model = WasteDemoNight()
 end

@@ -158,6 +158,6 @@ metadata {
 end
 
 analysis MobilityDemoCommuteTransient
-  extends TransientAnalysis(stop = 86400)
+  extends FocusedTransient(stop = 86400, plot_vars = "People present: lumiar.N, avenidas.N, arroios.N; Commuters in from the A1: a1.C; Crowding (1): lumiar.crowding, avenidas.crowding, arroios.crowding")
   model = MobilityDemoCommute()
 end

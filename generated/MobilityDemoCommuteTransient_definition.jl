@@ -5,8 +5,8 @@
 
 
 using DyadInterface
-using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
-@component function MobilityDemoCommuteTransient__System(; name = nothing, var"alg"=ODEAlg.Auto(), var"start"=0, var"stop"=86400, var"abstol"=0.000001, var"reltol"=0.000001, var"saveat"=0, var"dtmax"=0, var"tstops"=[], var"automatic_discontinuity_detection"=false, var"optimize"=OptimizationLevel.Aggressive(), var"progress"=true, var"respecialize"=false, var"specialization"=SpecializationLevel.Despecialize(), var"verbose"=DEVerbosity.Standard(), var"log_file"="", __overrides = Dict{String, Any}())
+using DyadCity: AbstractFocusedTransientSpec, FocusedTransientSpec
+@component function MobilityDemoCommuteTransient__System(; name = nothing, var"alg"=ODEAlg.Auto(), var"start"=0, var"stop"=86400, var"abstol"=0.000001, var"reltol"=0.000001, var"dtmax"=0, var"plot_vars"="People present: lumiar.N, avenidas.N, arroios.N; Commuters in from the A1: a1.C; Crowding (1): lumiar.crowding, avenidas.crowding, arroios.crowding", __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -30,16 +30,8 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   haskey(__overrides, "stop") && (stop = pop!(__overrides, "stop"))
   haskey(__overrides, "abstol") && (abstol = pop!(__overrides, "abstol"))
   haskey(__overrides, "reltol") && (reltol = pop!(__overrides, "reltol"))
-  haskey(__overrides, "saveat") && (saveat = pop!(__overrides, "saveat"))
   haskey(__overrides, "dtmax") && (dtmax = pop!(__overrides, "dtmax"))
-  haskey(__overrides, "tstops") && (tstops = pop!(__overrides, "tstops"))
-  haskey(__overrides, "automatic_discontinuity_detection") && (automatic_discontinuity_detection = pop!(__overrides, "automatic_discontinuity_detection"))
-  haskey(__overrides, "optimize") && (optimize = pop!(__overrides, "optimize"))
-  haskey(__overrides, "progress") && (progress = pop!(__overrides, "progress"))
-  haskey(__overrides, "respecialize") && (respecialize = pop!(__overrides, "respecialize"))
-  haskey(__overrides, "specialization") && (specialization = pop!(__overrides, "specialization"))
-  haskey(__overrides, "verbose") && (verbose = pop!(__overrides, "verbose"))
-  haskey(__overrides, "log_file") && (log_file = pop!(__overrides, "log_file"))
+  haskey(__overrides, "plot_vars") && (plot_vars = pop!(__overrides, "plot_vars"))
 
   ### Structural Parameters (functions)
 
@@ -55,50 +47,26 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
 
   ### Symbolic Parameters
   __local__alg = alg
-  append!(__params, @parameters (alg::ODEAlg.Type))
+  append!(__params, @parameters (alg::ODEAlg.Type), [description = "ODE solver"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, alg, __local__alg)
   __local__start = start
-  append!(__params, @parameters (start::Float64))
+  append!(__params, @parameters (start::Float64), [description = "Start time (s)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, start, __local__start)
   __local__stop = stop
-  append!(__params, @parameters (stop::Float64))
+  append!(__params, @parameters (stop::Float64), [description = "Stop time (s)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, stop, __local__stop)
   __local__abstol = abstol
-  append!(__params, @parameters (abstol::Float64))
+  append!(__params, @parameters (abstol::Float64), [description = "Absolute solver tolerance"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, abstol, __local__abstol)
   __local__reltol = reltol
-  append!(__params, @parameters (reltol::Float64))
+  append!(__params, @parameters (reltol::Float64), [description = "Relative solver tolerance"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, reltol, __local__reltol)
-  __local__saveat = saveat
-  append!(__params, @parameters (saveat::Float64))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, saveat, __local__saveat)
   __local__dtmax = dtmax
-  append!(__params, @parameters (dtmax::Float64))
+  append!(__params, @parameters (dtmax::Float64), [description = "Maximum solver step, 0 for no limit (s)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, dtmax, __local__dtmax)
-  __local__tstops = tstops
-  append!(__params, @parameters (tstops::Array{Float64, 1}))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, tstops, __local__tstops)
-  __local__automatic_discontinuity_detection = automatic_discontinuity_detection
-  append!(__params, @parameters (automatic_discontinuity_detection::Bool))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, automatic_discontinuity_detection, __local__automatic_discontinuity_detection)
-  __local__optimize = optimize
-  append!(__params, @parameters (optimize::OptimizationLevel.Type))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, optimize, __local__optimize)
-  __local__progress = progress
-  append!(__params, @parameters (progress::Bool))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, progress, __local__progress)
-  __local__respecialize = respecialize
-  append!(__params, @parameters (respecialize::Bool))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, respecialize, __local__respecialize)
-  __local__specialization = specialization
-  append!(__params, @parameters (specialization::SpecializationLevel.Type))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, specialization, __local__specialization)
-  __local__verbose = verbose
-  append!(__params, @parameters (verbose::DEVerbosity.Type))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, verbose, __local__verbose)
-  __local__log_file = log_file
-  append!(__params, @parameters (log_file::String))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, log_file, __local__log_file)
+  __local__plot_vars = plot_vars
+  append!(__params, @parameters (plot_vars::String), [description = "Variables to plot: panels separated by ';', each 'Title: var, var'"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, plot_vars, __local__plot_vars)
 
   ### Final Parameters (assignments)
 
@@ -133,30 +101,29 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
 end
 export MobilityDemoCommuteTransient__System
 
-@kwdef struct MobilityDemoCommuteTransient__Spec <: AbstractTransientAnalysisSpec
+@kwdef struct MobilityDemoCommuteTransient__Spec <: AbstractFocusedTransientSpec
   name::Symbol = :MobilityDemoCommuteTransient
   __overrides::Dict{SymbolicT, SymbolicT} = Dict{SymbolicT, SymbolicT}()
+  # ODE solver
   var"alg"::ODEAlg.Type = ODEAlg.Auto()
+  # Start time (s)
   var"start"::Float64 = 0
+  # Stop time (s)
   var"stop"::Float64 = 86400
+  # Absolute solver tolerance
   var"abstol"::Float64 = 0.000001
+  # Relative solver tolerance
   var"reltol"::Float64 = 0.000001
-  var"saveat"::Float64 = 0
+  # Maximum solver step, 0 for no limit (s)
   var"dtmax"::Float64 = 0
-  var"tstops"::Array{Float64, 1} = []
-  var"automatic_discontinuity_detection"::Bool = false
-  var"optimize"::OptimizationLevel.Type = OptimizationLevel.Aggressive()
-  var"progress"::Bool = true
-  var"respecialize"::Bool = false
-  var"specialization"::SpecializationLevel.Type = SpecializationLevel.Despecialize()
-  var"verbose"::DEVerbosity.Type = DEVerbosity.Standard()
-  var"log_file"::String = ""
+  # Variables to plot: panels separated by ';', each 'Title: var, var'
+  var"plot_vars"::String = "People present: lumiar.N, avenidas.N, arroios.N; Commuters in from the A1: a1.C; Crowding (1): lumiar.crowding, avenidas.crowding, arroios.crowding"
   # Morning commute in north-central Lisbon: Lumiar (residential), Avenidas
   # Novas (jobs hub) and Arroios, two roads, the Amarela metro line
   # (Lumiar to Campo Grande to Avenidas Novas) and the A1 North corridor.
   # `total` is the people stock of the city: it must stay at the residents.
   var"model"::Union{Nothing, System} = DyadCity.MobilityDemoCommute(; name=:MobilityDemoCommute)
-  __system::System = MobilityDemoCommuteTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file")
+  __system::System = MobilityDemoCommuteTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"dtmax"=var"dtmax", var"plot_vars"=var"plot_vars")
 end
 
 function __dyad_base_analysis_spec(spec::MobilityDemoCommuteTransient__Spec)
@@ -164,8 +131,8 @@ function __dyad_base_analysis_spec(spec::MobilityDemoCommuteTransient__Spec)
   no_namespace_model = toggle_namespacing(spec.model, false)
   
   merge!(overrides, spec.__overrides)
-  TransientAnalysisSpec(;
-    name=spec.name, overrides, __system=spec.__system, var"alg"=spec.var"alg", var"start"=spec.var"start", var"stop"=spec.var"stop", var"abstol"=spec.var"abstol", var"reltol"=spec.var"reltol", var"saveat"=spec.var"saveat", var"dtmax"=spec.var"dtmax", var"tstops"=spec.var"tstops", var"automatic_discontinuity_detection"=spec.var"automatic_discontinuity_detection", var"optimize"=spec.var"optimize", var"progress"=spec.var"progress", var"respecialize"=spec.var"respecialize", var"specialization"=spec.var"specialization", var"verbose"=spec.var"verbose", var"log_file"=spec.var"log_file", var"model"=spec.var"model"
+  FocusedTransientSpec(;
+    name=spec.name, overrides, __system=spec.__system, var"alg"=spec.var"alg", var"start"=spec.var"start", var"stop"=spec.var"stop", var"abstol"=spec.var"abstol", var"reltol"=spec.var"reltol", var"dtmax"=spec.var"dtmax", var"plot_vars"=spec.var"plot_vars", var"model"=spec.var"model"
   )
 end
 

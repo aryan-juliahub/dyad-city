@@ -149,7 +149,7 @@ metadata {
 end
 
 analysis WaterDemoNetworkTransient
-  extends TransientAnalysis(stop = 172800)
+  extends FocusedTransient(stop = 172800, plot_vars = "Reservoir level (m): reservoir.level; Pressure head (m): lumiar.p, olivais.p, smm.p; Delivered flow (m3/s): lumiar.q, olivais.q, smm.q")
   model = WaterDemoNetwork()
 end
 
@@ -179,6 +179,6 @@ metadata {
 end
 
 analysis WaterDemoLowPressureTransient
-  extends TransientAnalysis(stop = 86400)
+  extends FocusedTransient(stop = 86400, plot_vars = "Pressure head (m): parish.p; Delivered flow (m3/s): parish.q")
   model = WaterDemoLowPressure()
 end
