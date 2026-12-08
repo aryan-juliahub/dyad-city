@@ -127,13 +127,16 @@ export LisbonSummerDay__System
   # Lisbon over two mid-July days (day 200), Tuesday and Wednesday.
   # 
   # Expected values, worked out by hand from data/lisbon.json:
-  # - base electricity: (sum of E_annual - households x 666.3 kWh) / 8760 h
-  #   x 48 h / (1 - 0.1 x 0.285277), the weekday level of PowerDemandProfile:
-  #   55.10 TJ;
-  # - net electricity: base + HVAC - PV. HVAC from the buildings demo
+  # - base electricity: (sum of E_annual - households x 666.5 kWh - services
+  #   HVAC 141,517 MWh) / 8760 h x 48 h / (1 - 0.1 x 0.285277), the weekday
+  #   level of PowerDemandProfile: 52.22 TJ;
+  # - net electricity: base + HVAC - PV. Housing HVAC from the buildings demo
   #   (10.0 W per household in mid-July, only the 17.2 % of homes with air
-  #   conditioning cool: 2.4 MW, 0.42 TJ); PV from 17 MWp x 7.62 kWh/m^2/day
-  #   x 0.96 x 0.91 hot-cell derating x 2 days = 0.23 GWh. About 54.7 TJ;
+  #   conditioning cool: 2.4 MW, 0.42 TJ). Services HVAC: 11.2 M m^2 of
+  #   air-conditioned floor removing about 40 W/m^2 (occupants, lights, sun)
+  #   for 12 plant hours at an EER near 3.9, 0.12 kWh/m^2 a weekday: 2.7 GWh,
+  #   9.7 TJ. PV from 17 MWp x 7.62 kWh/m^2/day x 0.96 x 0.91 hot-cell
+  #   derating x 2 days = 0.23 GWh. About 61.5 TJ;
   # - water, waste, people and the balances as in the winter week.
   var"model"::Union{Nothing, System} = DyadCity.LisbonSummerDayTest(; name=:LisbonSummerDayTest)
   __system::System = LisbonSummerDay__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"dtmax"=var"dtmax", var"sample_dt"=var"sample_dt", var"h_service"=var"h_service")

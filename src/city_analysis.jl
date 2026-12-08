@@ -189,6 +189,8 @@ const PARISH_VARS = [
     "M_bins" => (:bins, :M), "M_generated" => (:bins, :M_generated),
     "V_store" => (:storage, :V), "SoC" => (:battery, :SoC),
     "DH" => (:stock, :DH), "T_ac" => (:stock, :T_ac), "T_noac" => (:stock, :T_noac),
+    "P_hvac_res" => (:P_hvac_res,), "P_hvac_svc" => (:P_hvac_svc,),
+    "Q_unmet" => (:Q_heat_unmet,), "T_svc" => (:T_svc,),
 ]
 
 const PARISH_PARAMS = ["population" => :population, "jobs" => :jobs, "z" => :z,
@@ -301,7 +303,7 @@ function city_data(spec::CityAnalysisSpec, tr)
         city[key] = vec(sample(sol, ts, [s]))
     end
     for (key, m) in parish
-        key in ("head", "fill", "T_in", "v", "SoC", "DH", "T_ac", "T_noac") && continue
+        key in ("head", "fill", "T_in", "v", "SoC", "DH", "T_ac", "T_noac", "T_svc") && continue
         city[key] = vec(sum(m; dims = 2))
     end
     for (key, (_, m)) in groups
@@ -355,6 +357,17 @@ function kpis(d::CityData)
             add("Peak heating/cooling load", maximum(d.city["P_hvac"]) / 1e6, "MW",
                 clock(d, t[argmax(d.city["P_hvac"])]))
             add("Heating/cooling energy", trapz(t, d.city["P_hvac"]) / 3.6e12, "GWh")
+        end
+        for (k, label) in (("P_hvac_res", "homes"), ("P_hvac_svc", "services"))
+            has(d, k) || continue
+            y = d.city[k]
+            add("Peak heating/cooling load, $(label)", maximum(y) / 1e6, "MW", clock(d, t[argmax(y)]))
+            add("Heating/cooling energy, $(label)", trapz(t, y) / 3.6e12, "GWh")
+        end
+        if has(d, "Q_unmet")
+            y = d.city["Q_unmet"]
+            add("Peak unmet home heating (heat beyond installed capacity)", maximum(y) / 1e6, "MW", clock(d, t[argmax(y)]))
+            add("Unmet home heating", trapz(t, y) / 3.6e9, "MWh")
         end
         comfort_kpis!(add, d)
         if has(d, "P_pv")
@@ -527,6 +540,9 @@ function parish_summary(d::CityData)
         "peak_P_net_MW" => r3(col("P_net", y -> maximum(y) / 1e6)),
         "E_net_MWh" => r3(E_net),
         "E_hvac_MWh" => r3(col("P_hvac", y -> trapz(t, y) / 3.6e9)),
+        "E_hvac_services_MWh" => r3(col("P_hvac_svc", y -> trapz(t, y) / 3.6e9)),
+        "peak_hvac_services_MW" => r3(col("P_hvac_svc", y -> maximum(y) / 1e6)),
+        "unmet_heating_MWh" => r3(col("Q_unmet", y -> trapz(t, y) / 3.6e9)),
         "comfort_degree_hours" => r3(col("DH", y -> y[end] - y[1])),
         "max_T_no_ac_C" => r3(col("T_noac", y -> maximum(y) - 273.15)),
         "min_T_no_ac_C" => r3(col("T_noac", y -> minimum(y) - 273.15)),
@@ -564,6 +580,8 @@ function municipality_summary(d::CityData)
         (municipality = m, parishes = count(sel), residents = sum(pop), jobs = sum(d.params["jobs"][sel]),
             peak_P_net_MW = r4(maximum(P) / 1e6), peak_P_net_when = clock(d, t[argmax(P)]),
             E_net_GWh = r4(E / 3.6e12), E_hvac_GWh = r4(trapz(t, tot("P_hvac")) / 3.6e12),
+            E_hvac_services_GWh = r4(trapz(t, tot("P_hvac_svc")) / 3.6e12),
+            peak_hvac_services_MW = r4(maximum(tot("P_hvac_svc")) / 1e6),
             pv_share_pct = r4(100 * Epv / (E + Epv)),
             peak_people = round(maximum(N)), peak_people_when = clock(d, t[argmax(N)]),
             max_people_per_resident = r4(maximum(ratio)),
@@ -575,6 +593,7 @@ end
 function city_timeseries(d::CityData)
     df = DataFrame("t_h" => (d.t .- d.t[1]) ./ 3600)
     for (k, unit, scale, off) in (("P_base", "MW", 1e-6, 0.0), ("P_hvac", "MW", 1e-6, 0.0),
+        ("P_hvac_res", "MW", 1e-6, 0.0), ("P_hvac_svc", "MW", 1e-6, 0.0), ("Q_unmet", "MW", 1e-6, 0.0),
         ("P_pv", "MW", 1e-6, 0.0), ("P_net", "MW", 1e-6, 0.0),
         ("substation_P", "MW", 1e-6, 0.0), ("feeder_loss", "MW", 1e-6, 0.0),
         ("N", "people", 1.0, 0.0), ("gateway_C", "people", 1.0, 0.0),
@@ -604,7 +623,7 @@ const MUNI_COLORS = Dict("Lisbon" => "#257de0", "Sintra" => "#00b894", "Cascais"
     "Oeiras" => "#6a4ce2", "Amadora" => "#008a17")
 
 """One colour per quantity; none of them is a municipality colour."""
-const ROLE = (hvac = "#f47230", pv = "#f2a600", base = "#9db4cf", outside = "#ec4647",
+const ROLE = (hvac = "#f47230", svc = "#b03a00", pv = "#f2a600", base = "#9db4cf", outside = "#ec4647",
     between = "#8c564b", bins = "#0f9fb4", plant = "#a8326e", noac = "#a0522d", ac = "#1f3a93")
 
 """Colours for members of a group (reservoirs, substations, parishes) in a single city."""
@@ -801,6 +820,7 @@ function power_panel(d)
         maybe(whole(d), series(d, "P_net", 1e-6), INK),
         maybe("Substation supply", multi(d) ? nothing : series(d, "substation_P", 1e-6), NEUTRAL; style = :dot),
         maybe("Heating/cooling", series(d, "P_hvac", 1e-6), ROLE.hvac),
+        maybe("Heating/cooling, services", series(d, "P_hvac_svc", 1e-6), ROLE.svc),
         maybe("Rooftop PV", multi(d) ? nothing : series(d, "P_pv", 1e-6), ROLE.pv)); per_muni(d, "P_net", 1e-6)])
 end
 
@@ -887,10 +907,12 @@ function figure(d::CityData, kind::Symbol)
         z = zeros(length(x))
         base = something(series(d, "P_base", 1e-6), z)
         hvac = something(series(d, "P_hvac", 1e-6), z)
+        svc = something(series(d, "P_hvac_svc", 1e-6), z)
         pv = something(series(d, "P_pv", 1e-6), z)
         stack = Panel("Demand stack (MW): base and heating/cooling above zero, rooftop PV below, net demand in black", lines(
             Line("Base load", base, ROLE.base; fill_to = z),
-            Line("Heating/cooling", base .+ hvac, ROLE.hvac; fill_to = base),
+            Line("Heating/cooling, services", base .+ svc, ROLE.svc; fill_to = base),
+            Line("Heating/cooling, homes", base .+ hvac, ROLE.hvac; fill_to = base .+ svc),
             Line("Rooftop PV", -pv, ROLE.pv; fill_to = z),
             maybe(whole(d), series(d, "P_net", 1e-6), INK)))
         subs = multi(d) && haskey(d.groups, "substation_P") ?

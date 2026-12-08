@@ -3,13 +3,17 @@ Lisbon over one mid-January week, Monday 00:00 to Monday 00:00.
 
 Expected values, worked out by hand from data/lisbon.json:
 - base electricity: (sum of E_annual 2,874,699 MWh - 242,143 households x
-  666.3 kWh of housing-stock HVAC) x 168 h / 8760 h = 187.33 TJ, exact over
+  666.5 kWh of housing-stock HVAC - 559,800 jobs x 20 m^2 x 12.64 kWh of
+  services HVAC = 141,517 MWh) x 168 h / 8760 h = 177.56 TJ, exact over
   a whole week because PowerDemandProfile is normalised to a weekly mean
   of 1;
-- net electricity: base + HVAC - PV. HVAC from the buildings demo
+- net electricity: base + HVAC - PV. Housing HVAC from the buildings demo
   (285.1 W per household in mid-January x 242,143 households = 69.0 MW,
-  41.8 TJ a week); PV from 17 MWp x 2.23 kWh/m^2/day (PVGIS January)
-  x 0.96 inverter x 1.03 cold-cell gain = 0.26 GWh. About 228.1 TJ;
+  41.8 TJ a week). Services HVAC is under 1 TJ: in January occupants,
+  lights and sun cover the daytime losses, so the plant only warms the
+  buildings up on weekday mornings. PV from 17 MWp x 2.23 kWh/m^2/day
+  (PVGIS January) x 0.96 inverter x 1.03 cold-cell gain = 0.26 GWh.
+  About 219 TJ;
 - water: every parish fully served, so 7 x 153,367 m^3;
 - waste: 7 x 545,796 residents x 1.42766 kg;
 - the commuting activity is a = s(t) w(t): w the working-hours profile,
@@ -68,8 +72,8 @@ metadata {
         },
         "expect": {
           "final": {
-            "city.E_base": 1.8733329e14,
-            "city.E_net": 2.281e14,
+            "city.E_base": 1.7755942e14,
+            "city.E_net": 2.189e14,
             "city.V_served": 1073569.0,
             "city.waste_generated": 5454476.7,
             "city.people_total": 545796.0,
@@ -90,13 +94,16 @@ end
 Lisbon over two mid-July days (day 200), Tuesday and Wednesday.
 
 Expected values, worked out by hand from data/lisbon.json:
-- base electricity: (sum of E_annual - households x 666.3 kWh) / 8760 h
-  x 48 h / (1 - 0.1 x 0.285277), the weekday level of PowerDemandProfile:
-  55.10 TJ;
-- net electricity: base + HVAC - PV. HVAC from the buildings demo
+- base electricity: (sum of E_annual - households x 666.5 kWh - services
+  HVAC 141,517 MWh) / 8760 h x 48 h / (1 - 0.1 x 0.285277), the weekday
+  level of PowerDemandProfile: 52.22 TJ;
+- net electricity: base + HVAC - PV. Housing HVAC from the buildings demo
   (10.0 W per household in mid-July, only the 17.2 % of homes with air
-  conditioning cool: 2.4 MW, 0.42 TJ); PV from 17 MWp x 7.62 kWh/m^2/day
-  x 0.96 x 0.91 hot-cell derating x 2 days = 0.23 GWh. About 54.7 TJ;
+  conditioning cool: 2.4 MW, 0.42 TJ). Services HVAC: 11.2 M m^2 of
+  air-conditioned floor removing about 40 W/m^2 (occupants, lights, sun)
+  for 12 plant hours at an EER near 3.9, 0.12 kWh/m^2 a weekday: 2.7 GWh,
+  9.7 TJ. PV from 17 MWp x 7.62 kWh/m^2/day x 0.96 x 0.91 hot-cell
+  derating x 2 days = 0.23 GWh. About 61.5 TJ;
 - water, waste, people and the balances as in the winter week.
 """
 test component LisbonSummerDayTest
@@ -117,8 +124,8 @@ metadata {
         },
         "expect": {
           "final": {
-            "city.E_base": 5.5095546e13,
-            "city.E_net": 5.47e13,
+            "city.E_base": 5.2221009e13,
+            "city.E_net": 6.13e13,
             "city.V_served": 306734.0,
             "city.waste_generated": 1558421.9,
             "city.people_total": 545796.0,
@@ -156,8 +163,9 @@ end
 
 """
 A mid-July week, Monday to Monday, 8 K hotter than the climatological mean:
-afternoon highs near 36 C and nights that stay above 26 C. Only the 17 % of
-homes with air conditioning can cool; the rest overheat, which the
+afternoon highs near 36 C and nights that stay above 26 C. Offices and shops
+are air-conditioned and set a midday peak above the January one. Only the
+17 % of homes with air conditioning can cool; the rest overheat, which the
 comfort degree-hours report. Homes start at the cooling set point, so the
 heatwave, not the initial state, drives what follows.
 """
@@ -174,7 +182,8 @@ end
 """
 A mid-January week, Monday to Monday, 6 K colder than the climatological mean:
 daily lows near 3 C. Heat pumps lose COP as it gets colder and the
-electric heaters in homes without one run longer. Homes start at the
+electric heaters in homes without one run longer; `Q_heat_unmet` reports
+any heat the installed heaters cannot deliver. Homes start at the
 heating set point, so the cold, not the initial state, drives the load.
 """
 component LisbonColdSnap

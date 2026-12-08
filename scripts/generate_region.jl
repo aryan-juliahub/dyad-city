@@ -1043,7 +1043,13 @@ end
 wprof(t; t_start = 28800.0, t_end = 64800.0, beta = 4.0, T = 86400.0) =
     0.5 * (1 + tanh(beta * (cos(2π * (t - 0.5 * (t_start + t_end)) / T) - cos(π * (t_end - t_start) / T))))
 
-const E_HVAC_HOUSEHOLD = 666.3e3   # Wh/yr, Parish.e_hvac_household
+const E_HVAC_HOUSEHOLD = 666.5e3   # Wh/yr, Parish.e_hvac_household
+const A_JOB_AC = 20.0              # m^2 per job, Parish.a_job_ac
+const E_HVAC_SERVICES = 12.64e3    # Wh/m^2/yr, Parish.e_hvac_services
+
+"DGEG 2023 'Não doméstico' + 'Edifícios do Estado' per municipality (MWh), dgeg-ect-2023.xlsx."
+const E_SERVICES_DGEG = Dict("lisbon" => 1_903_370, "sintra" => 306_777, "cascais" => 283_243,
+                             "oeiras" => 356_790, "amadora" => 176_970)
 
 "Commuting activity of `MobilityGateway`/`MobilityDistrict` at time `t` (s since Monday 00:00)."
 function activity(t; f_weekend = 0.36)
@@ -1053,7 +1059,8 @@ end
 
 function print_expectations(munis, plan, gws_of)
     P = vcat([m.d["parishes"] for m in munis]...)
-    E = (sum(p["E_annual_MWh"] for p in P) * 1e6 - sum(p["households"] for p in P) * E_HVAC_HOUSEHOLD) * 3600
+    E_svc = sum(p["jobs"] for p in P) * A_JOB_AC * E_HVAC_SERVICES
+    E = (sum(p["E_annual_MWh"] for p in P) * 1e6 - sum(p["households"] for p in P) * E_HVAC_HOUSEHOLD - E_svc) * 3600
     Q = sum(p["Q_daily_m3"] for p in P)
     pop = sum(p["population"] for p in P)
     W = sum(p["population"] * m.d["city"]["kg_per_capita_day"] for m in munis for p in m.d["parishes"])
@@ -1067,6 +1074,14 @@ function print_expectations(munis, plan, gws_of)
     println("  population ", pop, ", households ", sum(p["households"] for p in P))
     println("  E_base week ", E * 168 / 8760, " J; two weekdays ", E * 48 / 8760 / (1 - 0.1 * 0.285277), " J")
     println("  V_served per day ", Q, " m^3; waste per day ", W, " kg")
+    println("  services HVAC carved from the base: ", E_svc / 1e6, " MWh/yr")
+    for m in munis
+        Ps = m.d["parishes"]
+        e = sum(p["jobs"] for p in Ps) * A_JOB_AC * E_HVAC_SERVICES / 1e6
+        worst = maximum(p -> p["jobs"] * A_JOB_AC * E_HVAC_SERVICES / (p["E_annual_MWh"] * 1e6 - p["households"] * E_HVAC_HOUSEHOLD), Ps)
+        println("    $(m.key): ", round(e), " MWh/yr = ", round(100 * e / E_SERVICES_DGEG[m.key]; digits = 1),
+                " % of DGEG non-domestic + state; largest share of a parish's base ", round(100 * worst; digits = 1), " %")
+    end
     for m in munis
         net = sum((get(plan.F, (o.key, m.key), 0.0) for o in munis); init = 0.0) - plan.out_modelled[m.key]
         println("  people_in_$(m.key) at Monday 13:00 = ", net, " x (a13 - a0) = ", net * (a13 - a0))

@@ -18,6 +18,6 @@ __dyad_run_test_case!(
   params=Dict{String, Any}(),
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
-  expected_final=Tuple[(m -> m.E_kWh, "E_kWh", 666.3, 1, 1e-5)],
+  expected_final=Tuple[(m -> m.E_kWh, "E_kWh", 666.5, 1, 1e-5)],
   signals=Tuple[],
 )

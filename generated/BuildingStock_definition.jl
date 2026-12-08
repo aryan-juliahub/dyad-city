@@ -13,6 +13,8 @@ Households are split by equipment, using the INE/DGEG/ADENE household energy
 survey ICESD 2020. A share `f_ac` owns reversible split air conditioners
 (heat pumps) that both heat and cool; the rest has no cooling and heats with
 portable heaters, of which a share `f_heat_elec` of the heat is electric.
+`Q_heat_max` is the electric heater capacity of those homes, so all their
+heaters together deliver at most `Q_heat_max / f_heat_elec`.
 Each group is one lumped heat capacity losing heat to the outdoor air
 through a conductance, with gains from occupants, appliances and sun, and a
 proportional controller with smooth saturation at the installed capacity.
@@ -24,7 +26,9 @@ Carnot COP across the lift between indoor and outdoor air plus `dT_hx` on
 each heat exchanger, scaled so the COP equals `COP` at the EN 14511 rating
 points (7 degC outdoor / 20 degC indoor heating, 35 degC / 27 degC cooling).
 Heat that the equipment cannot deliver shows as indoor temperature drift:
-`DH` accumulates household-mean degree-hours outside the comfort band.
+`DH` accumulates household-mean degree-hours outside the comfort band, and
+`Q_unmet` is the steady heat needed to hold `T_heat_set` beyond the installed
+capacity, summed over both groups.
 
 Homes start at `T_in0`, moved to where their controller already delivers
 the load at time 0 when `T_in0` lies inside the band the equipment holds,
@@ -42,7 +46,7 @@ zero.
 | `T_cool_set`         | Cooling set point (K), 25.5 degC                         | K  |   298.65 |
 | `COP`         | Heat-pump COP at the EN 14511 rating points, stock average of older split units (1)                         | --  |   3.0 |
 | `K_per_household`         | Controller gain per household (W/K)                         | W/K  |   5000.0 |
-| `Q_heat_max`         | Heating capacity per household without a heat pump (W): ICESD 2020 electric heaters, 1.6 per user home x 2 kW, over the homes without one                         | W  |   2040.0 |
+| `Q_heat_max`         | Electric heater capacity per household without a heat pump (W): ICESD 2020, 1.6 heaters per user home x 2 kW, over the homes without one                         | W  |   2040.0 |
 | `Q_cool_max`         | Heat-pump capacity per air-conditioned household (W): ICESD 2020, 2.0 units per home x 3.5 kW                         | W  |   7000.0 |
 | `f_ac`         | Share of households with air conditioning (1): ICESD 2020, 32.7 % cool x (45.4 % reversible + 7.3 % cooling-only units)                         | 1  |   0.172 |
 | `f_heat_elec`         | Electric share of the heat delivered in homes without a heat pump (1): ICESD 2020 electricity over non-biomass heating energy                         | 1  |   0.405 |
@@ -81,6 +85,7 @@ zero.
 | `COP_cool`         | Heat-pump COP in cooling at the current outdoor temperature (1)                         | --  |
 | `dT_discomfort`         | Household-mean distance below or above the comfort band (K)                         | K  |
 | `DH`         | Household-mean degree-hours outside the comfort band since the start (K.h)                         | K.h  |
+| `Q_unmet`         | Heat needed to hold the heating set point beyond the installed capacity, whole stock (W)                         | W  |
 | `T_heat_floor`         | Indoor temperature at which heating would just cover the current heat loss (K)                         | K  |
 | `T_cool_ceiling`         | Indoor temperature at which cooling would just cover the current heat gain (K)                         | K  |
 """
@@ -134,6 +139,7 @@ zero.
   ### Path Parameters (non-final)
 
   ### Final Parameters (declarations)
+  append!(__params, @parameters (Q_heat_all::Real), [description = "Heating capacity of all fuels per household without a heat pump (W)", misc = "final"])
   append!(__params, @parameters (eta_heat::Real), [description = "Carnot fraction of the heat pumps in heating (1)", misc = "final"])
   append!(__params, @parameters (eta_cool::Real), [description = "Carnot fraction of the heat pumps in cooling (1)", misc = "final"])
 
@@ -162,7 +168,7 @@ zero.
   append!(__params, @parameters (K_per_household::Real), [description = "Controller gain per household (W/K)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, K_per_household, __local__K_per_household)
   __local__Q_heat_max = Q_heat_max
-  append!(__params, @parameters (Q_heat_max::Real), [description = "Heating capacity per household without a heat pump (W): ICESD 2020 electric heaters, 1.6 per user home x 2 kW, over the homes without one"])
+  append!(__params, @parameters (Q_heat_max::Real), [description = "Electric heater capacity per household without a heat pump (W): ICESD 2020, 1.6 heaters per user home x 2 kW, over the homes without one"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, Q_heat_max, __local__Q_heat_max)
   __local__Q_cool_max = Q_cool_max
   append!(__params, @parameters (Q_cool_max::Real), [description = "Heat-pump capacity per air-conditioned household (W): ICESD 2020, 2.0 units per home x 3.5 kW"])
@@ -205,6 +211,7 @@ zero.
   __dyad_seed_parameter!(__initial_conditions, __bindings, eps, __local__eps)
 
   ### Final Parameters (assignments)
+  __bindings[Q_heat_all] = Q_heat_max / f_heat_elec
   __bindings[eta_heat] = COP * (293.15 + dT_hx - (280.15 - dT_hx)) / (293.15 + dT_hx)
   __bindings[eta_cool] = COP * (308.15 + dT_hx - (300.15 - dT_hx)) / (300.15 - dT_hx)
 
@@ -228,6 +235,7 @@ zero.
   append!(__vars, @variables (COP_cool(t)::Real), [description = "Heat-pump COP in cooling at the current outdoor temperature (1)"])
   append!(__vars, @variables (dT_discomfort(t)::Real), [description = "Household-mean distance below or above the comfort band (K)"])
   append!(__vars, @variables (DH(t)::Real), [description = "Household-mean degree-hours outside the comfort band since the start (K.h)"])
+  append!(__vars, @variables (Q_unmet(t)::Real), [description = "Heat needed to hold the heating set point beyond the installed capacity, whole stock (W)"])
   append!(__vars, @variables (T_heat_floor(t)::Real), [description = "Indoor temperature at which heating would just cover the current heat loss (K)"])
   append!(__vars, @variables (T_cool_ceiling(t)::Real), [description = "Indoor temperature at which cooling would just cover the current heat gain (K)"])
 
@@ -271,6 +279,9 @@ zero.
   __ovr_DH = pop!(__overrides, "DH", nothing); isnothing(__ovr_DH) || push!(__eqs, DH ~ __ovr_DH)
   __ovr_DH__initial = pop!(__overrides, "DH.initial", nothing); isnothing(__ovr_DH__initial) || (__initial_conditions[DH] = __ovr_DH__initial)
   __ovr_DH__guess = pop!(__overrides, "DH.guess", nothing)
+  __ovr_Q_unmet = pop!(__overrides, "Q_unmet", nothing); isnothing(__ovr_Q_unmet) || push!(__eqs, Q_unmet ~ __ovr_Q_unmet)
+  __ovr_Q_unmet__initial = pop!(__overrides, "Q_unmet.initial", nothing); isnothing(__ovr_Q_unmet__initial) || (__initial_conditions[Q_unmet] = __ovr_Q_unmet__initial)
+  __ovr_Q_unmet__guess = pop!(__overrides, "Q_unmet.guess", nothing)
   __ovr_T_heat_floor = pop!(__overrides, "T_heat_floor", nothing); isnothing(__ovr_T_heat_floor) || push!(__eqs, T_heat_floor ~ __ovr_T_heat_floor)
   __ovr_T_heat_floor__initial = pop!(__overrides, "T_heat_floor.initial", nothing); isnothing(__ovr_T_heat_floor__initial) || (__initial_conditions[T_heat_floor] = __ovr_T_heat_floor__initial)
   __ovr_T_heat_floor__guess = pop!(__overrides, "T_heat_floor.guess", nothing)
@@ -300,6 +311,7 @@ zero.
   isnothing(__ovr_COP_cool__guess) || (__guesses[COP_cool] = __ovr_COP_cool__guess)
   isnothing(__ovr_dT_discomfort__guess) || (__guesses[dT_discomfort] = __ovr_dT_discomfort__guess)
   isnothing(__ovr_DH__guess) || (__guesses[DH] = __ovr_DH__guess)
+  isnothing(__ovr_Q_unmet__guess) || (__guesses[Q_unmet] = __ovr_Q_unmet__guess)
   isnothing(__ovr_T_heat_floor__guess) || (__guesses[T_heat_floor] = __ovr_T_heat_floor__guess)
   isnothing(__ovr_T_cool_ceiling__guess) || (__guesses[T_cool_ceiling] = __ovr_T_cool_ceiling__guess)
 
@@ -314,10 +326,10 @@ zero.
   ### Equations
   push!(__eqs, u_heat ~ K_per_household * (T_heat_set - T_ac) / Q_cool_max)
   push!(__eqs, u_cool ~ K_per_household * (T_ac - T_cool_set) / Q_cool_max)
-  push!(__eqs, u_heat_noac ~ K_per_household * (T_heat_set - T_noac) / Q_heat_max)
+  push!(__eqs, u_heat_noac ~ K_per_household * (T_heat_set - T_noac) / Q_heat_all)
   push!(__eqs, Q_hp ~ households * f_ac * Q_cool_max * 0.5 * (u_heat + sqrt(u_heat ^ 2 + eps ^ 2) - (u_heat - 1) - sqrt((u_heat - 1) ^ 2 + eps ^ 2)))
   push!(__eqs, Q_cool ~ households * f_ac * Q_cool_max * 0.5 * (u_cool + sqrt(u_cool ^ 2 + eps ^ 2) - (u_cool - 1) - sqrt((u_cool - 1) ^ 2 + eps ^ 2)))
-  push!(__eqs, Q_heat_noac ~ households * (1 - f_ac) * Q_heat_max * 0.5 * (u_heat_noac + sqrt(u_heat_noac ^ 2 + eps ^ 2) - (u_heat_noac - 1) - sqrt((u_heat_noac - 1) ^ 2 + eps ^ 2)))
+  push!(__eqs, Q_heat_noac ~ households * (1 - f_ac) * Q_heat_all * 0.5 * (u_heat_noac + sqrt(u_heat_noac ^ 2 + eps ^ 2) - (u_heat_noac - 1) - sqrt((u_heat_noac - 1) ^ 2 + eps ^ 2)))
   push!(__eqs, Q_heat ~ Q_hp + Q_heat_noac)
   push!(__eqs, C_per_household * ModelingToolkit.D_nounits(T_ac) ~ (UA_per_household + UA_vent * 0.25 * (1 + tanh(T_ac - T_amb)) * (1 + tanh(T_ac - T_vent))) * (T_amb - T_ac) + Q_int + A_sol * G + (Q_hp - Q_cool) / (households * f_ac))
   push!(__eqs, C_per_household * ModelingToolkit.D_nounits(T_noac) ~ (UA_per_household + UA_vent * 0.25 * (1 + tanh(T_noac - T_amb)) * (1 + tanh(T_noac - T_vent))) * (T_amb - T_noac) + Q_int + A_sol * G + Q_heat_noac / (households * (1 - f_ac)))
@@ -327,6 +339,7 @@ zero.
   push!(__eqs, T_in ~ f_ac * T_ac + (1 - f_ac) * T_noac)
   push!(__eqs, dT_discomfort ~ f_ac * (0.5 * (T_comfort_min - T_ac + sqrt((T_comfort_min - T_ac) ^ 2 + 0.0001)) + 0.5 * (T_ac - T_comfort_max + sqrt((T_ac - T_comfort_max) ^ 2 + 0.0001))) + (1 - f_ac) * (0.5 * (T_comfort_min - T_noac + sqrt((T_comfort_min - T_noac) ^ 2 + 0.0001)) + 0.5 * (T_noac - T_comfort_max + sqrt((T_noac - T_comfort_max) ^ 2 + 0.0001))))
   push!(__eqs, ModelingToolkit.D_nounits(DH) ~ dT_discomfort / 3600)
+  push!(__eqs, Q_unmet ~ households * (f_ac * 0.5 * (UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G - Q_cool_max + sqrt((UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G - Q_cool_max) ^ 2 + 1)) + (1 - f_ac) * 0.5 * (UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G - Q_heat_all + sqrt((UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G - Q_heat_all) ^ 2 + 1))))
   push!(__eqs, T_heat_floor ~ T_heat_set - 0.5 * (UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G + sqrt((UA_per_household * (T_heat_set - T_amb) - Q_int - A_sol * G) ^ 2 + 1)) / K_per_household)
   push!(__eqs, T_cool_ceiling ~ T_cool_set + 0.5 * (Q_int + A_sol * G - UA_per_household * (T_cool_set - T_amb) + sqrt((Q_int + A_sol * G - UA_per_household * (T_cool_set - T_amb)) ^ 2 + 1)) / K_per_household)
 

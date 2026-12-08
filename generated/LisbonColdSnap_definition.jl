@@ -9,7 +9,8 @@
 
 A mid-January week, Monday to Monday, 6 K colder than the climatological mean:
 daily lows near 3 C. Heat pumps lose COP as it gets colder and the
-electric heaters in homes without one run longer. Homes start at the
+electric heaters in homes without one run longer; `Q_heat_unmet` reports
+any heat the installed heaters cannot deliver. Homes start at the
 heating set point, so the cold, not the initial state, drives the load.
 """
 @component function LisbonColdSnap(; name = nothing, __overrides = Dict{String, Any}())

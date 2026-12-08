@@ -14,13 +14,15 @@ Expected values, worked out by hand from data/lisbon.json,
 data/sintra.json, data/cascais.json, data/oeiras.json and
 data/amadora.json; the generator prints these sums:
 - base electricity: (sum of E_annual 5,730,510 MWh - 628,414 households
-  x 666.3 kWh of housing-stock HVAC = 5,311,798 MWh) x 168 h / 8760 h
-  = 366.73 TJ, exact over a week;
-- net electricity: base + HVAC - PV. Lisbon alone 228.1 TJ (see
+  x 666.5 kWh of housing-stock HVAC - 874,205 jobs x 20 m^2 x 12.64 kWh
+  of services HVAC = 220,999 MWh, i.e. 5,090,673 MWh) x 168 h / 8760 h
+  = 351.47 TJ, exact over a week;
+- net electricity: base + HVAC - PV. Lisbon alone about 219 TJ (see
   `LisbonWinterWeekTest`). The other four: base (2,855,811 MWh - 386,271
-  households x 666.3 kWh) x 168 / 8760 = 179.4 TJ; HVAC 386,271
-  households x 285.1 W x 604,800 s = 66.6 TJ; PV 66.6 MWp x 2.23
-  kWh/m^2/day x 0.99 x 7 days = 3.7 TJ. About 470 TJ; Cascais's cooler
+  households x 666.5 kWh - 79,482 MWh of services HVAC) x 168 / 8760
+  = 173.9 TJ; housing HVAC 386,271 households x 285.1 W x 604,800 s
+  = 66.6 TJ; services HVAC under 0.3 TJ, as in Lisbon; PV 66.6 MWp x 2.23
+  kWh/m^2/day x 0.99 x 7 days = 3.7 TJ. About 455 TJ; Cascais's cooler
   climate shifts the HVAC part by a few per cent, hence rtol 0.03;
 - water: every parish fully served, so 7 x 321,058 m^3;
 - waste: 7 x 2,093,976 kg (residents x per-capita rate, per municipality);
