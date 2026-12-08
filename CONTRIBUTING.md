@@ -86,7 +86,7 @@ dyad compile .
 
 When a data file changes, update the expected values in
 `dyad/region_analyses.dyad` from the sums the generator prints
-(`region expectations`, `people_in_*`).
+(`region expectations`, `net_commuters_into_*`).
 
 The extra keys a municipality file may carry are listed at the top of
 `scripts/generate_region.jl`. How the region is put together:

@@ -22,7 +22,7 @@ __dyad_run_test_case!(
     (m -> m.region.people_present, "region.people_present", 1727895.5, 1, 1e-5),
     (m -> m.region.people_target, "region.people_target", 1727918.6, 1e-5, 0.0001),
     (m -> m.region.people_total, "region.people_total", 1488638, 0.1, 1e-5),
-    (m -> m.region.people_in_lisbon, "region.people_in_lisbon", 103642.4, 1, 1e-5),
+    (m -> m.region.net_commuters_into_lisbon, "region.net_commuters_into_lisbon", 103642.4, 1, 1e-5),
     (m -> m.region.od_sintra_to_lisbon.transferred, "region.od_sintra_to_lisbon.transferred", 52103.4, 1, 1e-5),
     (m -> m.region.sintra.colares.district.N_target, "region.sintra.colares.district.N_target", 9027.35, 0.1, 1e-5),
     (m -> m.region.oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.district.N_target, "region.oeiras.alges_linda_a_velha_e_cruz_quebrada_dafundo.district.N_target", 43753.73, 0.1, 1e-5),

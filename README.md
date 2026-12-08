@@ -106,6 +106,9 @@ which write [`results/`](results/).
 | ☀️ | Rooftop PV share of demand, region, July Tuesday and Wednesday (61 MW peak) | **3.4 %** |
 | 💧 | Lowest pressure head over the week (Benfica; minimum is 20 m) | **29.9 m** |
 
+Peaks are read every 15 minutes, as the `KPITable` artifact reads them. The solution between samples
+agrees to within 1 MW: the Lisbon heatwave peak reaches 605 MW at Friday 11:57.
+
 For scale, the source data put Lisbon's real peak at 500–650 MW. No published municipal figure exists.
 E-REDES 2025 substation loads put Lisbon's summer peak at 1.03 × its winter peak and the other four at
 0.66–0.82 ×. The model's air-conditioned offices and shops make Lisbon peak at midday in a heatwave

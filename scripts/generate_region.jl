@@ -1137,7 +1137,7 @@ function generate_region(munis, plan, gws_of, name, out, wp)
         ("waste_balance", "Mass", "Waste generated plus external deliveries minus waste in bins, bunkers and processed (kg)"),
     ]
     for m in munis
-        push!(vars, ("people_in_$(m.key)", "Real", "Net commuters moved into $(m.comp) from the other modelled municipalities (people)"))
+        push!(vars, ("net_commuters_into_$(m.key)", "Real", "Net commuters moved into $(m.comp) from the other modelled municipalities (people)"))
     end
     for (v, t, doc) in vars
         w("  \"$doc\"")
@@ -1174,7 +1174,7 @@ function generate_region(munis, plan, gws_of, name, out, wp)
             r.o == m.key && push!(terms, "- $nm.transferred")
         end
         isempty(terms) && push!(terms, "+ 0")
-        w("  people_in_$(m.key) = ", lstrip(join(terms, " "), ['+', ' ']))
+        w("  net_commuters_into_$(m.key) = ", lstrip(join(terms, " "), ['+', ' ']))
     end
     ties = ["tie_$(a)_$(b)" for (a, b) in pairs]
     w("  P_loss = ", msum("P_loss"), isempty(ties) ? "" : " + " * join(["$t.P_loss" for t in ties], " + "))
@@ -1241,7 +1241,7 @@ function print_expectations(munis, plan, gws_of)
     end
     for m in munis
         net = sum((get(plan.F, (o.key, m.key), 0.0) for o in munis); init = 0.0) - plan.out_modelled[m.key]
-        println("  people_in_$(m.key) at Monday 13:00 = ", net, " x (a13 - a0) = ", net * (a13 - a0))
+        println("  net_commuters_into_$(m.key) at Monday 13:00 = ", net, " x (a13 - a0) = ", net * (a13 - a0))
     end
     for m in munis, o in munis
         v = get(plan.F, (o.key, m.key), 0.0)

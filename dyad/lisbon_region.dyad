@@ -131,15 +131,15 @@ component LisbonRegion
   "Waste generated plus external deliveries minus waste in bins, bunkers and processed (kg)"
   variable waste_balance::Mass
   "Net commuters moved into Lisbon from the other modelled municipalities (people)"
-  variable people_in_lisbon::Real
+  variable net_commuters_into_lisbon::Real
   "Net commuters moved into Sintra from the other modelled municipalities (people)"
-  variable people_in_sintra::Real
+  variable net_commuters_into_sintra::Real
   "Net commuters moved into Cascais from the other modelled municipalities (people)"
-  variable people_in_cascais::Real
+  variable net_commuters_into_cascais::Real
   "Net commuters moved into Oeiras from the other modelled municipalities (people)"
-  variable people_in_oeiras::Real
+  variable net_commuters_into_oeiras::Real
   "Net commuters moved into Amadora from the other modelled municipalities (people)"
-  variable people_in_amadora::Real
+  variable net_commuters_into_amadora::Real
 relations
   connect(tie_amadora_lisbon.p, amadora.gsp.p)
   connect(tie_amadora_lisbon.n, lisbon.gsp.p)
@@ -574,11 +574,11 @@ relations
   people_present = lisbon.people_present + sintra.people_present + cascais.people_present + oeiras.people_present + amadora.people_present
   people_target = lisbon.people_target + sintra.people_target + cascais.people_target + oeiras.people_target + amadora.people_target
   waste_generated = lisbon.waste_generated + sintra.waste_generated + cascais.waste_generated + oeiras.waste_generated + amadora.waste_generated
-  people_in_lisbon = od_amadora_to_lisbon.transferred + od_cascais_to_lisbon.transferred - od_lisbon_to_amadora.transferred - od_lisbon_to_cascais.transferred - od_lisbon_to_oeiras.transferred - od_lisbon_to_sintra.transferred + od_oeiras_to_lisbon.transferred + od_sintra_to_lisbon.transferred
-  people_in_sintra = od_amadora_to_sintra.transferred + od_cascais_to_sintra.transferred + od_lisbon_to_sintra.transferred + od_oeiras_to_sintra.transferred - od_sintra_to_amadora.transferred - od_sintra_to_cascais.transferred - od_sintra_to_lisbon.transferred - od_sintra_to_oeiras.transferred
-  people_in_cascais = od_amadora_to_cascais.transferred - od_cascais_to_amadora.transferred - od_cascais_to_lisbon.transferred - od_cascais_to_oeiras.transferred - od_cascais_to_sintra.transferred + od_lisbon_to_cascais.transferred + od_oeiras_to_cascais.transferred + od_sintra_to_cascais.transferred
-  people_in_oeiras = od_amadora_to_oeiras.transferred + od_cascais_to_oeiras.transferred + od_lisbon_to_oeiras.transferred - od_oeiras_to_amadora.transferred - od_oeiras_to_cascais.transferred - od_oeiras_to_lisbon.transferred - od_oeiras_to_sintra.transferred + od_sintra_to_oeiras.transferred
-  people_in_amadora = - od_amadora_to_cascais.transferred - od_amadora_to_lisbon.transferred - od_amadora_to_oeiras.transferred - od_amadora_to_sintra.transferred + od_cascais_to_amadora.transferred + od_lisbon_to_amadora.transferred + od_oeiras_to_amadora.transferred + od_sintra_to_amadora.transferred
+  net_commuters_into_lisbon = od_amadora_to_lisbon.transferred + od_cascais_to_lisbon.transferred - od_lisbon_to_amadora.transferred - od_lisbon_to_cascais.transferred - od_lisbon_to_oeiras.transferred - od_lisbon_to_sintra.transferred + od_oeiras_to_lisbon.transferred + od_sintra_to_lisbon.transferred
+  net_commuters_into_sintra = od_amadora_to_sintra.transferred + od_cascais_to_sintra.transferred + od_lisbon_to_sintra.transferred + od_oeiras_to_sintra.transferred - od_sintra_to_amadora.transferred - od_sintra_to_cascais.transferred - od_sintra_to_lisbon.transferred - od_sintra_to_oeiras.transferred
+  net_commuters_into_cascais = od_amadora_to_cascais.transferred - od_cascais_to_amadora.transferred - od_cascais_to_lisbon.transferred - od_cascais_to_oeiras.transferred - od_cascais_to_sintra.transferred + od_lisbon_to_cascais.transferred + od_oeiras_to_cascais.transferred + od_sintra_to_cascais.transferred
+  net_commuters_into_oeiras = od_amadora_to_oeiras.transferred + od_cascais_to_oeiras.transferred + od_lisbon_to_oeiras.transferred - od_oeiras_to_amadora.transferred - od_oeiras_to_cascais.transferred - od_oeiras_to_lisbon.transferred - od_oeiras_to_sintra.transferred + od_sintra_to_oeiras.transferred
+  net_commuters_into_amadora = - od_amadora_to_cascais.transferred - od_amadora_to_lisbon.transferred - od_amadora_to_oeiras.transferred - od_amadora_to_sintra.transferred + od_cascais_to_amadora.transferred + od_lisbon_to_amadora.transferred + od_oeiras_to_amadora.transferred + od_sintra_to_amadora.transferred
   P_loss = lisbon.P_loss + sintra.P_loss + cascais.P_loss + oeiras.P_loss + amadora.P_loss + tie_amadora_lisbon.P_loss + tie_amadora_oeiras.P_loss + tie_amadora_sintra.P_loss + tie_cascais_oeiras.P_loss + tie_cascais_sintra.P_loss + tie_lisbon_oeiras.P_loss + tie_oeiras_sintra.P_loss
   E_balance = lisbon.E_balance + sintra.E_balance + cascais.E_balance + oeiras.E_balance + amadora.E_balance + (lisbon.gsp.E + sintra.gsp.E + cascais.gsp.E + oeiras.gsp.E + amadora.gsp.E) - (lisbon.se_alto_sao_joao.E_hv + lisbon.se_sete_rios.E_hv + lisbon.se_alcantara.E_hv + lisbon.se_lumiar.E_hv + lisbon.se_avenida.E_hv + lisbon.se_cabo_ruivo.E_hv + sintra.se_cacem.E_hv + sintra.se_mem_martins.E_hv + sintra.se_rio_de_mouro.E_hv + sintra.se_capa_rota.E_hv + sintra.se_queluz.E_hv + sintra.se_janas.E_hv + sintra.se_pero_pinheiro.E_hv + sintra.se_sabugo.E_hv + sintra.se_sao_marcos.E_hv + sintra.se_godigana.E_hv + sintra.se_ranholas.E_hv + cascais.se_estoril.E_hv + cascais.se_birre.E_hv + cascais.se_cascais.E_hv + cascais.se_alcoitao.E_hv + cascais.se_aboboda.E_hv + cascais.se_parede.E_hv + oeiras.se_miraflores.E_hv + oeiras.se_figueirinha.E_hv + oeiras.se_barcarena.E_hv + oeiras.se_leiao.E_hv + oeiras.se_carnaxide.E_hv + amadora.se_venda_nova.E_hv + amadora.se_casal_de_sao_bras.E_hv + amadora.se_venteira.E_hv + amadora.se_reboleira.E_hv) - (tie_amadora_lisbon.E_loss + tie_amadora_oeiras.E_loss + tie_amadora_sintra.E_loss + tie_cascais_oeiras.E_loss + tie_cascais_sintra.E_loss + tie_lisbon_oeiras.E_loss + tie_oeiras_sintra.E_loss)
   waste_balance = lisbon.waste_balance + sintra.waste_balance + cascais.waste_balance + oeiras.waste_balance + amadora.waste_balance + sintra.M_exported + cascais.M_exported + oeiras.M_exported + amadora.M_exported - ((tratolixo_trajouce.S - tratolixo_trajouce.S0) + tratolixo_trajouce.M_processed - tratolixo_trajouce.M_external)

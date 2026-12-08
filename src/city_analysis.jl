@@ -687,17 +687,26 @@ end
     plotly = plotly_backend()
     layout := n == 4 ? (2, 2) : (n, 1)
     size --> (1300, n == 4 ? 820 : 300 * n + 100)
-    if n == 1
-        title := isempty(fig.panels[1].title) ? fig.title : "$(fig.title): $(fig.panels[1].title)"
-    else
-        title := permutedims([p.title for p in fig.panels])
-    end
+    titles = n == 1 ? [isempty(fig.panels[1].title) ? fig.title : "$(fig.title): $(fig.panels[1].title)"] :
+             [p.title for p in fig.panels]
+    title := permutedims(titles)
+    # Gaps between panels for the tick labels above a title and beside the next panel. Plotly
+    # scales the figure to the pane, gaps included, so it gets wider ones.
+    bottom_margin --> (plotly ? 14 : 6, :mm)
+    n == 4 && (right_margin --> (plotly ? 14 : 4, :mm))
     if plotly
         # Plotly draws one legend for the figure, from the last subplot, which a
         # `plot_title` would be: so title and legend go straight into the layout.
+        # Panel titles sit on their axes' top edge, so a resized pane cannot push them into the data.
+        ax(k, l) = k == 1 ? "$l domain" : "$l$k domain"
+        annotations = [Dict(:text => t, :xref => ax(k, "x"), :yref => ax(k, "y"), :x => 0.5, :y => 1.0,
+                            :xanchor => "center", :yanchor => "bottom", :yshift => 4, :showarrow => false,
+                            :font => Dict(:size => 13, :color => INK))
+                       for (k, t) in enumerate(titles) if !isempty(t)]
         extra_kwargs := Dict(
             :plot => Dict(
                 :title => Dict(:text => n == 1 ? "" : fig.title, :x => 0.5, :font => Dict(:size => 16, :color => INK)),
+                :annotations => annotations,
                 :margin => Dict(:t => n == 1 ? 30 : 70),
                 :legend => Dict(:x => 1.01, :xanchor => "left", :y => 1.0, :yanchor => "top",
                     :borderwidth => 0, :font => Dict(:size => 11))),
