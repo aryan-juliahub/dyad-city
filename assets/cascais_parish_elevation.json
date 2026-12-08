@@ -1,0 +1,30 @@
+{
+  "alcabideche": {
+    "z_mean": 132.0,
+    "z_min": 3.0,
+    "z_max": 397.0,
+    "n_samples": 248,
+    "grid_m": 400.0
+  },
+  "carcavelos_e_parede": {
+    "z_mean": 38.5,
+    "z_min": 5.0,
+    "z_max": 77.0,
+    "n_samples": 48,
+    "grid_m": 400.0
+  },
+  "cascais_e_estoril": {
+    "z_mean": 49.9,
+    "z_min": 0.0,
+    "z_max": 116.0,
+    "n_samples": 180,
+    "grid_m": 400.0
+  },
+  "sao_domingos_de_rana": {
+    "z_mean": 95.4,
+    "z_min": 33.0,
+    "z_max": 144.0,
+    "n_samples": 127,
+    "grid_m": 400.0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "Carcavelos": {
+    "parish": "carcavelos_e_parede",
+    "lat": 38.687829,
+    "lon": -9.337319,
+    "osm": "node/10783321229"
+  },
+  "Parede": {
+    "parish": "carcavelos_e_parede",
+    "lat": 38.689741,
+    "lon": -9.356402,
+    "osm": "node/12271411924"
+  },
+  "São Pedro do Estoril": {
+    "parish": "cascais_e_estoril",
+    "lat": 38.695372,
+    "lon": -9.371697,
+    "osm": "node/6295314764"
+  },
+  "São João do Estoril": {
+    "parish": "cascais_e_estoril",
+    "lat": 38.701059,
+    "lon": -9.385468,
+    "osm": "node/6295314763"
+  },
+  "Estoril": {
+    "parish": "cascais_e_estoril",
+    "lat": 38.703251,
+    "lon": -9.398725,
+    "osm": "node/10783321230"
+  },
+  "Monte Estoril": {
+    "parish": "cascais_e_estoril",
+    "lat": 38.703601,
+    "lon": -9.406441,
+    "osm": "node/12271411929"
+  },
+  "Cascais": {
+    "parish": "cascais_e_estoril",
+    "lat": 38.700875,
+    "lon": -9.417913,
+    "osm": "node/10783321231"
+  }
+}

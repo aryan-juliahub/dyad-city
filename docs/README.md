@@ -7,7 +7,7 @@ and where their values come from, and the tests that check them.
 |---|---|---|
 | [Power](subsystems/power.md) | `dyad/power.dyad` | `PowerSubstation`, `PowerFeeder`, `PowerParishLoad`, `PowerDemandProfile` |
 | [Water](subsystems/water.md) | `dyad/water.dyad` | `WaterSource`, `WaterReservoir`, `WaterMain`, `WaterParishDemand` |
-| [Buildings and climate](subsystems/buildings.md) | `dyad/buildings.dyad` | `LisbonClimate`, `BuildingStock` |
+| [Buildings and climate](subsystems/buildings.md) | `dyad/buildings.dyad` | `LisbonClimate`, `BuildingStock`, `ServicesStock` |
 | [Solar](subsystems/solar.md) | `dyad/solar.dyad` | `RooftopPV`, `SolarBattery` |
 | [Mobility](subsystems/mobility.md) | `dyad/mobility.dyad` | `MobilityDistrict`, `MobilityRoad`, `MobilityMetroLink`, `MobilityGateway` |
 | [Waste](subsystems/waste.md) | `dyad/waste.dyad` | `WasteGeneration`, `WasteCollectionRoute`, `WasteTreatmentPlant` |

@@ -1,0 +1,4 @@
+*.html
+*_ObservablesTable.csv
+*_SimulationSolutionTable.csv
+*_CityTimeseries.csv

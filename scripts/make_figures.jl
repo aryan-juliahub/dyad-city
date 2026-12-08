@@ -81,7 +81,7 @@ let t = wc.t_h, base = wc.P_base_MW, hvac = wc.P_hvac_MW, pv = wc.P_pv_MW, sub =
     title!(fig, "Lisbon in a January week: electricity demand",
         "24 parishes summed. Base load and housing-stock HVAC stack up; rooftop PV is drawn below zero; the line is what the six primary substations deliver.")
     ax = Axis(fig[1, 1]; ylabel = "Power (MW)", xticks = dayticks(7, 1),
-        yticks = 0:100:500, limits = (0, 168, -30, 545))
+        yticks = 0:100:600, limits = (0, 168, -30, 1.05 * maximum(sub)))
     band!(ax, t, zeros(length(t)), base; color = (C_BASE, 0.75), label = "Base demand (non-HVAC)")
     band!(ax, t, base, base .+ hvac; color = (C_HVAC, 0.8), label = "HVAC (heating)")
     band!(ax, t, -pv, zeros(length(t)); color = C_PV, label = "Rooftop PV (shown negative)")
@@ -236,6 +236,39 @@ let df = wp("waste_fill"), sel = wc.t_h .<= 48
     axislegend(ax; position = :lt, labelsize = 13)
     credit!(fig, 2)
     save_fig(fig, "waste")
+end
+
+# ---------------------------------------------------------------------------
+# 6. Region: peak net demand per municipality in four scenarios, and the
+#    commuters present at weekday 13:00 against the census (scripts/run_region.jl)
+if isfile(joinpath(RES, "region_winter_municipalities.csv"))
+    let scen = [("winter", "January week"), ("summer", "July days"), ("heatwave", "Heatwave"), ("coldsnap", "Cold snap")],
+        colors = [C_BASE, C_PV, C_HVAC, C_BATT]
+        tabs = [rd("region_$(k)_municipalities.csv") for (k, _) in scen]
+        munis = String.(filter(!=("All"), tabs[1].municipality))
+        fig = Figure(size = (1400, 640))
+        ax = Axis(fig[1, 1]; title = "Peak net electricity demand per municipality (MW)",
+            xticks = (1:length(munis), munis))
+        for (k, (t, (_, lab))) in enumerate(zip(tabs, scen))
+            v = [only(t[t.municipality .== m, :peak_P_net_MW]) for m in munis]
+            barplot!(ax, (1:length(munis)) .+ (k - 2.5) * 0.2, v; width = 0.19, color = colors[k], label = lab)
+        end
+        axislegend(ax; position = :rt)
+        ylims!(ax, 0, nothing)
+        od = rd("region_commuters_13h.csv")
+        od = od[od.destination .== "Lisbon", :]
+        ax2 = Axis(fig[1, 2]; title = "Commuters in Lisbon at weekday 13:00",
+            xticks = (1:nrow(od), String.(od.origin)), ylabel = "people",
+            ytickformat = vs -> [replace(string(round(Int, v)), r"(\d)(?=(\d{3})+$)" => s"\1,") for v in vs])
+        barplot!(ax2, 1:nrow(od), od.model_weekday_13h; color = C_BASE, label = "model")
+        scatter!(ax2, 1:nrow(od), od.census_daily; color = INK, marker = :hline, markersize = 40, label = "INE Censos 2021")
+        axislegend(ax2; position = :rt)
+        ylims!(ax2, 0, nothing)
+        colsize!(fig.layout, 1, Relative(0.62))
+        Label(fig[2, :], "DyadCity · RegionWinterWeek / SummerDay / HeatwaveWeek / ColdSnapWeek simulation output · results/region_*.csv";
+            fontsize = 11, color = INK2, halign = :right)
+        save_fig(fig, "region")
+    end
 end
 
 # ---------------------------------------------------------------------------

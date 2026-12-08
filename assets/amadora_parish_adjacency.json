@@ -1,0 +1,144 @@
+{
+  "internal": {
+    "aguas_livres": [
+      "alfragide",
+      "falagueira_venda_nova",
+      "venteira"
+    ],
+    "alfragide": [
+      "aguas_livres",
+      "venteira"
+    ],
+    "encosta_do_sol": [
+      "falagueira_venda_nova",
+      "mina_de_agua"
+    ],
+    "falagueira_venda_nova": [
+      "aguas_livres",
+      "encosta_do_sol",
+      "mina_de_agua",
+      "venteira"
+    ],
+    "mina_de_agua": [
+      "encosta_do_sol",
+      "falagueira_venda_nova",
+      "venteira"
+    ],
+    "venteira": [
+      "aguas_livres",
+      "alfragide",
+      "falagueira_venda_nova",
+      "mina_de_agua"
+    ]
+  },
+  "internal_shared_border_m": {
+    "aguas_livres|alfragide": 2510,
+    "aguas_livres|falagueira_venda_nova": 1278,
+    "aguas_livres|venteira": 1386,
+    "alfragide|venteira": 1330,
+    "encosta_do_sol|falagueira_venda_nova": 3010,
+    "encosta_do_sol|mina_de_agua": 2545,
+    "falagueira_venda_nova|mina_de_agua": 1821,
+    "falagueira_venda_nova|venteira": 857,
+    "mina_de_agua|venteira": 1854
+  },
+  "external": {
+    "aguas_livres": [
+      {
+        "municipality": "Lisboa",
+        "parish": "benfica",
+        "ine_code": "110608",
+        "shared_border_m": 1263
+      }
+    ],
+    "alfragide": [
+      {
+        "municipality": "Lisboa",
+        "parish": "benfica",
+        "ine_code": "110608",
+        "shared_border_m": 2293
+      },
+      {
+        "municipality": "Oeiras",
+        "parish": "carnaxide_e_queijas",
+        "ine_code": "111013",
+        "shared_border_m": 1880
+      }
+    ],
+    "encosta_do_sol": [
+      {
+        "municipality": "Lisboa",
+        "parish": "carnide",
+        "ine_code": "110611",
+        "shared_border_m": 197
+      },
+      {
+        "municipality": "Lisboa",
+        "parish": "benfica",
+        "ine_code": "110608",
+        "shared_border_m": 870
+      },
+      {
+        "municipality": "Odivelas",
+        "parish": "pontinha_e_famoes",
+        "ine_code": "111608",
+        "shared_border_m": 3853
+      }
+    ],
+    "falagueira_venda_nova": [
+      {
+        "municipality": "Lisboa",
+        "parish": "benfica",
+        "ine_code": "110608",
+        "shared_border_m": 906
+      }
+    ],
+    "mina_de_agua": [
+      {
+        "municipality": "Odivelas",
+        "parish": "pontinha_e_famoes",
+        "ine_code": "111608",
+        "shared_border_m": 1422
+      },
+      {
+        "municipality": "Sintra",
+        "parish": "casal_de_cambra",
+        "ine_code": "111115",
+        "shared_border_m": 2127
+      },
+      {
+        "municipality": "Sintra",
+        "parish": "belas",
+        "ine_code": "111130",
+        "shared_border_m": 3469
+      },
+      {
+        "municipality": "Sintra",
+        "parish": "queluz",
+        "ine_code": "111133",
+        "shared_border_m": 1251
+      }
+    ],
+    "venteira": [
+      {
+        "municipality": "Oeiras",
+        "parish": "barcarena",
+        "ine_code": "111002",
+        "shared_border_m": 435
+      },
+      {
+        "municipality": "Oeiras",
+        "parish": "carnaxide_e_queijas",
+        "ine_code": "111013",
+        "shared_border_m": 4922
+      },
+      {
+        "municipality": "Sintra",
+        "parish": "queluz",
+        "ine_code": "111133",
+        "shared_border_m": 4622
+      }
+    ]
+  },
+  "source": "Shared boundary length between OSM admin_level 8 relations (DGT CAOP 2022 import), Overpass 2026-12-08"
+}

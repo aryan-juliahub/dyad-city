@@ -1,0 +1,717 @@
+{
+  "boundary_links": [
+    {
+      "commuters_daily": {
+        "basis": "employed persons per working day, one way (INE Censos 2021); outbound = Cascais residents by destination municipality, inbound = residents of that municipality working in Cascais",
+        "inbound": {
+          "Sintra": 3869
+        },
+        "outbound": {
+          "Sintra": 2062
+        }
+      },
+      "flow_source": "outbound official by origin parish, road share from 0011704; route assignment and inbound split estimated",
+      "from": "alcabideche",
+      "kind": "adjacent",
+      "roads": [
+        "A16/IC30",
+        "EN9",
+        "EN9-1"
+      ],
+      "shared_border_m": 10646,
+      "source": "shared OSM boundary (DGT CAOP), border > 25 m",
+      "to": "sintra_vila",
+      "to_municipality": "Sintra"
+    },
+    {
+      "from": "alcabideche",
+      "kind": "adjacent",
+      "roads": [
+        "EN247 (coast road, Malveira da Serra)"
+      ],
+      "shared_border_m": 4951,
+      "source": "shared OSM boundary (DGT CAOP), border > 25 m",
+      "to": "colares",
+      "to_municipality": "Sintra"
+    },
+    {
+      "commuters_daily": {
+        "basis": "employed persons per working day, one way (INE Censos 2021); outbound = Cascais residents by destination municipality, inbound = residents of that municipality working in Cascais",
+        "inbound": {
+          "Sintra": 4753
+        },
+        "outbound": {
+          "Sintra": 2533
+        }
+      },
+      "flow_source": "outbound official by origin parish, road share from 0011704; route assignment and inbound split estimated",
+      "from": "sao_domingos_de_rana",
+      "kind": "adjacent",
+      "roads": [
+        "EN249-4 / local roads (Ab\u00f3boda - Rio de Mouro)"
+      ],
+      "shared_border_m": 5934,
+      "source": "shared OSM boundary (DGT CAOP), border > 25 m",
+      "to": "rio_de_mouro",
+      "to_municipality": "Sintra"
+    },
+    {
+      "from": "sao_domingos_de_rana",
+      "kind": "adjacent",
+      "shared_border_m": 702,
+      "source": "shared OSM boundary (DGT CAOP), border > 25 m",
+      "to": "sintra_vila",
+      "to_municipality": "Sintra"
+    },
+    {
+      "from": "sao_domingos_de_rana",
+      "kind": "adjacent",
+      "shared_border_m": 5736,
+      "source": "shared OSM boundary (DGT CAOP), border > 25 m",
+      "to": "porto_salvo",
+      "to_municipality": "Oeiras"
+    },
+    {
+      "from": "sao_domingos_de_rana",
+      "kind": "adjacent",
+      "shared_border_m": 692,
+      "source": "shared OSM boundary (DGT CAOP), border > 25 m",
+      "to": "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+      "to_municipality": "Oeiras"
+    },
+    {
+      "commuters_daily": {
+        "basis": "employed persons per working day, one way (INE Censos 2021); outbound = Cascais residents by destination municipality, inbound = residents of that municipality working in Cascais",
+        "inbound": {
+          "Oeiras": 1056
+        },
+        "outbound": {
+          "Oeiras": 2360
+        }
+      },
+      "flow_source": "outbound official (Carcavelos e Parede residents to Oeiras, non-rail); inbound split estimated",
+      "from": "carcavelos_e_parede",
+      "kind": "adjacent",
+      "roads": [
+        "EN6 Marginal",
+        "local roads"
+      ],
+      "shared_border_m": 4434,
+      "source": "shared OSM boundary (DGT CAOP), border > 25 m",
+      "to": "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+      "to_municipality": "Oeiras"
+    },
+    {
+      "commuters_daily": {
+        "basis": "employed persons per working day, one way (INE Censos 2021); outbound = Cascais residents by destination municipality, inbound = residents of that municipality working in Cascais",
+        "inbound": {
+          "Amadora": 54,
+          "Lisboa": 727,
+          "Oeiras": 192,
+          "Sintra": 51
+        },
+        "outbound": {
+          "Amadora": 66,
+          "Lisboa": 5028,
+          "Oeiras": 430,
+          "Sintra": 27
+        }
+      },
+      "commuters_incl_students_daily": {
+        "basis": "employed + students whose main mode is train (0011704)",
+        "outbound": {
+          "Lisboa": 7338,
+          "Oeiras": 620
+        }
+      },
+      "flow_source": "outbound official (train as main mode, 0011704 shares x 0011702 counts); inbound estimated by mirroring the outbound rail share",
+      "from": "carcavelos_e_parede",
+      "kind": "corridor",
+      "mode": "rail",
+      "name": "Linha de Cascais (CP urban rail)",
+      "route_source": "OSM railway geometry (Linha de Cascais), parishes crossed",
+      "stations_in_cascais": {
+        "Carcavelos": "carcavelos_e_parede",
+        "Cascais": "cascais_e_estoril",
+        "Estoril": "cascais_e_estoril",
+        "Monte Estoril": "cascais_e_estoril",
+        "Parede": "carcavelos_e_parede",
+        "S\u00e3o Jo\u00e3o do Estoril": "cascais_e_estoril",
+        "S\u00e3o Pedro do Estoril": "cascais_e_estoril"
+      },
+      "terminus": {
+        "municipality": "Lisboa",
+        "parish": "misericordia",
+        "station": "Cais do Sodr\u00e9"
+      },
+      "to": "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+      "to_municipality": "Oeiras",
+      "via": [
+        "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+        "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+        "belem",
+        "alcantara",
+        "estrela",
+        "misericordia"
+      ]
+    },
+    {
+      "commuters_daily": {
+        "basis": "employed persons per working day, one way (INE Censos 2021); outbound = Cascais residents by destination municipality, inbound = residents of that municipality working in Cascais",
+        "inbound": {
+          "Amadora": 1079,
+          "Lisboa": 1962,
+          "Oeiras": 2592
+        },
+        "outbound": {
+          "Amadora": 1316,
+          "Lisboa": 13561,
+          "Oeiras": 5793
+        }
+      },
+      "flow_source": "outbound official by destination, non-rail share from 0011704; all non-rail Lisbon trips assigned to the A5 (EN6 Marginal share not separated); inbound split estimated",
+      "from": "sao_domingos_de_rana",
+      "kind": "corridor",
+      "mode": "road",
+      "name": "A5 Autoestrada da Costa do Estoril",
+      "route_source": "OSM A5 geometry: enters Oeiras in Porto Salvo; Cascais section not tagged in the query",
+      "terminus": {
+        "municipality": "Lisboa",
+        "note": "Viaduto Duarte Pacheco; Lisbon's gw_a5_cascais",
+        "parish": "campolide"
+      },
+      "to": "porto_salvo",
+      "to_municipality": "Oeiras",
+      "via": [
+        "porto_salvo",
+        "oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias",
+        "barcarena",
+        "carnaxide_e_queijas",
+        "alges_linda_a_velha_e_cruz_quebrada_dafundo",
+        "benfica",
+        "campolide"
+      ]
+    }
+  ],
+  "city": {
+    "E_traction_MWh": 13109,
+    "households": 86484,
+    "hvac_share": 0.15,
+    "kg_per_capita_day": 1.8214385058664,
+    "population": 214124,
+    "pv_total_Wp": 22200000.0
+  },
+  "climate": {
+    "GHI_annual_kWh_m2": 1814,
+    "GHI_monthly_kWh_m2": [
+      73.4,
+      93.3,
+      140.0,
+      173.4,
+      218.0,
+      226.9,
+      238.3,
+      218.5,
+      170.7,
+      117.2,
+      76.1,
+      68.0
+    ],
+    "T2m_monthly_C": [
+      12.3,
+      12.1,
+      13.3,
+      14.9,
+      17.2,
+      18.9,
+      20.5,
+      21.0,
+      20.2,
+      18.3,
+      14.8,
+      13.1
+    ],
+    "T_amp": 4.516,
+    "T_mean": 289.54,
+    "day_T_peak": 217.0,
+    "diurnal_parameters": "not derived: keep LisbonClimate's dT_day_* (monthly means carry no diurnal range)",
+    "latitude": 38.715,
+    "longitude": -9.4,
+    "pv_optimal_slope_deg": 34,
+    "pv_yield_kWh_per_kWp": 1663.58,
+    "source": "PVGIS 5.3 (JRC) at 38.715 N, 9.40 W: MRcalc 2010-2020 monthly T2m and horizontal irradiation; PVcalc 1 kWp, 14 % loss, optimal angles. Annual sinusoid fitted to the monthly T2m"
+  },
+  "edges": [
+    [
+      "alcabideche",
+      "cascais_e_estoril"
+    ],
+    [
+      "alcabideche",
+      "sao_domingos_de_rana"
+    ],
+    [
+      "carcavelos_e_parede",
+      "cascais_e_estoril"
+    ],
+    [
+      "carcavelos_e_parede",
+      "sao_domingos_de_rana"
+    ],
+    [
+      "cascais_e_estoril",
+      "sao_domingos_de_rana"
+    ]
+  ],
+  "meta": {
+    "assembled_by": "scripts/assemble_cascais.py (geodata: scripts/maps/build_cascais.py)",
+    "assumptions": {
+      "battery": "community battery 2 Wh per Wp of PV, rated at 0.5 W per Wp",
+      "boundary_links": "flows are employed persons per working day, one way; rail = main mode train; road routing between links is an estimate (see flow_source)",
+      "f_out": "per-parish resident employed / population, scaled so sum(f_out x residents) = jobs - in-commuters (residents working inside Cascais)",
+      "hvac_share": "0.15 of parish E_annual is space heating/cooling (Lisbon value)",
+      "substations": "6 E-REDES 60/10 kV primary substations at their OSM sites; feeder sizing reuses Lisbon's parameters",
+      "water": "two AdC reservoir sites, both filled from the EPAL inlet; own sources (~9-15 %) listed in water.local_sources but not modelled",
+      "year_mix": "census 2021, electricity 2025, water per-capita 2017, waste 2021. Lisbon uses DGEG 2023; Cascais 2023 total is 694159 MWh"
+    },
+    "description": "Per-parish parameters and network topology for the DyadCity Cascais model (4 freguesias since 2013)",
+    "sources": {
+      "adjacency": "cascais_parish_adjacency.json (shared OSM boundary, CAOP import), 5 edges",
+      "centroids": "cascais_parish_centroids.json (OSM polygon centroids, EPSG:3763)",
+      "climate": "PVGIS 5.3 (JRC)",
+      "commuters": "INE Censos 2021: 0011702 (employed/students by residence parish and workplace municipality), 0011704 (main mode by destination), 0011654/0011655 (entering/leaving shares), 0011675 (municipal interactions)",
+      "electricity": "DGEG consumption by municipality and CAE, 2025 provisional: 743538 MWh total; CAE 49 land transport 13109 MWh kept at municipal level. Totals by year (MWh): {'2023': 694159, '2024': 703003, '2025': 743538}",
+      "elevation": "cascais_parish_elevation.json (Copernicus GLO-90 via Open-Meteo, 400 m grid)",
+      "jobs": "INE Censos 2021 workplace of employed residents (0011702) + OSM workplace index (assets/raw/cascais/osm_workplace_index.json)",
+      "parishes": "INE Censos 2021 (population 0011609, households 0011766); 4 parishes sum to the municipal 214,124 / 86,484",
+      "rail": "OSM: Linha de Cascais stations per parish (cascais_rail_stations.json)",
+      "rooftop_pv": "DGEG 2025 self-consumption 34144 MWh minus CAE 37 11939 MWh -> 22.2 MWp at Lisbon's ~1 MWp per GWh, split by households",
+      "substations": "OSM power=substation tagged operator E-REDES 60/10 kV (6) and REN Trajouce 220/60 kV",
+      "waste": "INE 0012769: Cascais 2021 urban waste collected 142355 t / 214,124 residents (2024: 146,676 t)",
+      "water": "Matriz da Agua de Cascais (CMC/Cascais Ambiente 2019): 2017 consumption per resident by parish (AdC billed / INE), x Censos 2021 population"
+    }
+  },
+  "mobility": {
+    "census_2021": {
+      "employed_abroad": 1617,
+      "employed_in_by_origin": {
+        "Amadora": 1133,
+        "Lisboa": 2689,
+        "Oeiras": 3840,
+        "Sintra": 8673
+      },
+      "employed_out_by_destination": {
+        "Amadora": 1382,
+        "Lisboa": 18589,
+        "Oeiras": 8583,
+        "Sintra": 4622
+      },
+      "employed_out_of_municipality": 36745,
+      "in_commuters_employed_aml_official": 20464,
+      "in_commuters_employed_rest_estimated": 1222,
+      "resident_employed": 90065,
+      "resident_employed_working_in_cascais": 51703,
+      "share_entering_pct": 13.55,
+      "share_leaving_pct": 22.74
+    },
+    "gateways": [
+      {
+        "id": "gw_south_bank",
+        "inflow_daily": 1837.0,
+        "municipalities": [
+          "Alcochete",
+          "Almada",
+          "Barreiro",
+          "Moita",
+          "Montijo",
+          "Palmela",
+          "Seixal",
+          "Sesimbra",
+          "Set\u00fabal"
+        ],
+        "name": "Pen\u00ednsula de Set\u00fabal (via A5 / Lisboa / Ponte 25 de Abril)",
+        "outflow_daily": 1288.0,
+        "parish": "sao_domingos_de_rana",
+        "source": "official: INE Censos 2021, 0011702 employed by municipality of residence / workplace"
+      },
+      {
+        "id": "gw_north_aml",
+        "inflow_daily": 2292.0,
+        "municipalities": [
+          "Loures",
+          "Mafra",
+          "Odivelas",
+          "Torres Vedras",
+          "Vila Franca de Xira"
+        ],
+        "name": "Loures, Odivelas, Mafra, VFX, Torres Vedras (via A16/IC30 and A9 CREL)",
+        "outflow_daily": 1510.0,
+        "parish": "alcabideche",
+        "source": "official: INE Censos 2021, 0011702 employed by municipality of residence / workplace"
+      },
+      {
+        "id": "gw_rest_of_country",
+        "inflow_daily": 1222.0,
+        "name": "Rest of Portugal (via A5 / A16)",
+        "outflow_daily": 771.0,
+        "parish": "sao_domingos_de_rana",
+        "source": "outflow official (0011702, all other municipalities); inflow ESTIMATED = (13.55 % x residents - AML in-commuters) x AML employed share"
+      }
+    ],
+    "in_commuters": 21686.0,
+    "metro_k": 300.0,
+    "metro_lines": [
+      {
+        "daily_ridership_est": 20682,
+        "kind": "rail",
+        "name": "Cascais",
+        "parish_sequence": [
+          "cascais_e_estoril",
+          "carcavelos_e_parede"
+        ],
+        "ridership_source": "2 x Cascais residents (employed + students) whose main commuting mode is train, Censos 2021 0011704; excludes visitors, inbound and non-commute trips"
+      }
+    ],
+    "out_commuting_total": 51704.0,
+    "road_k": 150.0
+  },
+  "parishes": [
+    {
+      "E_annual_MWh": 145528,
+      "E_batt_Wh": 8529971,
+      "P_batt_W": 2132493,
+      "P_peak_Wp": 4264985,
+      "Q_daily_m3": 8228,
+      "area_km2": 39.77,
+      "employed_abroad": 282,
+      "employed_out_of_municipality": 5663,
+      "f_out": 0.2414,
+      "households": 16615,
+      "id": "alcabideche",
+      "ine_code": "110501",
+      "jobs": 16300.0,
+      "jobs_source": "estimated +-25%: INE Censos 2021 residents working in own parish/at home/no fixed place (0011702) + inter-parish flows and in-commuters spread by an OSM workplace index",
+      "lat": 38.742083,
+      "lon": -9.421481,
+      "municipality": "Cascais",
+      "name": "Alcabideche",
+      "population": 44165,
+      "pressure_zone": "superior",
+      "provenance": {
+        "E_annual_MWh": "estimated: DGEG 2025 (provisional) municipal consumption excl. CAE 49; CAE 98 by households, rest by population",
+        "P_peak_Wp": "estimated: municipal PV estimate split by households",
+        "Q_daily_m3": "estimated: AdC/INE 2017 consumption per resident (Matriz da Agua 2019, Quadro 10) x Censos 2021 population",
+        "area_km2": "derived: OSM boundary (DGT CAOP import), EPSG:3763 area",
+        "employed_out_of_municipality": "official: INE Censos 2021, indicator 0011702",
+        "f_out": "derived: Lisbon formula, sum(f_out x residents) = jobs - in-commuters",
+        "households": "official: INE Censos 2021 private households, indicator 0011766",
+        "jobs": "estimated +-25% (see jobs_source)",
+        "lat": "derived: OSM polygon centroid",
+        "lon": "derived: OSM polygon centroid",
+        "population": "official: INE Censos 2021, indicator 0011609",
+        "pressure_zone": "derived: Lisbon EPAL bands applied to z",
+        "reservoir": "estimated: nearest of the two modelled AdC reservoir sites",
+        "resident_employed": "official: INE Censos 2021, indicator 0011702 (employed, total)",
+        "z": "derived: Copernicus GLO-90 via Open-Meteo, unweighted mean (includes uninhabited uplands)"
+      },
+      "reservoir": "res_alcoitao",
+      "resident_employed": 18572.0,
+      "z": 132.0,
+      "z_source": "cascais_parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 248 points on a 400 m grid",
+      "zone": "Cascais"
+    },
+    {
+      "E_annual_MWh": 163683,
+      "E_batt_Wh": 10255474,
+      "P_batt_W": 2563868,
+      "P_peak_Wp": 5127737,
+      "Q_daily_m3": 9051,
+      "area_km2": 8.098,
+      "employed_abroad": 387,
+      "employed_out_of_municipality": 10112,
+      "f_out": 0.2443,
+      "households": 19976,
+      "id": "carcavelos_e_parede",
+      "ine_code": "110507",
+      "jobs": 14980.0,
+      "jobs_source": "estimated +-25%: INE Censos 2021 residents working in own parish/at home/no fixed place (0011702) + inter-parish flows and in-commuters spread by an OSM workplace index",
+      "lat": 38.692974,
+      "lon": -9.343715,
+      "municipality": "Cascais",
+      "name": "Carcavelos e Parede",
+      "population": 46529,
+      "pressure_zone": "media",
+      "provenance": {
+        "E_annual_MWh": "estimated: DGEG 2025 (provisional) municipal consumption excl. CAE 49; CAE 98 by households, rest by population",
+        "P_peak_Wp": "estimated: municipal PV estimate split by households",
+        "Q_daily_m3": "estimated: AdC/INE 2017 consumption per resident (Matriz da Agua 2019, Quadro 10) x Censos 2021 population",
+        "area_km2": "derived: OSM boundary (DGT CAOP import), EPSG:3763 area",
+        "employed_out_of_municipality": "official: INE Censos 2021, indicator 0011702",
+        "f_out": "derived: Lisbon formula, sum(f_out x residents) = jobs - in-commuters",
+        "households": "official: INE Censos 2021 private households, indicator 0011766",
+        "jobs": "estimated +-25% (see jobs_source)",
+        "lat": "derived: OSM polygon centroid",
+        "lon": "derived: OSM polygon centroid",
+        "population": "official: INE Censos 2021, indicator 0011609",
+        "pressure_zone": "derived: Lisbon EPAL bands applied to z",
+        "reservoir": "estimated: nearest of the two modelled AdC reservoir sites",
+        "resident_employed": "official: INE Censos 2021, indicator 0011702 (employed, total)",
+        "z": "derived: Copernicus GLO-90 via Open-Meteo, unweighted mean (includes uninhabited uplands)"
+      },
+      "reservoir": "res_cardosas",
+      "resident_employed": 19800.0,
+      "z": 38.5,
+      "z_source": "cascais_parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 48 points on a 400 m grid",
+      "zone": "Cascais"
+    },
+    {
+      "E_annual_MWh": 224007,
+      "E_batt_Wh": 13926724,
+      "P_batt_W": 3481681,
+      "P_peak_Wp": 6963362,
+      "Q_daily_m3": 20225,
+      "area_km2": 29.183,
+      "employed_abroad": 608,
+      "employed_out_of_municipality": 8977,
+      "f_out": 0.2259,
+      "households": 27127,
+      "id": "cascais_e_estoril",
+      "ine_code": "110508",
+      "jobs": 25700.0,
+      "jobs_source": "estimated +-25%: INE Censos 2021 residents working in own parish/at home/no fixed place (0011702) + inter-parish flows and in-commuters spread by an OSM workplace index",
+      "lat": 38.711308,
+      "lon": -9.431338,
+      "municipality": "Cascais",
+      "name": "Cascais e Estoril",
+      "population": 64192,
+      "pressure_zone": "media",
+      "provenance": {
+        "E_annual_MWh": "estimated: DGEG 2025 (provisional) municipal consumption excl. CAE 49; CAE 98 by households, rest by population",
+        "P_peak_Wp": "estimated: municipal PV estimate split by households",
+        "Q_daily_m3": "estimated: AdC/INE 2017 consumption per resident (Matriz da Agua 2019, Quadro 10) x Censos 2021 population",
+        "area_km2": "derived: OSM boundary (DGT CAOP import), EPSG:3763 area",
+        "employed_out_of_municipality": "official: INE Censos 2021, indicator 0011702",
+        "f_out": "derived: Lisbon formula, sum(f_out x residents) = jobs - in-commuters",
+        "households": "official: INE Censos 2021 private households, indicator 0011766",
+        "jobs": "estimated +-25% (see jobs_source)",
+        "lat": "derived: OSM polygon centroid",
+        "lon": "derived: OSM polygon centroid",
+        "population": "official: INE Censos 2021, indicator 0011609",
+        "pressure_zone": "derived: Lisbon EPAL bands applied to z",
+        "reservoir": "estimated: nearest of the two modelled AdC reservoir sites",
+        "resident_employed": "official: INE Censos 2021, indicator 0011702 (employed, total)",
+        "z": "derived: Copernicus GLO-90 via Open-Meteo, unweighted mean (includes uninhabited uplands)"
+      },
+      "reservoir": "res_alcoitao",
+      "resident_employed": 25262.0,
+      "z": 49.9,
+      "z_source": "cascais_parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 180 points on a 400 m grid",
+      "zone": "Cascais"
+    },
+    {
+      "E_annual_MWh": 197210,
+      "E_batt_Wh": 11687831,
+      "P_batt_W": 2921958,
+      "P_peak_Wp": 5843916,
+      "Q_daily_m3": 9251,
+      "area_km2": 20.363,
+      "employed_abroad": 340,
+      "employed_out_of_municipality": 11993,
+      "f_out": 0.2561,
+      "households": 22766,
+      "id": "sao_domingos_de_rana",
+      "ine_code": "110506",
+      "jobs": 16410.0,
+      "jobs_source": "estimated +-25%: INE Censos 2021 residents working in own parish/at home/no fixed place (0011702) + inter-parish flows and in-commuters spread by an OSM workplace index",
+      "lat": 38.723801,
+      "lon": -9.340351,
+      "municipality": "Cascais",
+      "name": "S\u00e3o Domingos de Rana",
+      "population": 59238,
+      "pressure_zone": "superior",
+      "provenance": {
+        "E_annual_MWh": "estimated: DGEG 2025 (provisional) municipal consumption excl. CAE 49; CAE 98 by households, rest by population",
+        "P_peak_Wp": "estimated: municipal PV estimate split by households",
+        "Q_daily_m3": "estimated: AdC/INE 2017 consumption per resident (Matriz da Agua 2019, Quadro 10) x Censos 2021 population",
+        "area_km2": "derived: OSM boundary (DGT CAOP import), EPSG:3763 area",
+        "employed_out_of_municipality": "official: INE Censos 2021, indicator 0011702",
+        "f_out": "derived: Lisbon formula, sum(f_out x residents) = jobs - in-commuters",
+        "households": "official: INE Censos 2021 private households, indicator 0011766",
+        "jobs": "estimated +-25% (see jobs_source)",
+        "lat": "derived: OSM polygon centroid",
+        "lon": "derived: OSM polygon centroid",
+        "population": "official: INE Censos 2021, indicator 0011609",
+        "pressure_zone": "derived: Lisbon EPAL bands applied to z",
+        "reservoir": "estimated: nearest of the two modelled AdC reservoir sites",
+        "resident_employed": "official: INE Censos 2021, indicator 0011702 (employed, total)",
+        "z": "derived: Copernicus GLO-90 via Open-Meteo, unweighted mean (includes uninhabited uplands)"
+      },
+      "reservoir": "res_cardosas",
+      "resident_employed": 26431.0,
+      "z": 95.4,
+      "z_source": "cascais_parish_elevation.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 127 points on a 400 m grid",
+      "zone": "Cascais"
+    }
+  ],
+  "power": {
+    "V_nom": 10000.0,
+    "edge_feeder": {
+      "detour": 1.3,
+      "n_parallel": 6.0
+    },
+    "provenance": "official sites from OSM (operator-tagged); MV is 10 kV per the substations' voltage tags. Feeder parameters are Lisbon's",
+    "substation_feeder": {
+      "length": 500.0,
+      "n_parallel": 40.0
+    },
+    "substations": [
+      {
+        "host": "cascais_e_estoril",
+        "id": "se_estoril",
+        "lat": 38.70469,
+        "lon": -9.3958,
+        "name": "Estoril (E-REDES 60/10 kV)",
+        "osm": "way/143055973"
+      },
+      {
+        "host": "cascais_e_estoril",
+        "id": "se_birre",
+        "lat": 38.72314,
+        "lon": -9.44293,
+        "name": "Birre (E-REDES 60/10 kV)",
+        "osm": "way/1050152327"
+      },
+      {
+        "host": "alcabideche",
+        "id": "se_cascais",
+        "lat": 38.71332,
+        "lon": -9.41155,
+        "name": "Cascais (E-REDES 60/10 kV)",
+        "osm": "way/1202861574"
+      },
+      {
+        "host": "alcabideche",
+        "id": "se_alcoitao",
+        "lat": 38.73587,
+        "lon": -9.39562,
+        "name": "Alcoit\u00e3o (E-REDES 60/10 kV)",
+        "osm": "way/1050152335"
+      },
+      {
+        "host": "sao_domingos_de_rana",
+        "id": "se_aboboda",
+        "lat": 38.73209,
+        "lon": -9.32486,
+        "name": "Ab\u00f3boda (E-REDES 60/10 kV)",
+        "osm": "way/996676637"
+      },
+      {
+        "host": "carcavelos_e_parede",
+        "id": "se_parede",
+        "lat": 38.68724,
+        "lon": -9.3465,
+        "name": "Parede (E-REDES 60/10 kV)",
+        "osm": "way/1227896406"
+      }
+    ],
+    "transmission": [
+      {
+        "host": "sao_domingos_de_rana",
+        "id": "ren_trajouce",
+        "lat": 38.74695,
+        "lon": -9.32994,
+        "name": "Trajouce (REN 220/60 kV)",
+        "note": "feeds the E-REDES 60 kV ring (Trajouce-Alcoit\u00e3o, Trajouce-Parede/Ab\u00f3boda, ...); not consumed by the generator",
+        "osm": "way/144651478"
+      }
+    ]
+  },
+  "waste": {
+    "plant": {
+      "bunker_t": 4427.0,
+      "capacity_kg_s": 17.08,
+      "host": "sao_domingos_de_rana",
+      "id": "tratolixo_trajouce",
+      "intake_t_per_year": 469898.0,
+      "lat": 38.7428,
+      "lon": -9.32845,
+      "name": "Tratolixo, Ecoparque de Trajouce (S\u00e3o Domingos de Rana)",
+      "osm": "way/1168543458",
+      "provenance": "Tratolixo handles all waste of Cascais, Mafra, Oeiras and Sintra (>840,000 residents), forwarding what its own units (Trajouce mechanical treatment, Abrunheira anaerobic digestion 75 kt/yr) cannot treat (PAPERSU 2020 Tratolixo). capacity = peak annual intake 484,690 t (2008, PAPERSU 2020) at 90 % availability; intake = 2021 INE collected tonnage of the four municipalities (Cascais 142,355 + Oeiras 80,479 + Sintra 195,214 + Mafra 51,850 t); Mafra and the INE/model difference arrive as external inflow. Bunker ESTIMATED 3 days at capacity"
+    },
+    "route_k_per_resident": 0.00044
+  },
+  "water": {
+    "detour": 1.3,
+    "edge_R_per_km": 1000.0,
+    "local_sources": [
+      {
+        "lat": 38.7641,
+        "lon": -9.4223,
+        "name": "Rio da Mula dam + ETA (150 m3/h)",
+        "parish": "alcabideche"
+      },
+      {
+        "name": "Malveira da Serra galleries + ETA",
+        "parish": "alcabideche"
+      },
+      {
+        "name": "boreholes: Cardosas, Pis\u00e3o, Atrozela, Pau Gordo, Quinta da Marinha, Cobre, Murches",
+        "parish": "various"
+      },
+      {
+        "name": "SMAS Sintra purchase (<= 1 %)",
+        "parish": "alcabideche"
+      }
+    ],
+    "operator": "\u00c1guas de Cascais (AdC); bulk supply EPAL",
+    "reservoirs": [
+      {
+        "area": 13416,
+        "capacity_m3": 80493,
+        "h0": 4.0,
+        "id": "res_alcoitao",
+        "lat": 38.7357,
+        "lon": -9.4003,
+        "name": "Alcoit\u00e3o covered reservoirs (AdC)",
+        "pressure_zone": "superior",
+        "provenance": "site: OSM man_made=reservoir_covered (ways 1125275456/7), DEM ground 150 m; z_base ESTIMATED 165 m (ground + 15 m standing in for AdC pumping, 24 pumping stations); capacity ESTIMATED = served demand x 2.83 days (Lisbon storage ratio), 6 m deep; AdC operates 21 reservoirs, volumes not published",
+        "serves": [
+          "alcabideche",
+          "cascais_e_estoril"
+        ],
+        "source": "src_epal",
+        "z_base": 165.0
+      },
+      {
+        "area": 8629,
+        "capacity_m3": 51776,
+        "h0": 4.0,
+        "id": "res_cardosas",
+        "lat": 38.7387,
+        "lon": -9.3326,
+        "name": "Cardosas water works (AdC; EPAL emergency inlet from Vila Fria)",
+        "pressure_zone": "superior",
+        "provenance": "site: OSM water_works + storage tanks at Cardosas (Matriz da Agua 2019 names the Cardosas reservoir); z_base = DEM ground 128 m; capacity ESTIMATED = served demand x 2.83 days (Lisbon storage ratio), 6 m deep; AdC operates 21 reservoirs, volumes not published",
+        "serves": [
+          "carcavelos_e_parede",
+          "sao_domingos_de_rana"
+        ],
+        "source": "src_epal",
+        "z_base": 128.0
+      }
+    ],
+    "sources": [
+      {
+        "h_source": 200.0,
+        "id": "src_epal",
+        "lat": 38.725,
+        "lon": -9.312,
+        "name": "EPAL bulk supply (Vila Fria reservoir, Porto Salvo; inlet at Bairro da Mina, S\u00e3o Domingos de Rana)",
+        "provenance": "ESTIMATED head (as Lisbon's pumped source); location approximate at the eastern boundary. EPAL supplied 82-91 % of system input 2013-2017 (Matriz da Agua 2019)"
+      }
+    ],
+    "system_facts": "17.6-19.0 Mm3/yr system input, ~16 Mm3/yr consumed, 70 % domestic, real losses 5-7 %, 21 reservoirs, 24 pumping stations, 1411 km distribution mains (Matriz da Agua de Cascais 2019, data 2013-2017)",
+    "trunk_R_per_km": 10.0
+  }
+}

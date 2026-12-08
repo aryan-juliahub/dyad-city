@@ -1,0 +1,215 @@
+"""
+Primary substation (HV/MV transformer) with both sides as terminals.
+An ideal transformer of ratio `V_nom / V_hv_nom` behind the internal
+resistance `R_int` on the 10 kV side, so the 10 kV open-circuit voltage
+follows the HV bus. Power is conserved through the ideal part:
+`P_hv = P + P_loss`. With a stiff HV bus at `V_hv_nom` it behaves exactly
+like `PowerSubstation`. DC-equivalent, like the rest of the grid.
+"""
+component PowerHVSubstation
+  "HV (60 kV) positive terminal"
+  hv_p = Pin()
+  "HV return terminal"
+  hv_n = Pin()
+  "Positive terminal (10 kV bus)"
+  p = Pin()
+  "Negative terminal (return / neutral)"
+  n = Pin()
+  "Nominal 10 kV busbar voltage (V)"
+  parameter V_nom::Voltage = 10e3
+  "Nominal HV voltage (V)"
+  parameter V_hv_nom::Voltage = 60e3
+  "Effective internal resistance of the transformers, about 0.8 % on a 40 MVA base (Ohm)"
+  parameter R_int::Resistance = 0.02
+  "Voltage ratio MV/HV (1)"
+  final parameter ratio::Real(units = "1") = V_nom / V_hv_nom
+  "Terminal voltage on the 10 kV side (V)"
+  variable v::Voltage
+  "HV bus voltage (V)"
+  variable v_hv::Voltage
+  "Current delivered out of p (A)"
+  variable i::Current
+  "Power delivered at the 10 kV terminals (W)"
+  variable P::Power
+  "Power drawn from the HV bus (W)"
+  variable P_hv::Power
+  "Power lost in the internal resistance (W)"
+  variable P_loss::Power
+  "Energy delivered at the 10 kV terminals since the start (J)"
+  variable E::Energy
+  "Energy drawn from the HV bus since the start (J)"
+  variable E_hv::Energy
+relations
+  initial E = 0
+  initial E_hv = 0
+  guess hv_p.v = V_hv_nom
+  guess hv_n.v = 0
+  v = p.v - n.v
+  v_hv = hv_p.v - hv_n.v
+  p.i = -i
+  n.i = i
+  v = ratio * v_hv - R_int * i
+  hv_p.i = ratio * i
+  hv_n.i = -ratio * i
+  P = v * i
+  P_hv = ratio * v_hv * i
+  P_loss = R_int * i ^ 2
+  der(E) = P
+  der(E_hv) = P_hv
+end
+
+"""
+High-voltage intertie between two grid supply points, as a DC-equivalent
+resistance: `n_parallel` circuits of `length` at `r_per_length` each.
+"""
+component PowerTransmissionLine
+  "Sending end"
+  p = Pin()
+  "Receiving end"
+  n = Pin()
+  "Route length (m)"
+  parameter length::Length = 20000.0
+  "Resistance per unit length of one circuit (Ohm/m), 60 kV overhead line"
+  parameter r_per_length::Real(units = "Ohm/m") = 1.0e-4
+  "Number of parallel circuits (1)"
+  parameter n_parallel::Real(units = "1") = 4.0
+  "Total line resistance (Ohm)"
+  parameter R::Resistance = r_per_length * length / n_parallel
+  "Current from p to n (A)"
+  variable i::Current
+  "Power sent from p towards n (W)"
+  variable P::Power
+  "Ohmic line loss (W)"
+  variable P_loss::Power
+  "Energy lost in the line since the start (J)"
+  variable E_loss::Energy
+  "Energy sent from p towards n since the start (J)"
+  variable E_sent::Energy
+relations
+  initial E_loss = 0
+  initial E_sent = 0
+  guess p.v = 60e3
+  guess n.v = 60e3
+  p.v - n.v = R * i
+  i = p.i
+  p.i + n.i = 0
+  P = p.v * i
+  P_loss = (p.v - n.v) * i
+  der(E_loss) = P_loss
+  der(E_sent) = P
+end
+
+"""
+Commuters from one municipality to another, on the census
+origin-destination figure rather than a potential difference. It moves
+`daily * (a(t) - a(0))` people, with `a` the commuting activity of
+`MobilityDistrict` (`f_weekend` of it at weekends), out of the origin
+parishes `a[i]` in proportion to `w_a` and into the destination parishes
+`b[j]` in proportion to `w_b`. Both weight vectors are normalised here, so
+people are conserved exactly whatever their scale, and the weekday 13:00
+flow is the census figure. `transferred` is the net number of people moved;
+as in `MobilityGateway`, `(transferred_sched - transferred) / tau` keeps it
+on schedule instead of letting solver error accumulate.
+"""
+component MobilityCommuterFlow
+  "Origin parish nodes"
+  a = [MobilityPort() for i in 1:n_a]
+  "Destination parish nodes"
+  b = [MobilityPort() for j in 1:n_b]
+  "Number of origin parishes"
+  structural parameter n_a::Integer = 1
+  "Number of destination parishes"
+  structural parameter n_b::Integer = 1
+  "Relative weight of each origin parish, e.g. its commuters per day (people/day)"
+  parameter w_a::Real[n_a] = fill(1.0, n_a)
+  "Relative weight of each destination parish, e.g. its jobs (people)"
+  parameter w_b::Real[n_b] = fill(1.0, n_b)
+  "Commuters per weekday, one way (people/day)"
+  parameter daily::Real = 1000.0
+  "Time of day half the commuters have arrived (s)"
+  parameter t_start::Real(units = "s") = 28800.0
+  "Time of day half the commuters have left (s)"
+  parameter t_end::Real(units = "s") = 64800.0
+  "Steepness of the commute ramps (1)"
+  parameter beta::Real = 4.0
+  "Length of a day (s)"
+  parameter T_day::Real(units = "s") = 86400.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017"
+  parameter f_weekend::Real(units = "1") = 0.36
+  "Sum of the origin weights"
+  final parameter W_a::Real = sum(w_a)
+  "Sum of the destination weights"
+  final parameter W_b::Real = sum(w_b)
+  "Net flow from the origin to the destination (people/s)"
+  variable n::PeopleFlowRate
+  "Net people moved from the origin to the destination since the start (people)"
+  variable transferred::Real
+  "Working-hours profile (1)"
+  variable w::Real
+  "Smooth weekend indicator (1)"
+  variable weekend::Real
+  "Day-type factor: 1 on weekdays, f_weekend at weekends (1)"
+  variable s::Real
+  "Commuting activity at time 0 (1)"
+  parameter a0::Real = (1 - (1 - f_weekend) * 0.5 * (1 + tanh((cos(2 * pi * (t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))) * 0.5 * (1 + tanh(beta * (cos(2 * pi * (t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
+  "Time constant that pulls `transferred` back onto its schedule (s)"
+  parameter tau::Time = 3600.0
+  "Scheduled value of `transferred`: daily * (a(t) - a(0)) (people)"
+  variable transferred_sched::Real
+relations
+  initial transferred = 0
+  transferred_sched = daily * (s * w - a0)
+  w = 0.5 * (1 + tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))))
+  weekend = 0.5 * (1 + tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))
+  s = 1 - (1 - f_weekend) * weekend
+  n = daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (time + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (time + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (time + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05) + (transferred_sched - transferred) / tau
+  for i in 1:n_a
+    a[i].n = w_a[i] / W_a * n
+  end
+  for j in 1:n_b
+    b[j].n = -w_b[j] / W_b * n
+  end
+  der(transferred) = n
+end
+
+"""
+Two origin and three destination districts with no roads, so each one's
+occupancy changes only through the flow. Districts hold `residents` with
+`f_out = 0` and no jobs, a constant target. At Monday 13:00 the commuting
+activity is a = 0.997347 and a(0) = 3.78e-5 (see `RegionWinterWeekTest`),
+so the flow has moved 1000 x (a - a(0)) = 997.309 people: the origins, weighted
+3:1, lose 747.982 and 249.327; the destinations, weighted 1:1:2, gain 249.327,
+249.327 and 498.655; the people total stays 5000.
+"""
+test component MobilityCommuterFlowTest
+  o1 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  o2 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  d1 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  d2 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  d3 = MobilityDistrict(residents = 1000.0, jobs = 0.0, f_out = 0.0)
+  od = MobilityCommuterFlow(daily = 1000.0, n_a = 2, n_b = 3, w_a = [3.0, 1.0], w_b = [1.0, 1.0, 2.0])
+  "People in the five districts (people)"
+  variable total::Real
+relations
+  connect(od.a[1], o1.port)
+  connect(od.a[2], o2.port)
+  connect(od.b[1], d1.port)
+  connect(od.b[2], d2.port)
+  connect(od.b[3], d3.port)
+  total = o1.N + o2.N + d1.N + d2.N + d3.N
+metadata {
+  "Dyad": {
+    "tests": {
+      "noon": {
+        "stop": 46800,
+        "atol": {"total": 1e-6, "o1.N": 0.01, "o2.N": 0.01, "d1.N": 0.01, "d3.N": 0.01, "od.transferred": 0.01},
+        "expect": {
+          "final": {"total": 5000.0, "o1.N": 252.018, "o2.N": 750.673, "d1.N": 1249.327, "d3.N": 1498.655, "od.transferred": 997.309}
+        }
+      }
+    }
+  }
+}
+end

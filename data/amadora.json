@@ -1,0 +1,836 @@
+{
+  "boundary_links": [
+    {
+      "corridors": [
+        "Linha de Sintra (CP, Santa Cruz-Damaia -> Benfica)",
+        "IC19 / Estrada da Buraca"
+      ],
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "aguas_livres",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "benfica"
+      ],
+      "persons_in_daily": 2039,
+      "persons_out_daily": 12126,
+      "shared_border_m": 1263,
+      "to": "benfica",
+      "to_municipality": "lisboa"
+    },
+    {
+      "corridors": [
+        "IC19 / A5 - Monsanto"
+      ],
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "alfragide",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "benfica"
+      ],
+      "persons_in_daily": 509,
+      "persons_out_daily": 3036,
+      "shared_border_m": 2293,
+      "to": "benfica",
+      "to_municipality": "lisboa"
+    },
+    {
+      "corridors": [
+        "IC17 CRIL / A5 access"
+      ],
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "alfragide",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "carnaxide_e_queijas"
+      ],
+      "persons_in_daily": 276,
+      "persons_out_daily": 694,
+      "shared_border_m": 1880,
+      "to": "carnaxide_e_queijas",
+      "to_municipality": "oeiras"
+    },
+    {
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "encosta_do_sol",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "benfica"
+      ],
+      "persons_in_daily": 278,
+      "persons_out_daily": 1906,
+      "shared_border_m": 870,
+      "to": "benfica",
+      "to_municipality": "lisboa"
+    },
+    {
+      "corridors": [
+        "Estrada Militar / Pontinha"
+      ],
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "encosta_do_sol",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "carnide"
+      ],
+      "persons_in_daily": 63,
+      "persons_out_daily": 432,
+      "shared_border_m": 197,
+      "to": "carnide",
+      "to_municipality": "lisboa"
+    },
+    {
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "falagueira_venda_nova",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "benfica"
+      ],
+      "persons_in_daily": 249,
+      "persons_out_daily": 1671,
+      "shared_border_m": 906,
+      "to": "benfica",
+      "to_municipality": "lisboa"
+    },
+    {
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "mina_de_agua",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "casal_de_cambra"
+      ],
+      "persons_in_daily": 650,
+      "persons_out_daily": 346,
+      "shared_border_m": 2127,
+      "to": "casal_de_cambra",
+      "to_municipality": "sintra"
+    },
+    {
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "mina_de_agua",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "belas",
+        "queluz"
+      ],
+      "persons_in_daily": 1443,
+      "persons_out_daily": 768,
+      "shared_border_m": 4720,
+      "to": "queluz_e_belas",
+      "to_municipality": "sintra"
+    },
+    {
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "venteira",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "barcarena"
+      ],
+      "persons_in_daily": 36,
+      "persons_out_daily": 67,
+      "shared_border_m": 435,
+      "to": "barcarena",
+      "to_municipality": "oeiras"
+    },
+    {
+      "corridors": [
+        "IC16 / Estrada da Falagueira south"
+      ],
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "venteira",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "carnaxide_e_queijas"
+      ],
+      "persons_in_daily": 2268,
+      "persons_out_daily": 3849,
+      "shared_border_m": 4922,
+      "to": "carnaxide_e_queijas",
+      "to_municipality": "oeiras"
+    },
+    {
+      "corridors": [
+        "Linha de Sintra (CP, Amadora -> Queluz-Belas)",
+        "IC19"
+      ],
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "venteira",
+      "geometry_source": "assets/amadora_parish_adjacency.json (shared OSM admin_level 8 boundary, CAOP 2022 import)",
+      "kind": "adjacent",
+      "osm_parishes": [
+        "queluz"
+      ],
+      "persons_in_daily": 5969,
+      "persons_out_daily": 2332,
+      "shared_border_m": 4622,
+      "to": "queluz_e_belas",
+      "to_municipality": "sintra"
+    },
+    {
+      "flow_source": "ESTIMATED routing of OFFICIAL totals: INE Censos 2021 (0011702) employed persons Amadora parish -> municipality and municipality -> Amadora (destination parish by jobs share); split over a parish's own links by shared border, else via the main corridor; Lisbon-bound flows from parishes on Metro Azul half on the metro link. Weekday workers, one way",
+      "from": "encosta_do_sol",
+      "kind": "metro",
+      "line": "Azul",
+      "persons_in_daily": 1616,
+      "persons_out_daily": 9742,
+      "stations": [
+        "Alfornelos (encosta_do_sol)",
+        "Pontinha (carnide)"
+      ],
+      "to": "carnide",
+      "to_municipality": "lisboa"
+    }
+  ],
+  "city": {
+    "E_traction_MWh": 36890,
+    "area_km2": 23.773,
+    "households": 73539,
+    "hvac_share": 0.15,
+    "ine_code": "1115",
+    "jobs_total": 51046,
+    "kg_per_capita_day": 1.1228539912698339,
+    "name": "Amadora",
+    "population": 171454,
+    "pv_total_Wp": 7589210.0
+  },
+  "climate": {
+    "H_horizontal_kWh_m2_month": [
+      72.6,
+      92.6,
+      138.6,
+      167.3,
+      213.5,
+      223.6,
+      238.5,
+      218.2,
+      168.7,
+      116.3,
+      75.4,
+      67.3
+    ],
+    "T2m_mean_C_month": [
+      11.9,
+      11.9,
+      13.3,
+      15.1,
+      17.7,
+      19.5,
+      21.2,
+      21.9,
+      20.9,
+      18.5,
+      14.6,
+      12.7
+    ],
+    "note": "The model still drives every parish with one LisbonClimate; Amadora's irradiance is within 2% of Lisbon's",
+    "pv_optimal_slope_deg": 34,
+    "pv_yield_kWh_per_kWp_yr": 1628.08,
+    "site": [
+      38.758,
+      -9.226
+    ],
+    "source": "OFFICIAL model data: PVGIS 5.3 (JRC), SARAH-3, 2010-2020 monthly means at the Amadora centroid; PV yield for 1 kWp, 14% losses, optimal angles"
+  },
+  "edges": [
+    [
+      "aguas_livres",
+      "alfragide"
+    ],
+    [
+      "aguas_livres",
+      "falagueira_venda_nova"
+    ],
+    [
+      "aguas_livres",
+      "venteira"
+    ],
+    [
+      "alfragide",
+      "venteira"
+    ],
+    [
+      "encosta_do_sol",
+      "falagueira_venda_nova"
+    ],
+    [
+      "encosta_do_sol",
+      "mina_de_agua"
+    ],
+    [
+      "falagueira_venda_nova",
+      "mina_de_agua"
+    ],
+    [
+      "falagueira_venda_nova",
+      "venteira"
+    ],
+    [
+      "mina_de_agua",
+      "venteira"
+    ]
+  ],
+  "meta": {
+    "alternatives": {
+      "electricity_GWh": {
+        "2024": 503.55,
+        "2025_provisional": 527.33
+      },
+      "note": "2023 electricity and PV and 2021 water and waste match the years used in data/lisbon.json",
+      "pv_decentralised_MW": {
+        "2023": 7.58921,
+        "2024": 9.875,
+        "2025": 11.26551
+      },
+      "waste_t": {
+        "2021": 70269,
+        "2022": 69989,
+        "2023": 69030,
+        "2024": 72221
+      },
+      "water_m3_per_inhab_yr": {
+        "2021": 60.4,
+        "2022": 59.5,
+        "2023": 51.8
+      }
+    },
+    "assembled_by": "Python assembly from assets/raw/amadora (see data/README_amadora.md); scripts/generate_lisbon.jl is not used",
+    "assumptions": {
+      "battery": "community battery 2 Wh per Wp of PV, rated at 0.5 W per Wp",
+      "boundary_links": "persons_* are weekday worker flows (one way) from INE totals; their split across links is estimated",
+      "f_out": "as data/lisbon.json: employed residents / population, scaled so sum(f_out x residents) = jobs - in-commuters (residents working inside Amadora). f_out_external is the official share of residents working in another municipality",
+      "hvac_share": "0.15 of parish E_annual, as data/lisbon.json",
+      "substations": "4 substations at OSM-mapped sites; ratings unknown; the traction substation (way/100820748) is left out because traction stays at municipal level",
+      "water": "Q_daily is distributed water (network input per inhabitant), not billed water as in data/lisbon.json; reservoirs are estimated"
+    },
+    "description": "Per-parish parameters and network topology for the DyadCity model of Amadora (6 freguesias), in the schema of data/lisbon.json plus boundary_links to Lisbon, Sintra and Oeiras parishes",
+    "sintra_parish_workers_into_amadora_2021": {
+      "agualva_e_mira_sintra": 906,
+      "cacem_e_sao_marcos": 798,
+      "casal_de_cambra": 398,
+      "massama_e_monte_abraao": 1429,
+      "queluz_e_belas": 1951
+    },
+    "sources": {
+      "adjacency": "assets/amadora_parish_adjacency.json: shared OSM admin_level 8 boundaries (DGT CAOP 2022 import), 9 internal edges",
+      "centroids": "assets/amadora_parish_centroids.json: geodesic area and polygon centroid of the OSM relations",
+      "climate": "PVGIS 5.3 MRcalc and PVcalc",
+      "electricity": "DGEG, Consumo de energia eletrica por tipo de consumidor 2023 (provisional), Amadora 500.47 GWh incl. 36.89 GWh traction",
+      "elevation": "Copernicus GLO-90 via Open-Meteo elevation API, ~200 m grid inside each parish",
+      "jobs_and_commuting": "INE Censos 2021 indicator 0011702 (employed residents by place of work), by parish of residence and municipality of work",
+      "metro": "OSM station nodes via Nominatim: Reboleira and Amadora Este (falagueira_venda_nova), Alfornelos (encosta_do_sol), Pontinha (Lisbon carnide)",
+      "parishes": "INE Censos 2021: population (0011609) and private households (0011538), fetched from the INE JSON API",
+      "rooftop_pv": "DGEG, Installed capacity by municipality (dgeg-epc-2000-2025), Amadora solar PV of which decentralised: 7.589 MW (2023)",
+      "substations": "OSM power substation features in Amadora via Nominatim",
+      "waste": "INE indicator 0009612, Residuos urbanos recolhidos, Amadora 2021 70,269 t (11,511 selective + 58,758 mixed)",
+      "water": "INE/ERSAR indicator 0009600, Agua distribuida por habitante, Amadora 2021 60.4 m3/hab"
+    },
+    "unclassified_employed_residents_2021": 5472
+  },
+  "mobility": {
+    "gateways": [
+      {
+        "id": "gw_odivelas",
+        "inflow_daily": 2182.0,
+        "name": "Odivelas (Pontinha e Famoes border; IC16 / Estrada Militar)",
+        "outflow_daily": 1293.0,
+        "parish": "encosta_do_sol",
+        "source": "OFFICIAL INE Censos 2021 (0011702) workers Odivelas <-> Amadora; entry parish ESTIMATED from the longest shared border (3.9 km with Pontinha e Famoes); no traffic count",
+        "vehicles_per_day": null
+      },
+      {
+        "id": "gw_loures",
+        "inflow_daily": 1462.0,
+        "name": "Loures (via CRIL IC17 / Odivelas)",
+        "outflow_daily": 1607.0,
+        "parish": "encosta_do_sol",
+        "source": "OFFICIAL INE Censos 2021 (0011702) workers Loures <-> Amadora; entry parish ESTIMATED; no traffic count",
+        "vehicles_per_day": null
+      },
+      {
+        "id": "gw_other_municipalities",
+        "inflow_daily": 5697.0,
+        "name": "Rest of Portugal (Mafra, Vila Franca, Setubal peninsula, ...) via IC16 / CRIL",
+        "outflow_daily": 2919.0,
+        "parish": "falagueira_venda_nova",
+        "source": "OFFICIAL INE Censos 2021 totals minus Lisboa, Sintra, Oeiras, Cascais, Odivelas, Loures; entry parish ESTIMATED",
+        "vehicles_per_day": null
+      }
+    ],
+    "in_commuters": 26119.0,
+    "in_commuters_by_municipality": {
+      "cascais": 1382,
+      "lisboa": 4754,
+      "loures": 1462,
+      "odivelas": 2182,
+      "oeiras": 2580,
+      "sintra": 8062
+    },
+    "metro_k": 300.0,
+    "metro_lines": [
+      {
+        "continues_to": {
+          "municipality": "lisboa",
+          "parish": "carnide",
+          "station": "Pontinha"
+        },
+        "daily_ridership_est": 155571,
+        "name": "Azul",
+        "parish_sequence": [
+          "falagueira_venda_nova",
+          "encosta_do_sol"
+        ],
+        "ridership_source": "whole-line figure copied from data/lisbon.json; no Amadora station counts",
+        "stations": {
+          "encosta_do_sol": [
+            "Alfornelos"
+          ],
+          "falagueira_venda_nova": [
+            "Reboleira",
+            "Amadora Este"
+          ]
+        }
+      }
+    ],
+    "out_commuting_total": 24921.0,
+    "out_of_municipality_commuters": 43921.0,
+    "rail_lines": [
+      {
+        "continues_to": [
+          {
+            "municipality": "lisboa",
+            "parish": "benfica",
+            "station": "Benfica"
+          },
+          {
+            "municipality": "sintra",
+            "parish": "queluz_e_belas",
+            "station": "Queluz-Belas"
+          }
+        ],
+        "name": "Linha de Sintra (CP Lisboa)",
+        "parish_sequence": [
+          "venteira",
+          "falagueira_venda_nova",
+          "aguas_livres"
+        ],
+        "source": "OSM station nodes via Nominatim; not consumed by the generator (no rail component)",
+        "stations": {
+          "aguas_livres": [
+            "Santa Cruz-Damaia"
+          ],
+          "falagueira_venda_nova": [
+            "Reboleira"
+          ],
+          "venteira": [
+            "Amadora"
+          ]
+        }
+      }
+    ],
+    "remote_flows": [
+      {
+        "municipality": "cascais",
+        "note": "Cascais is modelled but not adjacent: route through the Oeiras or Sintra links when the region is assembled",
+        "persons_in_daily": 1382,
+        "persons_out_daily": 1133,
+        "source": "OFFICIAL: INE Censos 2021 (0011702)"
+      }
+    ],
+    "road_k": 150.0
+  },
+  "parishes": [
+    {
+      "E_annual_MWh": 101565,
+      "E_batt_Wh": 3444603,
+      "E_source": "ESTIMATED: DGEG 2023 Amadora by consumer type (traction excluded) split as data/lisbon.json does: domestic by households, non-domestic + state buildings + industry by population, agriculture + public lighting by area",
+      "P_batt_W": 861151,
+      "P_peak_Wp": 1722301,
+      "Q_daily_m3": 6223,
+      "Q_source": "ESTIMATED: INE/ERSAR 2021 water distributed per inhabitant in Amadora (60.4 m3/yr = 165.5 L/day, a SIMAS-wide figure identical to Oeiras) x INE 2021 population",
+      "area_km2": 2.211,
+      "commuting_2021": {
+        "employed_residents": 16132,
+        "source": "OFFICIAL: INE Censos 2021, indicator 0011702, employed residents by place of work (students excluded)",
+        "to_municipality": {
+          "cascais": 248,
+          "lisboa": 6392,
+          "loures": 312,
+          "odivelas": 186,
+          "oeiras": 1052,
+          "sintra": 621
+        },
+        "works_at_home": 918,
+        "works_in_other_amadora_parish": 2902,
+        "works_in_other_municipality": 9402,
+        "works_in_own_parish": 1742
+      },
+      "f_out": 0.1438,
+      "f_out_external": 0.25,
+      "households": 16689,
+      "id": "aguas_livres",
+      "ine_code": "111513",
+      "jobs": 10880.0,
+      "jobs_source": "ESTIMATED (+-35%): INE Censos 2021 jobs in Amadora (51,046 = residents working in Amadora + in-commuters) split by residents working at home or in their own parish (INE 0011702). Understates business parks (Alfragide)",
+      "lat": 38.745533,
+      "lon": -9.219514,
+      "municipality": "Amadora",
+      "name": "\u00c1guas Livres",
+      "population": 37607,
+      "pressure_zone": "superior",
+      "pv_source": "DGEG 2023 decentralised PV capacity in Amadora (official, 7.589 MW) split by households (estimated)",
+      "reservoir": "res_amadora_baixa",
+      "resident_employed": 16132.0,
+      "z": 132.1,
+      "z_source": "assets/raw/amadora/open_meteo_elevation_samples.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 55 points on a ~200 m grid",
+      "zone": "Amadora"
+    },
+    {
+      "E_annual_MWh": 44258,
+      "E_batt_Wh": 1370287,
+      "E_source": "ESTIMATED: DGEG 2023 Amadora by consumer type (traction excluded) split as data/lisbon.json does: domestic by households, non-domestic + state buildings + industry by population, agriculture + public lighting by area",
+      "P_batt_W": 342572,
+      "P_peak_Wp": 685143,
+      "Q_daily_m3": 2786,
+      "Q_source": "ESTIMATED: INE/ERSAR 2021 water distributed per inhabitant in Amadora (60.4 m3/yr = 165.5 L/day, a SIMAS-wide figure identical to Oeiras) x INE 2021 population",
+      "area_km2": 2.51,
+      "commuting_2021": {
+        "employed_residents": 7407,
+        "source": "OFFICIAL: INE Censos 2021, indicator 0011702, employed residents by place of work (students excluded)",
+        "to_municipality": {
+          "cascais": 134,
+          "lisboa": 3036,
+          "loures": 156,
+          "odivelas": 78,
+          "oeiras": 694,
+          "sintra": 266
+        },
+        "works_at_home": 527,
+        "works_in_other_amadora_parish": 901,
+        "works_in_other_municipality": 4749,
+        "works_in_own_parish": 807
+      },
+      "f_out": 0.1475,
+      "f_out_external": 0.2821,
+      "households": 6639,
+      "id": "alfragide",
+      "ine_code": "111512",
+      "jobs": 5460.0,
+      "jobs_source": "ESTIMATED (+-35%): INE Censos 2021 jobs in Amadora (51,046 = residents working in Amadora + in-commuters) split by residents working at home or in their own parish (INE 0011702). Understates business parks (Alfragide)",
+      "lat": 38.734736,
+      "lon": -9.21674,
+      "municipality": "Amadora",
+      "name": "Alfragide",
+      "population": 16837,
+      "pressure_zone": "superior",
+      "pv_source": "DGEG 2023 decentralised PV capacity in Amadora (official, 7.589 MW) split by households (estimated)",
+      "reservoir": "res_amadora_baixa",
+      "resident_employed": 7407.0,
+      "z": 123.6,
+      "z_source": "assets/raw/amadora/open_meteo_elevation_samples.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 61 points on a ~200 m grid",
+      "zone": "Amadora"
+    },
+    {
+      "E_annual_MWh": 71940,
+      "E_batt_Wh": 2321376,
+      "E_source": "ESTIMATED: DGEG 2023 Amadora by consumer type (traction excluded) split as data/lisbon.json does: domestic by households, non-domestic + state buildings + industry by population, agriculture + public lighting by area",
+      "P_batt_W": 580344,
+      "P_peak_Wp": 1160688,
+      "Q_daily_m3": 4483,
+      "Q_source": "ESTIMATED: INE/ERSAR 2021 water distributed per inhabitant in Amadora (60.4 m3/yr = 165.5 L/day, a SIMAS-wide figure identical to Oeiras) x INE 2021 population",
+      "area_km2": 2.799,
+      "commuting_2021": {
+        "employed_residents": 11389,
+        "source": "OFFICIAL: INE Censos 2021, indicator 0011702, employed residents by place of work (students excluded)",
+        "to_municipality": {
+          "cascais": 141,
+          "lisboa": 4676,
+          "loures": 277,
+          "odivelas": 262,
+          "oeiras": 455,
+          "sintra": 406
+        },
+        "works_at_home": 544,
+        "works_in_other_amadora_parish": 1936,
+        "works_in_other_municipality": 6657,
+        "works_in_own_parish": 1246
+      },
+      "f_out": 0.141,
+      "f_out_external": 0.2457,
+      "households": 11247,
+      "id": "encosta_do_sol",
+      "ine_code": "111514",
+      "jobs": 7320.0,
+      "jobs_source": "ESTIMATED (+-35%): INE Censos 2021 jobs in Amadora (51,046 = residents working in Amadora + in-commuters) split by residents working at home or in their own parish (INE 0011702). Understates business parks (Alfragide)",
+      "lat": 38.769373,
+      "lon": -9.214082,
+      "municipality": "Amadora",
+      "name": "Encosta do Sol",
+      "population": 27093,
+      "pressure_zone": "superior",
+      "pv_source": "DGEG 2023 decentralised PV capacity in Amadora (official, 7.589 MW) split by households (estimated)",
+      "reservoir": "res_amadora_baixa",
+      "resident_employed": 11389.0,
+      "z": 98.4,
+      "z_source": "assets/raw/amadora/open_meteo_elevation_samples.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 69 points on a ~200 m grid",
+      "zone": "Amadora"
+    },
+    {
+      "E_annual_MWh": 57261,
+      "E_batt_Wh": 1935409,
+      "E_source": "ESTIMATED: DGEG 2023 Amadora by consumer type (traction excluded) split as data/lisbon.json does: domestic by households, non-domestic + state buildings + industry by population, agriculture + public lighting by area",
+      "P_batt_W": 483852,
+      "P_peak_Wp": 967705,
+      "Q_daily_m3": 3440,
+      "Q_source": "ESTIMATED: INE/ERSAR 2021 water distributed per inhabitant in Amadora (60.4 m3/yr = 165.5 L/day, a SIMAS-wide figure identical to Oeiras) x INE 2021 population",
+      "area_km2": 2.856,
+      "commuting_2021": {
+        "employed_residents": 8454,
+        "source": "OFFICIAL: INE Censos 2021, indicator 0011702, employed residents by place of work (students excluded)",
+        "to_municipality": {
+          "cascais": 103,
+          "lisboa": 3342,
+          "loures": 193,
+          "odivelas": 129,
+          "oeiras": 452,
+          "sintra": 369
+        },
+        "works_at_home": 485,
+        "works_in_other_amadora_parish": 1533,
+        "works_in_other_municipality": 4948,
+        "works_in_own_parish": 824
+      },
+      "f_out": 0.1364,
+      "f_out_external": 0.238,
+      "households": 9377,
+      "id": "falagueira_venda_nova",
+      "ine_code": "111515",
+      "jobs": 5350.0,
+      "jobs_source": "ESTIMATED (+-35%): INE Censos 2021 jobs in Amadora (51,046 = residents working in Amadora + in-commuters) split by residents working at home or in their own parish (INE 0011702). Understates business parks (Alfragide)",
+      "lat": 38.75811,
+      "lon": -9.219409,
+      "municipality": "Amadora",
+      "name": "Falagueira-Venda Nova",
+      "population": 20788,
+      "pressure_zone": "superior",
+      "pv_source": "DGEG 2023 decentralised PV capacity in Amadora (official, 7.589 MW) split by households (estimated)",
+      "reservoir": "res_amadora_baixa",
+      "resident_employed": 8454.0,
+      "z": 107.0,
+      "z_source": "assets/raw/amadora/open_meteo_elevation_samples.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 75 points on a ~200 m grid",
+      "zone": "Amadora"
+    },
+    {
+      "E_annual_MWh": 114853,
+      "E_batt_Wh": 3597339,
+      "E_source": "ESTIMATED: DGEG 2023 Amadora by consumer type (traction excluded) split as data/lisbon.json does: domestic by households, non-domestic + state buildings + industry by population, agriculture + public lighting by area",
+      "P_batt_W": 899335,
+      "P_peak_Wp": 1798669,
+      "Q_daily_m3": 7109,
+      "Q_source": "ESTIMATED: INE/ERSAR 2021 water distributed per inhabitant in Amadora (60.4 m3/yr = 165.5 L/day, a SIMAS-wide figure identical to Oeiras) x INE 2021 population",
+      "area_km2": 8.092,
+      "commuting_2021": {
+        "employed_residents": 19608,
+        "source": "OFFICIAL: INE Censos 2021, indicator 0011702, employed residents by place of work (students excluded)",
+        "to_municipality": {
+          "cascais": 303,
+          "lisboa": 7274,
+          "loures": 482,
+          "odivelas": 487,
+          "oeiras": 1132,
+          "sintra": 1114
+        },
+        "works_at_home": 987,
+        "works_in_other_amadora_parish": 3445,
+        "works_in_other_municipality": 11517,
+        "works_in_own_parish": 2253
+      },
+      "f_out": 0.153,
+      "f_out_external": 0.2681,
+      "households": 17429,
+      "id": "mina_de_agua",
+      "ine_code": "111516",
+      "jobs": 13250.0,
+      "jobs_source": "ESTIMATED (+-35%): INE Censos 2021 jobs in Amadora (51,046 = residents working in Amadora + in-commuters) split by residents working at home or in their own parish (INE 0011702). Understates business parks (Alfragide)",
+      "lat": 38.777432,
+      "lon": -9.236909,
+      "municipality": "Amadora",
+      "name": "Mina de \u00c1gua",
+      "population": 42961,
+      "pressure_zone": "superior",
+      "pv_source": "DGEG 2023 decentralised PV capacity in Amadora (official, 7.589 MW) split by households (estimated)",
+      "reservoir": "res_amadora_serra_da_mira",
+      "resident_employed": 19608.0,
+      "z": 194.5,
+      "z_source": "assets/raw/amadora/open_meteo_elevation_samples.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 205 points on a ~200 m grid",
+      "zone": "Amadora"
+    },
+    {
+      "E_annual_MWh": 73704,
+      "E_batt_Wh": 2509406,
+      "E_source": "ESTIMATED: DGEG 2023 Amadora by consumer type (traction excluded) split as data/lisbon.json does: domestic by households, non-domestic + state buildings + industry by population, agriculture + public lighting by area",
+      "P_batt_W": 627352,
+      "P_peak_Wp": 1254703,
+      "Q_daily_m3": 4330,
+      "Q_source": "ESTIMATED: INE/ERSAR 2021 water distributed per inhabitant in Amadora (60.4 m3/yr = 165.5 L/day, a SIMAS-wide figure identical to Oeiras) x INE 2021 population",
+      "area_km2": 5.305,
+      "commuting_2021": {
+        "employed_residents": 11330,
+        "source": "OFFICIAL: INE Censos 2021, indicator 0011702, employed residents by place of work (students excluded)",
+        "to_municipality": {
+          "cascais": 204,
+          "lisboa": 4193,
+          "loures": 187,
+          "odivelas": 151,
+          "oeiras": 825,
+          "sintra": 670
+        },
+        "works_at_home": 744,
+        "works_in_other_amadora_parish": 1730,
+        "works_in_other_municipality": 6648,
+        "works_in_own_parish": 1403
+      },
+      "f_out": 0.1452,
+      "f_out_external": 0.2541,
+      "households": 12158,
+      "id": "venteira",
+      "ine_code": "111517",
+      "jobs": 8780.0,
+      "jobs_source": "ESTIMATED (+-35%): INE Censos 2021 jobs in Amadora (51,046 = residents working in Amadora + in-commuters) split by residents working at home or in their own parish (INE 0011702). Understates business parks (Alfragide)",
+      "lat": 38.746608,
+      "lon": -9.24199,
+      "municipality": "Amadora",
+      "name": "Venteira",
+      "population": 26168,
+      "pressure_zone": "superior",
+      "pv_source": "DGEG 2023 decentralised PV capacity in Amadora (official, 7.589 MW) split by households (estimated)",
+      "reservoir": "res_amadora_serra_da_mira",
+      "resident_employed": 11330.0,
+      "z": 151.1,
+      "z_source": "assets/raw/amadora/open_meteo_elevation_samples.json: mean of Copernicus GLO-90 DEM samples (Open-Meteo), 100 points on a ~200 m grid",
+      "zone": "Amadora"
+    }
+  ],
+  "power": {
+    "V_nom": 10000.0,
+    "edge_feeder": {
+      "detour": 1.3,
+      "n_parallel": 6.0
+    },
+    "substation_feeder": {
+      "length": 500.0,
+      "n_parallel": 40.0
+    },
+    "substations": [
+      {
+        "host": "falagueira_venda_nova",
+        "id": "se_venda_nova",
+        "lat": 38.7528,
+        "lon": -9.2148,
+        "name": "Venda Nova (Amadora)",
+        "osm": "way/849893156",
+        "provenance": "Site and name from OSM (power substation landuse); voltage and rating not known; not checked against E-REDES"
+      },
+      {
+        "host": "mina_de_agua",
+        "id": "se_casal_de_sao_bras",
+        "lat": 38.7688,
+        "lon": -9.2252,
+        "name": "Casal de Sao Bras",
+        "osm": "way/860753750",
+        "provenance": "Site and name from OSM; voltage and rating not known; not checked against E-REDES"
+      },
+      {
+        "host": "venteira",
+        "id": "se_venteira",
+        "lat": 38.7452,
+        "lon": -9.2356,
+        "name": "Venteira",
+        "osm": "way/208757197",
+        "provenance": "Site and name from OSM; voltage and rating not known; not checked against E-REDES"
+      },
+      {
+        "host": "venteira",
+        "id": "se_reboleira",
+        "lat": 38.7524,
+        "lon": -9.2323,
+        "name": "Reboleira",
+        "osm": "way/1395946225",
+        "provenance": "Site and name from OSM (building=service); may be a secondary substation; not checked against E-REDES"
+      }
+    ]
+  },
+  "waste": {
+    "plant": {
+      "bunker_t": 6048.0,
+      "capacity_kg_s": 23.33,
+      "id": "valorsul",
+      "intake_t_per_year": 662000.0,
+      "name": "Valorsul, Sao Joao da Talha (Loures)",
+      "provenance": "capacity = 3 lines x 28 t/h = 84 t/h, 2,016 t/day nominal (EGF technical visit 2020; Valorsul fact sheet 2016); intake = 662,000 t/yr design throughput (84 t/h at 90 % availability), the plant runs full; the part not generated by modelled municipalities (Loures, Odivelas, Vila Franca de Xira, and Amadora when standalone) arrives as external inflow. Bunker ESTIMATED 3 days at capacity"
+    },
+    "route_k_per_resident": 0.00044,
+    "source": "Amadora is one of the Valorsul municipalities (same plant as data/lisbon.json); kg_per_capita_day = INE 2021 70,269 t / 171,454 / 365"
+  },
+  "water": {
+    "detour": 1.3,
+    "edge_R_per_km": 1000.0,
+    "reservoirs": [
+      {
+        "area": 5393,
+        "capacity_m3": 32361,
+        "h0": 4.0,
+        "id": "res_amadora_serra_da_mira",
+        "lat": 38.779,
+        "lon": -9.233,
+        "name": "Serra da Mira (SIMAS high zone, Mina de Agua)",
+        "pressure_zone": "superior",
+        "provenance": "ESTIMATED: site, floor level and volume not from SIMAS. z_base clears the highest served parish mean elevation by ~30 m (as in data/lisbon.json); capacity = Lisbon's 2.83 days of storage x zone demand, 6 m deep",
+        "serves": [
+          "mina_de_agua",
+          "venteira"
+        ],
+        "source": "src_epal_amadora",
+        "z_base": 225.0
+      },
+      {
+        "area": 7983,
+        "capacity_m3": 47901,
+        "h0": 4.0,
+        "id": "res_amadora_baixa",
+        "lat": 38.76,
+        "lon": -9.215,
+        "name": "Amadora south/east (SIMAS lower zone)",
+        "pressure_zone": "superior",
+        "provenance": "ESTIMATED: site, floor level and volume not from SIMAS. z_base clears the highest served parish mean elevation by ~30 m (as in data/lisbon.json); capacity = Lisbon's 2.83 days of storage x zone demand, 6 m deep",
+        "serves": [
+          "aguas_livres",
+          "alfragide",
+          "encosta_do_sol",
+          "falagueira_venda_nova"
+        ],
+        "source": "src_epal_amadora",
+        "z_base": 165.0
+      }
+    ],
+    "sources": [
+      {
+        "h_source": 260.0,
+        "id": "src_epal_amadora",
+        "lat": 38.785,
+        "lon": -9.235,
+        "name": "EPAL bulk supply to SIMAS (Circunvalacao / Castelo do Bode system), north boundary",
+        "provenance": "ESTIMATED head and entry point; SIMAS buys bulk water from EPAL (verify delivery points)"
+      }
+    ],
+    "trunk_R_per_km": 10.0
+  }
+}

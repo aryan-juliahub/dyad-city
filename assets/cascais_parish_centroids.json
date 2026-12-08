@@ -1,0 +1,6 @@
+{
+  "alcabideche": {"centroid": [38.742083, -9.421481], "area_km2": 39.77, "name": "Alcabideche"},
+  "carcavelos_e_parede": {"centroid": [38.692974, -9.343715], "area_km2": 8.098, "name": "Carcavelos e Parede"},
+  "cascais_e_estoril": {"centroid": [38.711308, -9.431338], "area_km2": 29.183, "name": "Cascais e Estoril"},
+  "sao_domingos_de_rana": {"centroid": [38.723801, -9.340351], "area_km2": 20.363, "name": "São Domingos de Rana"}
+}

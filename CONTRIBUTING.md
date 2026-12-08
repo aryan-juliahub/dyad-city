@@ -67,10 +67,85 @@ julia +1.13.2 --project=. scripts/generate_lisbon.jl assemble \
   --elevation parish_elevation.json --jobs lisbon-jobs.json
 ```
 
+`generate_lisbon.jl` is a thin wrapper: the generator itself lives in
+`scripts/generate_region.jl` and writes a byte-identical `dyad/lisbon.dyad`.
+
+## Regenerating the region
+
+`LisbonRegion` (`dyad/lisbon_region.dyad`) wires Lisbon, Sintra, Cascais,
+Oeiras and Amadora together. Each municipality is its own generated
+component (`dyad/<municipality>.dyad`), generated from its
+`data/<municipality>.json`. The four non-Lisbon files differ slightly in
+schema; `normalise!` in the generator maps them to one form.
+
+```sh
+julia +1.13.2 --project=. scripts/generate_region.jl data/lisbon.json \
+  data/sintra.json data/cascais.json data/oeiras.json data/amadora.json
+dyad compile .
+```
+
+When a data file changes, update the expected values in
+`dyad/region_analyses.dyad` from the sums the generator prints
+(`region expectations`, `net_commuters_into_*`).
+
+The extra keys a municipality file may carry are listed at the top of
+`scripts/generate_region.jl`. How the region is put together:
+
+- **Commuters.** Every file follows Lisbon's convention: daytime targets add
+  up to residents plus gross in-commuters, and residents who work in another
+  municipality stay home. The commuter matrix between the five comes from
+  each file's census block (`employed_in_by_origin`, `commuting_od`, ...).
+  The destination's own figure wins, so each standalone file stays balanced.
+  In the region, a destination stops receiving those commuters through
+  gateways. Lisbon's are reduced along `replaces_gateway` or
+  `DEFAULT_REPLACES`, and the other files' synthetic `gwx_<origin>`
+  gateways are set to zero. The origin's parishes send its commuters out
+  instead, through the `out_modelled` parameter, which is added to each
+  parish's `f_out` by that parish's share of the out-commuters. They travel
+  on one `MobilityCommuterFlow` per origin-destination pair (`od_<origin>_to_<destination>`),
+  which carries exactly the census figure. It takes people from every origin
+  parish and delivers them to every destination parish (`od_flows` in the
+  generator):
+  - Origin parish i sends `F(o, d) x s(i, d) / sum_i s(i, d)`, where `s` is
+    the parish's own census count of residents working in `d`
+    (`commuting.by_municipality` in Oeiras, `commuting_2021.to_municipality`
+    in Amadora). Where no such count exists, `s` is the same for every
+    destination: `employed_out_of_municipality` in Cascais, else
+    `resident_employed` (Sintra, Lisbon).
+  - Destination parish j receives in proportion to its `jobs`.
+
+  Together these make a doubly constrained parish-to-parish matrix, `T(i, j)
+  = X(i, d) x jobs(j) / sum(jobs)`. Every flow shares one time profile, so a
+  parish only sees the sums of its row and column, and those are what the
+  flow's `w_a` and `w_b` hold. Each origin parish's target drops by exactly
+  what it sends, so inter-municipal commuters don't cross their home
+  municipality's roads.
+  Gateways from unmodelled municipalities stay. The generator checks each
+  file's `sum(jobs - f_out x residents)` against its gateway inflow. If they
+  differ by more than 0.1 %, it rescales `f_out` and prints a warning (no
+  file needs it now).
+- **Power.** Substations are `PowerHVSubstation`s hanging off one REN grid
+  supply point per municipality (`gsp`, a `PowerSubstation` at 60 kV with
+  Thevenin resistance `R_gsp`). Standalone, `R_gsp = 0` and the model behaves
+  exactly like the old fixed-voltage substations. In the region,
+  `R_gsp` gives a 2 % sag at each municipality's estimated peak, and
+  `PowerTransmissionLine` interties join neighbouring supply points.
+- **Waste.** A municipality whose plant is `shared` exposes a `waste_plant`
+  port. The region connects it to the municipality that owns the plant
+  (Amadora to Lisbon's Valorsul) or to a region-level plant (Tratolixo).
+  Each plant's `intake_t_per_year` minus the modelled municipalities'
+  generation arrives as `m_ext`, waste from municipalities outside the model.
+  A waste pre-solve starts bins and bunkers on their daily orbit.
+- **Water** stays per municipality. The water pre-solve sizes aqueducts for
+  the mean demand at each reservoir's mean level and starts every reservoir
+  and parish node on its daily orbit, so levels are weekly periodic. **Climate**: one `LisbonClimate` per
+  municipality, shifted by the file's `climate` offsets.
+
 ## Results and figures
 
 ```sh
-julia +1.13.2 --project=. scripts/run_lisbon.jl          # analyses -> results/*.csv (about 1 min)
+julia +1.13.2 --project=. scripts/run_lisbon.jl          # Lisbon analyses -> results/*.csv (about 1 min)
+julia +1.13.2 --project=. scripts/run_region.jl          # region analyses -> results/region_*.csv
 julia +1.13.2 --project=scripts -e 'using Pkg; Pkg.instantiate()'
 julia +1.13.2 --project=scripts scripts/make_figures.jl  # -> assets/results/*.png
 python3 -I scripts/maps/map_results.py                   # -> choropleths + GIF
@@ -96,8 +171,14 @@ One subsystem per file in `dyad/`:
 | `dyad/waste.dyad` | Waste |
 | `dyad/parish.dyad` | Parish-level assembly |
 | `dyad/lisbon.dyad` | City-level assembly, **generated** by `scripts/generate_lisbon.jl` from `data/lisbon.json` |
-| `dyad/lisbon_analyses.dyad` | Hand-written city tests and analyses (`LisbonWinterWeek`, `LisbonSummerDay`) |
+| `dyad/lisbon_analyses.dyad` | Hand-written city tests, scenario components and analyses (`LisbonWinterWeek`, `LisbonSummerDay`, `LisbonHeatwaveWeek`, `LisbonColdSnapWeek`, `LisbonSubstationOutageWeek`) |
+| `dyad/city_analysis.dyad` | Declarations of the custom analyses `CityAnalysis` and `FocusedTransient`; their Julia side is `src/city_analysis.jl` |
 | `data/lisbon.json` | Per-parish parameters and network topology, with provenance |
+| `dyad/region.dyad` | Region-level components: `PowerHVSubstation`, `PowerTransmissionLine`, `MobilityCommuterFlow` |
+| `dyad/sintra.dyad`, `cascais.dyad`, `oeiras.dyad`, `amadora.dyad` | Municipality components, **generated** by `scripts/generate_region.jl` |
+| `data/sintra.json`, `cascais.json`, `oeiras.json`, `amadora.json` | Per-parish data for the other four municipalities, Lisbon's schema plus `boundary_links` and gateways |
+| `dyad/lisbon_region.dyad` | `LisbonRegion`, **generated** by `scripts/generate_region.jl` |
+| `dyad/region_analyses.dyad` | Hand-written region tests and analyses (`RegionWinterWeek`, `RegionSummerDay`, `RegionHeatwaveWeek`, `RegionColdSnapWeek`) |
 
 Every definition shares one namespace, whichever file it's in. You refer
 to your own library's definitions by bare name (`WaterPort()`, not
@@ -206,3 +287,70 @@ These are where the real setup differed from the cheatsheet or the template:
     process builds the model, runs `mtkcompile` and generates code (about
     40 s for `LisbonWinterWeek`). Later calls in the same process take a
     few seconds.
+14. **Dyad Studio's Run Analysis could not find any analysis.** The 3.5.1
+    compiler names a spec `<Name>__Spec`, but the DyadOrchestrator 0.11.1
+    that Studio pins looks up `<Name>Spec`, so every run failed with
+    `UnknownAnalysisError`. `src/studio_compat.jl` aliases each spec under
+    the second name.
+15. **A plain `TransientAnalysis` plots every unknown.** There is no Dyad
+    metadata that picks the variables of its `SimulationSolutionPlot`, so
+    the analyses here extend one of the two analyses implemented in
+    `src/city_analysis.jl` instead:
+    - `CityAnalysis` finds the parishes, substations, reservoirs, gateways
+      and waste plant in the model by component type, and reports a city
+      overview plot, KPI, municipality and parish tables and focused plots.
+      It works on any model built from `Parish` components, including a
+      region made of several municipalities.
+    - `FocusedTransient(plot_vars = "Title: a.x, b.y; Other: c.z")` plots
+      only the named variables, one panel per `;`-separated group.
+16. **Nested modifications are not allowed on an analysis's `model =`
+    line** (`Nested modification of city on analysis subcomponent model is
+    not supported in the spec`). Put them in a component instead, as
+    `LisbonHeatwave` does with `Lisbon(climate(T_mean = 298.61))`.
+
+17. **Studio's first Run Analysis can die with `Unknown package:
+    Kaleido_jll`.** Studio adds `PlotlyBase` and `PlotlyKaleido` to the
+    shared `@dyad-orchestrator-support` environment. That environment is
+    not per Julia version, so its manifest may have been written by
+    another Julia (here 1.13.0). Resolving it under a newer Julia (1.13.2)
+    upgrades the bundled stdlib JLLs (`LibCURL_jll`, `p7zip_jll`, ...).
+    Julia 1.13's `Pkg.add` then precompiles every package that depends on
+    them *by name*, and `Kaleido_jll`, which depends on `Pkg`, is only an
+    indirect dependency, so the name lookup fails. The packages are
+    already installed by then, so a rerun works. To avoid it, run this
+    once, with the same Julia that Studio uses, before the first run:
+
+    ```sh
+    julia -e 'using Pkg; Pkg.activate("dyad-orchestrator-support"; shared = true);
+              Pkg.resolve(); Pkg.add(["PlotlyBase", "PlotlyKaleido"])'
+    ```
+
+    `Pkg.resolve()` moves the stdlib entries to this Julia first, so the
+    `add` changes nothing else. It installs only what Studio would.
+    Run it again after switching Julia versions.
+
+To run an analysis the way Studio does, load the package through
+DyadOrchestrator and produce its artifacts:
+
+```julia
+using DyadOrchestrator   # from the @dyad-orchestrator-support environment
+DyadOrchestrator.prepare_environment(pwd())
+m = DyadOrchestrator.load_package(pwd(); strategy = :include)
+using Plots; plotly()
+sol = DyadOrchestrator.run_analysis(string(nameof(m)), "LisbonWinterWeek")
+DyadOrchestrator.list_predefined_artifacts(sol)
+DyadOrchestrator.produce_artifact(sol, "KPITable")
+```
+
+Studio shows the plots with Plots' `plotly()` backend, so check figures
+there, not only under GR. `Plots.savefig(p, "x.png")` exports through
+PlotlyKaleido at a fixed 700 x 500 px, which squeezes the panels. The PNGs
+in `results/studio/` are exported at the figure's own size instead:
+
+```julia
+import PlotlyKaleido; PlotlyKaleido.start()
+p = DyadOrchestrator.produce_artifact(sol, "SimulationSolutionPlot")
+Plots.prepare_output(p)  # lays out the panels, as display would
+w, h = p[:size]
+PlotlyKaleido.savefig(Plots.plotlybase_syncplot(p), "overview.png"; width = w, height = h)
+```

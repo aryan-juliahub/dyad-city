@@ -1,0 +1,264 @@
+# GENERATED FILE - do not edit by hand.
+# Written by scripts/generate_region.jl from data/cascais.json;
+# rerun the generator after editing the data (see CONTRIBUTING.md).
+
+"""
+Cascais: all 4 freguesias wired into four city networks.
+
+One `LisbonClimate` drives every parish. Power: 6 primary substations feed
+their host parishes, and a `PowerFeeder` along each of the 5 adjacency edges
+meshes the 10 kV distribution. The substations hang off one REN grid supply point
+(`gsp`, stiff unless `R_gsp > 0`), whose `p` pin is the municipality's HV bus.
+Water: bulk sources fill 2 zone
+reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
+on every adjacency edge distribute it. Mobility: a road on every edge, 1
+rail/metro links and 7 commuter gateways (inflows set by `inflow_<gateway>`).
+Waste: one overnight collection route per parish to the shared plant Tratolixo, Ecoparque de Trajouce (São Domingos de Rana),
+which lives outside this component: connect `waste_plant` to it.
+City-level balance variables (people, water, waste, energy) and integrated voltage
+and pressure violations are computed for the tests.
+"""
+component Cascais
+  "Collection routes' delivery point, to the shared waste plant"
+  waste_plant = WastePort()
+  "Day of year at time = 0 (1 = 1 January)"
+  parameter day_of_year::Real = 15.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Initial indoor temperature of every housing stock (K)"
+  parameter T_in0::Temperature = 291.65
+  "Nominal bus voltage for the voltage-band check (V)"
+  parameter V_nom::Voltage = 10000.0
+  "Allowed relative deviation of bus voltages (1)"
+  parameter V_band::Real(units = "1") = 0.1
+  "Open-circuit voltage of the REN grid supply point (V)"
+  parameter V_hv::Voltage = 60000.0
+  "Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff"
+  parameter R_gsp::Resistance = 0.0
+  "Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)"
+  parameter out_modelled::Real = 0.0
+  "Commuters entering through Península de Setúbal (via A5 / Lisboa / Ponte 25 de Abril) (people/day, negative = net outflow)"
+  parameter inflow_gw_south_bank::Real = 1837.0
+  "Commuters entering through Loures, Odivelas, Mafra, VFX, Torres Vedras (via A16/IC30 and A9 CREL) (people/day, negative = net outflow)"
+  parameter inflow_gw_north_aml::Real = 2292.0
+  "Commuters entering through Rest of Portugal (via A5 / A16) (people/day, negative = net outflow)"
+  parameter inflow_gw_rest_of_country::Real = 1222.0
+  "Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_lisbon::Real = 2689.0
+  "Commuters entering through commuters from Sintra (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_sintra::Real = 8673.0
+  "Commuters entering through commuters from Oeiras (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_oeiras::Real = 3840.0
+  "Commuters entering through commuters from Amadora (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_amadora::Real = 1133.0
+  "Municipality-wide outdoor climate"
+  climate = LisbonClimate(day_of_year = day_of_year, T_amp = 4.516, T_mean = 289.54, day_T_peak = 217.0, latitude = 38.715)
+  "Common electrical reference"
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  "Trajouce (REN 220/60 kV)"
+  gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
+  "Alcabideche (Cascais)"
+  alcabideche = Parish(population = 44165, households = 16615, E_annual = 1.45528e11, t_week = t_week, T_in0 = T_in0, P_peak = 4264985, E_batt = 8529971, P_batt = 2132493, Q_daily = 8228, z = 132.0, h0_water = 166.475, jobs = 16300.0, f_out = 0.2414 + out_modelled * 0.1541162 / 44165, kg_per_capita_day = 1.821439, bins(M0 = 43815.6))
+  "Carcavelos e Parede (Cascais)"
+  carcavelos_e_parede = Parish(population = 46529, households = 19976, E_annual = 1.63683e11, t_week = t_week, T_in0 = T_in0, P_peak = 5127737, E_batt = 10255474, P_batt = 2563868, Q_daily = 9051, z = 38.5, h0_water = 124.805, jobs = 14980.0, f_out = 0.2443 + out_modelled * 0.2751939 / 46529, kg_per_capita_day = 1.821439, bins(M0 = 46067.8))
+  "Cascais e Estoril (Cascais)"
+  cascais_e_estoril = Parish(population = 64192, households = 27127, E_annual = 2.24007e11, t_week = t_week, T_in0 = T_in0, P_peak = 6963362, E_batt = 13926724, P_batt = 3481681, Q_daily = 20225, z = 49.9, h0_water = 157.001, jobs = 25700.0, f_out = 0.2259 + out_modelled * 0.2443053 / 64192, kg_per_capita_day = 1.821439, bins(M0 = 63679.8))
+  "São Domingos de Rana (Cascais)"
+  sao_domingos_de_rana = Parish(population = 59238, households = 22766, E_annual = 1.9721e11, t_week = t_week, T_in0 = T_in0, P_peak = 5843916, E_batt = 11687831, P_batt = 2921958, Q_daily = 9251, z = 95.4, h0_water = 129.725, jobs = 16410.0, f_out = 0.2561 + out_modelled * 0.3263845 / 59238, kg_per_capita_day = 1.821439, bins(M0 = 58649.9))
+  "Primary substation Estoril (E-REDES 60/10 kV)"
+  se_estoril = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Estoril (E-REDES 60/10 kV) to Cascais e Estoril"
+  pf_se_estoril = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Birre (E-REDES 60/10 kV)"
+  se_birre = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Birre (E-REDES 60/10 kV) to Cascais e Estoril"
+  pf_se_birre = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Cascais (E-REDES 60/10 kV)"
+  se_cascais = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Cascais (E-REDES 60/10 kV) to Alcabideche"
+  pf_se_cascais = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Alcoitão (E-REDES 60/10 kV)"
+  se_alcoitao = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Alcoitão (E-REDES 60/10 kV) to Alcabideche"
+  pf_se_alcoitao = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Abóboda (E-REDES 60/10 kV)"
+  se_aboboda = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Abóboda (E-REDES 60/10 kV) to São Domingos de Rana"
+  pf_se_aboboda = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Parede (E-REDES 60/10 kV)"
+  se_parede = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Parede (E-REDES 60/10 kV) to Carcavelos e Parede"
+  pf_se_parede = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "10 kV feeder Alcabideche - Cascais e Estoril"
+  pf_alcabideche_cascais_e_estoril = PowerFeeder(length = 4585.0, n_parallel = 6.0)
+  "10 kV feeder Alcabideche - São Domingos de Rana"
+  pf_alcabideche_sao_domingos_de_rana = PowerFeeder(length = 9522.0, n_parallel = 6.0)
+  "10 kV feeder Carcavelos e Parede - Cascais e Estoril"
+  pf_carcavelos_e_parede_cascais_e_estoril = PowerFeeder(length = 10234.0, n_parallel = 6.0)
+  "10 kV feeder Carcavelos e Parede - São Domingos de Rana"
+  pf_carcavelos_e_parede_sao_domingos_de_rana = PowerFeeder(length = 4472.0, n_parallel = 6.0)
+  "10 kV feeder Cascais e Estoril - São Domingos de Rana"
+  pf_cascais_e_estoril_sao_domingos_de_rana = PowerFeeder(length = 10420.0, n_parallel = 6.0)
+  "EPAL bulk supply (Vila Fria reservoir, Porto Salvo; inlet at Bairro da Mina, São Domingos de Rana)"
+  src_epal = WaterSource(h_source = 200.0)
+  "Reservoir Alcoitão covered reservoirs (AdC)"
+  res_alcoitao = WaterReservoir(area = 13416, h0 = 3.9185, z_base = 165.0)
+  "Aqueduct main src_epal to res_alcoitao, sized for the mean zone demand at mean level 4.0 m"
+  aq_res_alcoitao = WaterMain(R = 91.46039)
+  "Reservoir Cardosas water works (AdC; EPAL emergency inlet from Vila Fria)"
+  res_cardosas = WaterReservoir(area = 8629, h0 = 3.9189, z_base = 128.0)
+  "Aqueduct main src_epal to res_cardosas, sized for the mean zone demand at mean level 4.0 m"
+  aq_res_cardosas = WaterMain(R = 336.2986)
+  "Trunk main res_alcoitao to Alcabideche"
+  wm_res_alcoitao_alcabideche = WaterMain(R = 25.60253)
+  "Trunk main res_alcoitao to Cascais e Estoril"
+  wm_res_alcoitao_cascais_e_estoril = WaterMain(R = 49.68386)
+  "Trunk main res_cardosas to Carcavelos e Parede"
+  wm_res_cardosas_carcavelos_e_parede = WaterMain(R = 67.27684)
+  "Trunk main res_cardosas to São Domingos de Rana"
+  wm_res_cardosas_sao_domingos_de_rana = WaterMain(R = 23.243)
+  "Distribution main Alcabideche - Cascais e Estoril"
+  wm_alcabideche_cascais_e_estoril = WaterMain(R = 4585.407)
+  "Distribution main Alcabideche - São Domingos de Rana"
+  wm_alcabideche_sao_domingos_de_rana = WaterMain(R = 9522.432)
+  "Distribution main Carcavelos e Parede - Cascais e Estoril"
+  wm_carcavelos_e_parede_cascais_e_estoril = WaterMain(R = 10233.91)
+  "Distribution main Carcavelos e Parede - São Domingos de Rana"
+  wm_carcavelos_e_parede_sao_domingos_de_rana = WaterMain(R = 4472.275)
+  "Distribution main Cascais e Estoril - São Domingos de Rana"
+  wm_cascais_e_estoril_sao_domingos_de_rana = WaterMain(R = 10419.76)
+  "Roads Alcabideche - Cascais e Estoril"
+  road_alcabideche_cascais_e_estoril = MobilityRoad(k = 150.0)
+  "Roads Alcabideche - São Domingos de Rana"
+  road_alcabideche_sao_domingos_de_rana = MobilityRoad(k = 150.0)
+  "Roads Carcavelos e Parede - Cascais e Estoril"
+  road_carcavelos_e_parede_cascais_e_estoril = MobilityRoad(k = 150.0)
+  "Roads Carcavelos e Parede - São Domingos de Rana"
+  road_carcavelos_e_parede_sao_domingos_de_rana = MobilityRoad(k = 150.0)
+  "Roads Cascais e Estoril - São Domingos de Rana"
+  road_cascais_e_estoril_sao_domingos_de_rana = MobilityRoad(k = 150.0)
+  "Metro line cascais, Cascais e Estoril - Carcavelos e Parede"
+  metro_cascais_cascais_e_estoril_carcavelos_e_parede = MobilityMetroLink(k = 300.0)
+  "Commuter corridor Península de Setúbal (via A5 / Lisboa / Ponte 25 de Abril) into São Domingos de Rana, 1837.0 people/day by default"
+  gw_south_bank = MobilityGateway(inflow_daily = inflow_gw_south_bank, t_week = t_week)
+  "Commuter corridor Loures, Odivelas, Mafra, VFX, Torres Vedras (via A16/IC30 and A9 CREL) into Alcabideche, 2292.0 people/day by default"
+  gw_north_aml = MobilityGateway(inflow_daily = inflow_gw_north_aml, t_week = t_week)
+  "Commuter corridor Rest of Portugal (via A5 / A16) into São Domingos de Rana, 1222.0 people/day by default"
+  gw_rest_of_country = MobilityGateway(inflow_daily = inflow_gw_rest_of_country, t_week = t_week)
+  "Commuter corridor commuters from Lisbon (modelled in the region) into Carcavelos e Parede, 2689.0 people/day by default"
+  gwx_lisbon = MobilityGateway(inflow_daily = inflow_gwx_lisbon, t_week = t_week)
+  "Commuter corridor commuters from Sintra (modelled in the region) into Alcabideche, 8673.0 people/day by default"
+  gwx_sintra = MobilityGateway(inflow_daily = inflow_gwx_sintra, t_week = t_week)
+  "Commuter corridor commuters from Oeiras (modelled in the region) into São Domingos de Rana, 3840.0 people/day by default"
+  gwx_oeiras = MobilityGateway(inflow_daily = inflow_gwx_oeiras, t_week = t_week)
+  "Commuter corridor commuters from Amadora (modelled in the region) into Alcabideche, 1133.0 people/day by default"
+  gwx_amadora = MobilityGateway(inflow_daily = inflow_gwx_amadora, t_week = t_week)
+  "Overnight collection route from Alcabideche"
+  route_alcabideche = WasteCollectionRoute(k = 19.4)
+  "Overnight collection route from Carcavelos e Parede"
+  route_carcavelos_e_parede = WasteCollectionRoute(k = 20.5)
+  "Overnight collection route from Cascais e Estoril"
+  route_cascais_e_estoril = WasteCollectionRoute(k = 28.2)
+  "Overnight collection route from São Domingos de Rana"
+  route_sao_domingos_de_rana = WasteCollectionRoute(k = 26.1)
+  "Base (non-HVAC) electricity of all parishes since the start (J)"
+  variable E_base::Energy
+  "HVAC electricity of all parishes since the start (J)"
+  variable E_hvac::Energy
+  "Net electricity drawn by all parishes since the start (J)"
+  variable E_net::Energy
+  "Rooftop PV energy of all parishes since the start (Wh)"
+  variable E_pv::Real(units = "W*h")
+  "Energy stored in all community batteries (Wh)"
+  variable E_batt::Real(units = "W*h")
+  "Substation energy minus parish load energy minus feeder losses (J)"
+  variable E_balance::Energy
+  "Total net parish load (W)"
+  variable P_net::Power
+  "Total power delivered by the substations (W)"
+  variable P_substations::Power
+  "Power delivered by the REN grid supply point (W)"
+  variable P_gsp::Power
+  "Total feeder losses (W)"
+  variable P_loss::Power
+  "Total rooftop PV output (W)"
+  variable P_pv::Power
+  "Integrated bus-voltage excursion outside V_nom (1 +- V_band) (V.s)"
+  variable V_violation::Real(units = "V.s")
+  "Integrated pressure-head shortfall below each parish's h_min (m.s)"
+  variable p_violation::Real(units = "m.s")
+  "Water delivered to all parishes since the start (m^3)"
+  variable V_served::Real(units = "m3")
+  "Source volume minus delivered volume minus reservoir storage change (m^3)"
+  variable water_balance::Real(units = "m3")
+  "People in all parishes minus people held in the city by the gateways (people)"
+  variable people_total::Real
+  "People present in all parishes (people)"
+  variable people_present::Real
+  "Occupancy the parishes aim for at this hour, summed (people)"
+  variable people_target::Real
+  "Waste generated by all parishes since the start (kg)"
+  variable waste_generated::Mass
+  "Waste delivered to the shared plant since the start (kg)"
+  variable M_exported::Mass
+  "Waste generated minus waste in bins and delivered to the shared plant (kg)"
+  variable waste_balance::Mass
+relations
+  initial E_base = 0
+  initial E_hvac = 0
+  initial E_net = 0
+  initial V_violation = 0
+  initial p_violation = 0
+  initial M_exported = 0
+  connect(climate.T_amb, alcabideche.T_amb, carcavelos_e_parede.T_amb, cascais_e_estoril.T_amb, sao_domingos_de_rana.T_amb)
+  connect(climate.G, alcabideche.G, carcavelos_e_parede.G, cascais_e_estoril.G, sao_domingos_de_rana.G)
+  connect(se_estoril.p, pf_se_estoril.p)
+  connect(se_birre.p, pf_se_birre.p)
+  connect(se_cascais.p, pf_se_cascais.p)
+  connect(se_alcoitao.p, pf_se_alcoitao.p)
+  connect(se_aboboda.p, pf_se_aboboda.p)
+  connect(se_parede.p, pf_se_parede.p)
+  connect(alcabideche.p, pf_se_cascais.n, pf_se_alcoitao.n, pf_alcabideche_cascais_e_estoril.p, pf_alcabideche_sao_domingos_de_rana.p)
+  connect(carcavelos_e_parede.p, pf_se_parede.n, pf_carcavelos_e_parede_cascais_e_estoril.p, pf_carcavelos_e_parede_sao_domingos_de_rana.p)
+  connect(cascais_e_estoril.p, pf_se_estoril.n, pf_se_birre.n, pf_alcabideche_cascais_e_estoril.n, pf_carcavelos_e_parede_cascais_e_estoril.n, pf_cascais_e_estoril_sao_domingos_de_rana.p)
+  connect(sao_domingos_de_rana.p, pf_se_aboboda.n, pf_alcabideche_sao_domingos_de_rana.n, pf_carcavelos_e_parede_sao_domingos_de_rana.n, pf_cascais_e_estoril_sao_domingos_de_rana.n)
+  connect(gsp.p, se_estoril.hv_p, se_birre.hv_p, se_cascais.hv_p, se_alcoitao.hv_p, se_aboboda.hv_p, se_parede.hv_p)
+  connect(ground.g, gsp.n, se_estoril.hv_n, se_birre.hv_n, se_cascais.hv_n, se_alcoitao.hv_n, se_aboboda.hv_n, se_parede.hv_n, se_estoril.n, se_birre.n, se_cascais.n, se_alcoitao.n, se_aboboda.n, se_parede.n, alcabideche.n, carcavelos_e_parede.n, cascais_e_estoril.n, sao_domingos_de_rana.n)
+  connect(src_epal.port, aq_res_alcoitao.a, aq_res_cardosas.a)
+  connect(res_alcoitao.port, aq_res_alcoitao.b, wm_res_alcoitao_alcabideche.a, wm_res_alcoitao_cascais_e_estoril.a)
+  connect(res_cardosas.port, aq_res_cardosas.b, wm_res_cardosas_carcavelos_e_parede.a, wm_res_cardosas_sao_domingos_de_rana.a)
+  connect(alcabideche.water, wm_res_alcoitao_alcabideche.b, wm_alcabideche_cascais_e_estoril.a, wm_alcabideche_sao_domingos_de_rana.a)
+  connect(carcavelos_e_parede.water, wm_res_cardosas_carcavelos_e_parede.b, wm_carcavelos_e_parede_cascais_e_estoril.a, wm_carcavelos_e_parede_sao_domingos_de_rana.a)
+  connect(cascais_e_estoril.water, wm_res_alcoitao_cascais_e_estoril.b, wm_alcabideche_cascais_e_estoril.b, wm_carcavelos_e_parede_cascais_e_estoril.b, wm_cascais_e_estoril_sao_domingos_de_rana.a)
+  connect(sao_domingos_de_rana.water, wm_res_cardosas_sao_domingos_de_rana.b, wm_alcabideche_sao_domingos_de_rana.b, wm_carcavelos_e_parede_sao_domingos_de_rana.b, wm_cascais_e_estoril_sao_domingos_de_rana.b)
+  connect(alcabideche.people, road_alcabideche_cascais_e_estoril.a, road_alcabideche_sao_domingos_de_rana.a, gw_north_aml.port, gwx_sintra.port, gwx_amadora.port)
+  connect(carcavelos_e_parede.people, road_carcavelos_e_parede_cascais_e_estoril.a, road_carcavelos_e_parede_sao_domingos_de_rana.a, metro_cascais_cascais_e_estoril_carcavelos_e_parede.b, gwx_lisbon.port)
+  connect(cascais_e_estoril.people, road_alcabideche_cascais_e_estoril.b, road_carcavelos_e_parede_cascais_e_estoril.b, road_cascais_e_estoril_sao_domingos_de_rana.a, metro_cascais_cascais_e_estoril_carcavelos_e_parede.a)
+  connect(sao_domingos_de_rana.people, road_alcabideche_sao_domingos_de_rana.b, road_carcavelos_e_parede_sao_domingos_de_rana.b, road_cascais_e_estoril_sao_domingos_de_rana.b, gw_south_bank.port, gw_rest_of_country.port, gwx_oeiras.port)
+  connect(alcabideche.waste, route_alcabideche.a)
+  connect(carcavelos_e_parede.waste, route_carcavelos_e_parede.a)
+  connect(cascais_e_estoril.waste, route_cascais_e_estoril.a)
+  connect(sao_domingos_de_rana.waste, route_sao_domingos_de_rana.a)
+  connect(route_alcabideche.b, route_carcavelos_e_parede.b, route_cascais_e_estoril.b, route_sao_domingos_de_rana.b, waste_plant)
+  der(E_base) = alcabideche.P_base + carcavelos_e_parede.P_base + cascais_e_estoril.P_base + sao_domingos_de_rana.P_base
+  der(E_hvac) = alcabideche.P_hvac + carcavelos_e_parede.P_hvac + cascais_e_estoril.P_hvac + sao_domingos_de_rana.P_hvac
+  der(E_net) = alcabideche.P_net + carcavelos_e_parede.P_net + cascais_e_estoril.P_net + sao_domingos_de_rana.P_net
+  E_pv = alcabideche.pv.E + carcavelos_e_parede.pv.E + cascais_e_estoril.pv.E + sao_domingos_de_rana.pv.E
+  E_batt = alcabideche.battery.E + carcavelos_e_parede.battery.E + cascais_e_estoril.battery.E + sao_domingos_de_rana.battery.E
+  P_net = alcabideche.P_net + carcavelos_e_parede.P_net + cascais_e_estoril.P_net + sao_domingos_de_rana.P_net
+  P_pv = alcabideche.P_pv + carcavelos_e_parede.P_pv + cascais_e_estoril.P_pv + sao_domingos_de_rana.P_pv
+  P_substations = se_estoril.P + se_birre.P + se_cascais.P + se_alcoitao.P + se_aboboda.P + se_parede.P
+  P_gsp = gsp.P
+  P_loss = pf_se_estoril.P_loss + pf_se_birre.P_loss + pf_se_cascais.P_loss + pf_se_alcoitao.P_loss + pf_se_aboboda.P_loss + pf_se_parede.P_loss + pf_alcabideche_cascais_e_estoril.P_loss + pf_alcabideche_sao_domingos_de_rana.P_loss + pf_carcavelos_e_parede_cascais_e_estoril.P_loss + pf_carcavelos_e_parede_sao_domingos_de_rana.P_loss + pf_cascais_e_estoril_sao_domingos_de_rana.P_loss
+  E_balance = se_estoril.E + se_birre.E + se_cascais.E + se_alcoitao.E + se_aboboda.E + se_parede.E - (alcabideche.load.E + carcavelos_e_parede.load.E + cascais_e_estoril.load.E + sao_domingos_de_rana.load.E) - (pf_se_estoril.E_loss + pf_se_birre.E_loss + pf_se_cascais.E_loss + pf_se_alcoitao.E_loss + pf_se_aboboda.E_loss + pf_se_parede.E_loss + pf_alcabideche_cascais_e_estoril.E_loss + pf_alcabideche_sao_domingos_de_rana.E_loss + pf_carcavelos_e_parede_cascais_e_estoril.E_loss + pf_carcavelos_e_parede_sao_domingos_de_rana.E_loss + pf_cascais_e_estoril_sao_domingos_de_rana.E_loss)
+  der(V_violation) = max(0, (1 - V_band) * V_nom - alcabideche.load.v) + max(0, alcabideche.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - carcavelos_e_parede.load.v) + max(0, carcavelos_e_parede.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - cascais_e_estoril.load.v) + max(0, cascais_e_estoril.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - sao_domingos_de_rana.load.v) + max(0, sao_domingos_de_rana.load.v - (1 + V_band) * V_nom)
+  der(p_violation) = max(0, alcabideche.h_min - alcabideche.p_water) + max(0, carcavelos_e_parede.h_min - carcavelos_e_parede.p_water) + max(0, cascais_e_estoril.h_min - cascais_e_estoril.p_water) + max(0, sao_domingos_de_rana.h_min - sao_domingos_de_rana.p_water)
+  V_served = alcabideche.tap.V_served + carcavelos_e_parede.tap.V_served + cascais_e_estoril.tap.V_served + sao_domingos_de_rana.tap.V_served
+  water_balance = src_epal.V_supplied - V_served - (res_alcoitao.V - res_alcoitao.area * res_alcoitao.h0 + res_cardosas.V - res_cardosas.area * res_cardosas.h0 + alcabideche.storage.V - alcabideche.storage.area * alcabideche.storage.h0 + carcavelos_e_parede.storage.V - carcavelos_e_parede.storage.area * carcavelos_e_parede.storage.h0 + cascais_e_estoril.storage.V - cascais_e_estoril.storage.area * cascais_e_estoril.storage.h0 + sao_domingos_de_rana.storage.V - sao_domingos_de_rana.storage.area * sao_domingos_de_rana.storage.h0)
+  people_present = alcabideche.district.N + carcavelos_e_parede.district.N + cascais_e_estoril.district.N + sao_domingos_de_rana.district.N
+  people_total = people_present - (gw_south_bank.C + gw_north_aml.C + gw_rest_of_country.C + gwx_lisbon.C + gwx_sintra.C + gwx_oeiras.C + gwx_amadora.C)
+  people_target = alcabideche.district.N_target + carcavelos_e_parede.district.N_target + cascais_e_estoril.district.N_target + sao_domingos_de_rana.district.N_target
+  waste_generated = alcabideche.bins.M_generated + carcavelos_e_parede.bins.M_generated + cascais_e_estoril.bins.M_generated + sao_domingos_de_rana.bins.M_generated
+  der(M_exported) = -(route_alcabideche.b.m + route_carcavelos_e_parede.b.m + route_cascais_e_estoril.b.m + route_sao_domingos_de_rana.b.m)
+  waste_balance = waste_generated - (alcabideche.bins.M - alcabideche.bins.M0 + carcavelos_e_parede.bins.M - carcavelos_e_parede.bins.M0 + cascais_e_estoril.bins.M - cascais_e_estoril.bins.M0 + sao_domingos_de_rana.bins.M - sao_domingos_de_rana.bins.M0) - M_exported
+end

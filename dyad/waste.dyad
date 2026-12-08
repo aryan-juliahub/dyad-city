@@ -77,18 +77,21 @@ end
 """
 Waste-to-energy plant (Valorsul São João da Talha style).
 
-Received waste piles up in the bunker `S`; the furnace burns it at a rate
-that saturates smoothly at `capacity`. Electricity is proportional to the
-burn rate.
+Waste from the routes and `m_ext` from municipalities outside the model pile
+up in the bunker `S`; the furnace burns it at a rate that saturates smoothly
+at `capacity`. While mean arrivals stay below `capacity` the bunker empties
+every day, so its stock is daily periodic. Electricity follows the burn rate.
 """
 component WasteTreatmentPlant
   port = WastePort()
-  "Maximum processing rate (kg/s); Valorsul handles about 2,000 t/day"
-  parameter capacity::MassFlowRate = 23.0
+  "Maximum processing rate (kg/s); Valorsul: 3 lines x 28 t/h = 2,016 t/day nominal"
+  parameter capacity::MassFlowRate = 23.33
   "Bunker stock at which processing runs at half capacity (kg)"
-  parameter S_half::Mass = 1.0e5
-  "Bunker capacity (kg), sets the fill seen by the routes"
-  parameter S_cap::Mass = 1.2e7
+  parameter S_half::Mass = 2.0e4
+  "Bunker capacity (kg), sets the fill seen by the routes; default 3 days at capacity"
+  parameter S_cap::Mass = 6.048e6
+  "Mean waste delivered by municipalities outside the model (kg/s)"
+  parameter m_ext::MassFlowRate = 0.0
   "Electricity produced per kg burned (J/kg), 0.55 MWh/t"
   parameter e_spec::Real(units = "J/kg") = 1.98e6
   "Bunker stock at t = 0 (kg)"
@@ -97,6 +100,10 @@ component WasteTreatmentPlant
   variable S::Mass
   "Cumulative waste processed since t = 0 (kg)"
   variable M_processed::Mass
+  "Cumulative external deliveries since t = 0 (kg)"
+  variable M_external::Mass
+  "Integrated bunker stock above S_cap (kg.s), 0 while the bunker never overflows"
+  variable overflow::Real(units = "kg.s")
   "Processing rate (kg/s)"
   variable m_proc::MassFlowRate
   "Electrical output (W)"
@@ -104,9 +111,13 @@ component WasteTreatmentPlant
 relations
   initial S = S0
   initial M_processed = 0
+  initial M_external = 0
+  initial overflow = 0
   m_proc = capacity * S / (S + S_half)
-  der(S) = port.m - m_proc
+  der(S) = port.m + m_ext - m_proc
   der(M_processed) = m_proc
+  der(M_external) = m_ext
+  der(overflow) = max(0, S - S_cap)
   port.fill = S / S_cap
   P_elec = e_spec * m_proc
 end
@@ -162,6 +173,6 @@ metadata {
 end
 
 analysis WasteDemoNightTransient
-  extends TransientAnalysis(stop = 172800)
+  extends FocusedTransient(stop = 172800, plot_vars = "Waste in bins (kg): smm.M, benfica.M, marvila.M; Waste at the plant (kg): plant.S")
   model = WasteDemoNight()
 end
