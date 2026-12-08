@@ -5,6 +5,12 @@
 #   julia +1.13.2 --project=. scripts/generate_lisbon.jl
 #       Read data/lisbon.json and write dyad/lisbon.dyad.
 #
+#   julia +1.13.2 --project=. scripts/generate_lisbon.jl --coupled
+#       Write dyad/lisbon_coupled.dyad (component `LisbonCoupled`) instead:
+#       the same power and water networks, with `CoupledParish`es whose
+#       people, vehicle charging and waste deliveries are inputs set by an
+#       agent-based simulation (see docs/coupling.md).
+#
 #   julia +1.13.2 --project=. scripts/generate_lisbon.jl assemble \
 #       --data lisbon-data.json --adjacency parish_adjacency.json \
 #       --centroids parish_centroids.json \
@@ -26,7 +32,10 @@ function parse_args(args)
     i = 1
     while i <= length(args)
         a = args[i]
-        if startswith(a, "--")
+        if startswith(a, "--") && (i == length(args) || startswith(args[i+1], "--"))
+            opts[a[3:end]] = ""
+            i += 1
+        elseif startswith(a, "--")
             opts[a[3:end]] = args[i+1]
             i += 2
         else
@@ -313,8 +322,8 @@ function assemble(opts)
     println("wrote ", DATA_PATH)
 end
 
-generate() = generate_muni(load_muni(DATA_PATH), nothing)
+generate(; coupled = false) = generate_muni(load_muni(DATA_PATH), nothing; coupled)
 
 opts = parse_args(ARGS)
 haskey(opts, "assemble") && assemble(opts)
-generate()
+generate(; coupled = haskey(opts, "coupled"))

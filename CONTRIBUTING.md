@@ -31,10 +31,10 @@ What you should see:
   prints lines like
   `Compilation error:  dyad/bad.dyad:5:9 - unknown-element: Unable to find field nope in instance of connector WaterPort`
   and exits with 1. So check `$?`, or chain the commands with `&&`.
-- **Test:** ends with `Test Summary: | Pass Total` and `DyadCity tests passed`.
-  The first `Pkg.test()` on a fresh machine precompiles about 300 packages,
-  which takes around 4 minutes. After that a run takes about 1 min 45 s,
-  most of it the two city analyses.
+- **Test:** ends with `Test Summary: | Pass Total` and `DyadCity tests passed`
+  (291 tests). The first `Pkg.test()` on a fresh machine precompiles about
+  300 packages, which takes around 4 minutes. After that a run takes about
+  5 min, most of it the city and region analyses.
 - To run an analysis by hand:
   `julia +1.13.2 --project=. -e 'using DyadCity, DyadInterface; r = SmokeWaterTransient(); m = symbolic_container(r); println(r.sol[m.tank1.level][end])'`
 
@@ -55,6 +55,20 @@ dyad compile .
 The generator prints a water pre-solve (minimum pressure head at mean and
 peak demand, reservoir outflows) and the component counts. It fails if
 a reservoir would be a net sink at its initial level.
+
+`dyad/lisbon_coupled.dyad` (`LisbonCoupled`, the city driven by an
+agent-based simulation, see [docs/coupling.md](docs/coupling.md)) is
+generated too. Regenerate it with the same data whenever you regenerate
+`dyad/lisbon.dyad`:
+
+```sh
+julia +1.13.2 --project=. scripts/generate_lisbon.jl --coupled   # writes dyad/lisbon_coupled.dyad
+dyad compile .
+```
+
+Without `--coupled` the generator does not touch
+`dyad/lisbon_coupled.dyad`, and with it, it does not touch
+`dyad/lisbon.dyad`.
 
 To rebuild `data/lisbon.json` from the raw data files (for example when a
 new elevation or jobs file arrives), run the `assemble` mode; values for
@@ -151,6 +165,14 @@ julia +1.13.2 --project=scripts scripts/make_figures.jl  # -> assets/results/*.p
 python3 -I scripts/maps/map_results.py                   # -> choropleths + GIF
 ```
 
+To check the co-simulation interface, run the smoke test. It drives
+`LisbonCoupled` every 300 s for a day and compares it with
+`LisbonWinterWeek` (about 100 s, ends with `cosim smoke: PASS`):
+
+```sh
+julia +1.13.2 --project=. scripts/cosim_smoke.jl
+```
+
 `scripts/` has its own environment (CairoMakie, CSV, DataFrames) so the
 library's `Project.toml` stays free of plotting packages. The Python map
 pipeline is described in [scripts/maps/README.md](scripts/maps/README.md).
@@ -173,6 +195,10 @@ One subsystem per file in `dyad/`:
 | `dyad/lisbon.dyad` | City-level assembly, **generated** by `scripts/generate_lisbon.jl` from `data/lisbon.json` |
 | `dyad/lisbon_analyses.dyad` | Hand-written city tests, scenario components and analyses (`LisbonWinterWeek`, `LisbonSummerDay`, `LisbonHeatwaveWeek`, `LisbonColdSnapWeek`, `LisbonSubstationOutageWeek`) |
 | `dyad/city_analysis.dyad` | Declarations of the custom analyses `CityAnalysis` and `FocusedTransient`; their Julia side is `src/city_analysis.jl` |
+| `dyad/coupling.dyad` | Input-driven components for co-simulation (`CoupledDistrict`, `CoupledWasteInflow`, `CoupledEVLoad`, `CoupledParish`) |
+| `dyad/lisbon_coupled.dyad` | `LisbonCoupled`, **generated** by `scripts/generate_lisbon.jl --coupled` |
+| `dyad/lisbon_coupled_analyses.dyad` | Hand-written test and analysis of the coupled city (`LisbonCoupledDay`) |
+| `scripts/cosim_smoke.jl` | Co-simulation driver loop; checks `LisbonCoupled` against `LisbonWinterWeek` |
 | `data/lisbon.json` | Per-parish parameters and network topology, with provenance |
 | `dyad/region.dyad` | Region-level components: `PowerHVSubstation`, `PowerTransmissionLine`, `MobilityCommuterFlow` |
 | `dyad/sintra.dyad`, `cascais.dyad`, `oeiras.dyad`, `amadora.dyad` | Municipality components, **generated** by `scripts/generate_region.jl` |
@@ -328,6 +354,14 @@ These are where the real setup differed from the cheatsheet or the template:
     `Pkg.resolve()` moves the stdlib entries to this Julia first, so the
     `add` changes nothing else. It installs only what Studio would.
     Run it again after switching Julia versions.
+
+18. **Co-simulation inputs must be unbound parameters.** A parameter
+    whose value is an expression of other parameters (a binding) can't be
+    changed with `setp` at run time. A literal passed through a nested
+    modification stays settable:
+    `ajuda = CoupledParish(district(N_ext = 14306.0))`. Passing an outer
+    parameter instead (`district = CoupledDistrict(N_ext = N_ext)`)
+    makes it a binding.
 
 To run an analysis the way Studio does, load the package through
 DyadOrchestrator and produce its artifacts:

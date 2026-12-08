@@ -64,6 +64,9 @@ const GSP_DROP = 0.02             # REN Thevenin sag at the estimated peak, when
 const TIE_R_PER_M = 1.0e-4        # Ohm/m per 60 kV circuit
 const TIE_N_PARALLEL = 4.0
 const TIE_DETOUR = 1.2
+# Placeholder charging demand of agent vehicles per resident (W), the
+# default of each `CoupledParish`'s `ev.P_ext` until the agents set it.
+const EV_W_PER_RESIDENT = 10.0
 const CLIMATE_PARAMS = Set(["T_mean", "T_amp", "day_T_peak", "dT_day_mean", "dT_day_amp", "day_dT_peak",
     "hour_T_peak", "latitude", "G_sc", "Kt_mean", "Kt_amp", "day_Kt_peak"])
 
@@ -661,7 +664,10 @@ function check_commuters!(m::Muni, gws)
     end
 end
 
-function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
+function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing); coupled = false)
+    coupled && plan !== nothing && error("the coupled component is generated for a standalone municipality only")
+    comp = coupled ? m.comp * "Coupled" : m.comp
+    out = coupled ? replace(m.out, r"\.dyad$" => "_coupled.dyad") : m.out
     d = m.d
     P = d["parishes"]
     ids = [p["id"] for p in P]
@@ -738,6 +744,27 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
     end
     w()
     w("\"\"\"")
+    m_city = parse(Float64, fmt(waste_rate(m)))
+    ext = round(plant_external(pl, [m]); sigdigits = 6)
+    if coupled
+    w("$display, for co-simulation with an agent-based simulation.")
+    w()
+    w("The power and water networks are those of `$(m.comp)`: $(length(pw["substations"])) substations on one")
+    w("REN grid supply point (`gsp`) and a `PowerFeeder` on each of the $(length(edges)) adjacency edges;")
+    w("bulk sources, $(length(wt["reservoirs"])) zone reservoirs and the trunk and distribution mains. The")
+    w("$(length(P)) parishes are `CoupledParish`es. The agents set, between integration steps:")
+    w("- `<parish>.district.N_ext`, people present (default: residents);")
+    w("- `<parish>.ev.P_ext`, vehicle charging demand (default: $(fmt(EV_W_PER_RESIDENT)) W per resident);")
+    w("- `trucks.m_ext`, waste unloaded at $(pl["name"]) (default: the")
+    w("  municipality's mean generation).")
+    w("They read back `<parish>.v_bus`, `<parish>.P_net`, `climate.T_amb` and")
+    w("`$(plant_id(m)).S`. The agents move the people, so there are no roads, rail")
+    w("links or gateways, and they collect the waste, so there are no bins or")
+    w("routes. The bunker starts at the steady stock for the default deliveries.")
+    w("City-level balances are computed for the tests.")
+    w("\"\"\"")
+    w("component $comp")
+    else
     w("$display: all $(length(P)) freguesias wired into four city networks.")
     w()
     w("One `LisbonClimate` drives every parish. Power: $(length(pw["substations"])) primary substations feed")
@@ -757,7 +784,8 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
     w("City-level balance variables (people, water, waste, energy) and integrated voltage")
     w("and pressure violations are computed for the tests.")
     w("\"\"\"")
-    w("component $(m.comp)")
+    w("component $comp")
+    end
     if shared_plant
         w("  \"Collection routes' delivery point, to the shared waste plant\"")
         w("  waste_plant = WastePort()")
@@ -778,15 +806,17 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
     w("  parameter R_gsp::Resistance = $(fmt(gsp.R_th))")
     if !shared_plant
         w("  \"Waste delivered to $(pl["name"]) by municipalities outside this component (kg/s)\"")
-        w("  parameter waste_ext::MassFlowRate = $(fmt(round(plant_external(pl, [m]); sigdigits = 6)))")
+        w("  parameter waste_ext::MassFlowRate = $(fmt(ext))")
         w("  \"Waste in the $(pl["name"]) bunker at t = 0 (kg)\"")
-        w("  parameter waste_S0::Mass = $(fmt(wp.S0_host[m.key]))")
+        w("  parameter waste_S0::Mass = $(fmt(coupled ? round(plant_floor(pl, ext + m_city); sigdigits = 7) : wp.S0_host[m.key]))")
     end
+    if !coupled
     w("  \"Residents commuting to other modelled municipalities, added to each parish's f_out by its share of them (people/day)\"")
     w("  parameter out_modelled::Real = 0.0")
     for g in gws
         w("  \"Commuters entering through $(g["name"]) (people/day, negative = net outflow)\"")
         w("  parameter inflow_$(g["id"])::Real = $(fmt(g["inflow_daily"]))")
+    end
     end
     w("  \"Municipality-wide outdoor climate\"")
     w("  climate = LisbonClimate($(climate_args(d)))")
@@ -796,6 +826,11 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
     w("  gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)")
     for p in P
         w("  \"$(p["name"]) ($(get(p, "zone", "")))\"")
+        coupled && (w("  $(p["id"]) = CoupledParish(residents = $(fmt(p["population"])), households = $(fmt(p["households"])), " *
+          "E_annual = $(fmt(p["E_annual_MWh"] * 1e6)), t_week = t_week, T_in0 = T_in0, " *
+          "P_peak = $(fmt(p["P_peak_Wp"])), E_batt = $(fmt(p["E_batt_Wh"])), P_batt = $(fmt(p["P_batt_W"])), " *
+          "Q_daily = $(fmt(p["Q_daily_m3"])), z = $(fmt(p["z"])), h0_water = $(fmt(round(h0_node[pidx[p["id"]]]; digits = 3))), jobs = $(fmt(p["jobs"])), f_out = $(fmt(p["f_out"])), " *
+          "district(N_ext = $(fmt(Float64(p["population"])))), ev(P_ext = $(fmt(round(EV_W_PER_RESIDENT * p["population"])))))"); continue)
         w("  $(p["id"]) = Parish(population = $(fmt(p["population"])), households = $(fmt(p["households"])), " *
           "E_annual = $(fmt(p["E_annual_MWh"] * 1e6)), t_week = t_week, T_in0 = T_in0, " *
           "P_peak = $(fmt(p["P_peak_Wp"])), E_batt = $(fmt(p["E_batt_Wh"])), P_batt = $(fmt(p["P_batt_W"])), " *
@@ -838,14 +873,17 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
         w("  wm_$(a)_$(b) = WaterMain(R = $(fmt(R)))")
     end
     for (a, b) in edges
+        coupled && break
         w("  \"Roads $(byid[a]["name"]) - $(byid[b]["name"])\"")
         w("  road_$(a)_$(b) = MobilityRoad(k = $(fmt(mb["road_k"])))")
     end
     for (l, a, b) in metro
+        coupled && break
         w("  \"Metro line $l, $(byid[a]["name"]) - $(byid[b]["name"])\"")
         w("  metro_$(l)_$(a)_$(b) = MobilityMetroLink(k = $(fmt(mb["metro_k"])))")
     end
     for g in gws
+        coupled && break
         w("  \"Commuter corridor $(g["name"]) into $(byid[g["parish"]]["name"]), $(fmt(g["inflow_daily"])) people/day by default\"")
         w("  $(g["id"]) = MobilityGateway(inflow_daily = inflow_$(g["id"]), t_week = t_week)")
     end
@@ -853,7 +891,12 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
         w("  \"$(pl["name"])\"")
         w("  $(plant_id(m)) = WasteTreatmentPlant($(plant_args(pl, "waste_ext", "waste_S0")))")
     end
+    if coupled
+        w("  \"Waste unloaded at $(pl["name"]) by the agent trucks\"")
+        w("  trucks = CoupledWasteInflow(m_ext = $(fmt(m_city)))")
+    end
     for p in P
+        coupled && break
         w("  \"Overnight collection route from $(p["name"])\"")
         w("  route_$(p["id"]) = WasteCollectionRoute(k = $(fmt(route_k(m, p))))")
     end
@@ -889,6 +932,21 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
     w("  variable V_served::Real(units = \"m3\")")
     w("  \"Source volume minus delivered volume minus reservoir storage change (m^3)\"")
     w("  variable water_balance::Real(units = \"m3\")")
+    if coupled
+    w("  \"Vehicle charging energy of all parishes since the start (J)\"")
+    w("  variable E_ev::Energy")
+    w("  \"Total vehicle charging demand (W)\"")
+    w("  variable P_ev::Power")
+    w("  \"People present in all parishes (people)\"")
+    w("  variable people_present::Real")
+    w("  \"People handed over by the agent simulation since the start, summed (people)\"")
+    w("  variable people_exchanged::Real")
+    w("  \"People present minus people handed over by the agents (people)\"")
+    w("  variable people_total::Real")
+    w("  \"Waste unloaded by the agent trucks since the start (kg)\"")
+    w("  variable waste_delivered::Mass")
+    w("  \"Waste delivered plus external deliveries minus waste in the bunker and processed (kg)\"")
+    else
     w("  \"People in all parishes minus people held in the city by the gateways (people)\"")
     w("  variable people_total::Real")
     w("  \"People present in all parishes (people)\"")
@@ -904,11 +962,13 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
     else
         w("  \"Waste generated plus external deliveries minus waste in bins, in the bunker and processed (kg)\"")
     end
+    end
     w("  variable waste_balance::Mass")
     w("relations")
     w("  initial E_base = 0")
     w("  initial E_hvac = 0")
     w("  initial E_net = 0")
+    coupled && w("  initial E_ev = 0")
     w("  initial V_violation = 0")
     w("  initial p_violation = 0")
     shared_plant && w("  initial M_exported = 0")
@@ -965,13 +1025,18 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
         push!(mnode[g["parish"]], "$(g["id"]).port")
     end
     for id in ids
+        coupled && break
         w("  connect(", join(mnode[id], ", "), ")")
     end
-    for id in ids
-        w("  connect($(id).waste, route_$(id).a)")
-    end
     sink = shared_plant ? "waste_plant" : "$(plant_id(m)).port"
-    w("  connect(", join(vcat(["route_$(id).b" for id in ids], [sink]), ", "), ")")
+    if coupled
+        w("  connect(trucks.port, $sink)")
+    else
+        for id in ids
+            w("  connect($(id).waste, route_$(id).a)")
+        end
+        w("  connect(", join(vcat(["route_$(id).b" for id in ids], [sink]), ", "), ")")
+    end
     subs = [s["id"] for s in pw["substations"]]
     w("  der(E_base) = ", sumof(p -> "$(p["id"]).P_base"))
     w("  der(E_hvac) = ", sumof(p -> "$(p["id"]).P_hvac"))
@@ -992,6 +1057,21 @@ function generate_muni(m::Muni, plan, wp = waste_plan([m], nothing))
       join(vcat(["$(r["id"]).V - $(r["id"]).area * $(r["id"]).h0" for r in wt["reservoirs"]],
            ["$(p["id"]).storage.V - $(p["id"]).storage.area * $(p["id"]).storage.h0" for p in P]), " + "), ")")
     w("  people_present = ", sumof(p -> "$(p["id"]).district.N"))
+    if coupled
+        w("  der(E_ev) = ", sumof(p -> "$(p["id"]).P_ev"))
+        w("  P_ev = ", sumof(p -> "$(p["id"]).P_ev"))
+        w("  people_exchanged = ", sumof(p -> "$(p["id"]).district.C_ext"))
+        w("  people_total = people_present - people_exchanged")
+        w("  waste_delivered = trucks.M_delivered")
+        w("  waste_balance = waste_delivered - ($(plant_id(m)).S - $(plant_id(m)).S0) - $(plant_id(m)).M_processed + $(plant_id(m)).M_external")
+        w("end")
+        write(out, String(take!(io)))
+        println("wrote ", out)
+        println("  default inputs: people ", sum(p["population"] for p in P), ", vehicle charging ",
+                fmt(sum(round(EV_W_PER_RESIDENT * p["population"]) for p in P)), " W, waste ", fmt(m_city),
+                " kg/s; bunker steady stock ", fmt(round(plant_floor(pl, ext + m_city); sigdigits = 7)), " kg")
+        return gws
+    end
     w("  people_total = people_present - (", join(["$(g["id"]).C" for g in gws], " + "), ")")
     w("  people_target = ", sumof(p -> "$(p["id"]).district.N_target"))
     w("  waste_generated = ", sumof(p -> "$(p["id"]).bins.M_generated"))

@@ -12,6 +12,7 @@ and where their values come from, and the tests that check them.
 | [Mobility](subsystems/mobility.md) | `dyad/mobility.dyad` | `MobilityDistrict`, `MobilityRoad`, `MobilityMetroLink`, `MobilityGateway` |
 | [Waste](subsystems/waste.md) | `dyad/waste.dyad` | `WasteGeneration`, `WasteCollectionRoute`, `WasteTreatmentPlant` |
 | [City: `Parish` and `Lisbon`](subsystems/city.md) | `dyad/parish.dyad`, `dyad/lisbon.dyad`, `dyad/lisbon_analyses.dyad` | `Parish`, `Lisbon`, `LisbonWinterWeek`, `LisbonSummerDay` |
+| [Coupling with an agent-based simulation](coupling.md) | `dyad/coupling.dyad`, `dyad/lisbon_coupled.dyad`, `dyad/lisbon_coupled_analyses.dyad` | `CoupledDistrict`, `CoupledWasteInflow`, `CoupledEVLoad`, `CoupledParish`, `LisbonCoupled`, `LisbonCoupledDay` |
 
 See also:
 

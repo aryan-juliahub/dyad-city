@@ -13,7 +13,7 @@ Metro links and collection routes join them into one component per municipality 
 `Sintra`, `Cascais`, `Oeiras`, `Amadora`). `LisbonRegion` then joins those with 60 kV interties,
 the census commuter matrix and shared waste plants. Parameters come from census, energy and
 utility data. The region compiles to a single system of equations and simulates a January
-week in under two minutes. 265 tests check conservation laws and hand-derived values.
+week in under two minutes. 291 tests check conservation laws and hand-derived values.
 
 <p align="center">
   <img src="assets/results/lisbon_day.gif" alt="A Monday in Lisbon: people present per resident and net electrical load per km², hour by hour" width="90%">
@@ -214,7 +214,7 @@ export JULIA_EXECUTABLE="$(julia +1.13.2 -e 'print(joinpath(Sys.BINDIR, "julia")
 # Compile dyad/*.dyad into generated/
 dyad compile .
 
-# Run the 265 tests (about 4 min)
+# Run the 291 tests (about 5 min)
 julia +1.13.2 --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 ```
 
@@ -236,6 +236,8 @@ dyad compile .
 ```
 
 `scripts/generate_lisbon.jl` regenerates `dyad/lisbon.dyad` alone (same output).
+With `--coupled` it writes `dyad/lisbon_coupled.dyad` instead, the city an
+agent-based simulation can drive (see [docs/coupling.md](docs/coupling.md)).
 
 **Rebuild the results and figures:**
 
