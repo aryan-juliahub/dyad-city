@@ -113,15 +113,14 @@ twice.
 
 The raw downloads are in `assets/raw/amadora/`, which is gitignored: INE JSON, DGEG xlsx files,
 the OSM Overpass dump, Open-Meteo samples, PVGIS output and Nominatim results. The Python
-helpers used to build this file are kept next to them in `assets/raw/amadora/_build/`:
-`geo.py` and `adj.py` (geometry), `elev.py`, `ine.py`, `pivot.py` (decodes the DGEG pivot
-cache), `assemble.py` and `presolve.py`. They are not committed, because `scripts/` was out of
-scope for this change. Commands:
+helpers used to build this file are in `data/amadora_tools/`: `geo.py` and `adj.py`
+(geometry), `elev.py`, `ine.py`, `inescan.py`, `nomi.py`, `pivot.py` (decodes the DGEG pivot
+cache), `xl.py`, `assemble.py` and `presolve.py`. Commands:
 
 ```sh
-python3 assets/raw/amadora/_build/adj.py assets/raw/amadora/osm_polygons_derived.json assets
-python3 assets/raw/amadora/_build/assemble.py .
-python3 assets/raw/amadora/_build/presolve.py data/amadora.json
+python3 data/amadora_tools/adj.py assets/raw/amadora/osm_polygons_derived.json assets
+python3 data/amadora_tools/assemble.py .
+python3 data/amadora_tools/presolve.py data/amadora.json
 ```
 
 ## Gaps
