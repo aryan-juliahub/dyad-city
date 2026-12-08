@@ -129,10 +129,10 @@ export ParishPairTransient__System
   # One substation feeds Arroios, which feeds Santa Maria Maior over a 2 km
   # feeder; one source feeds both through two mains; a road joins them and
   # one collection route each takes their waste to a plant. Expected values:
-  # base energy is `(E_annual - households * 666.3 kWh) / 8760 h * 24 h /
-  # (1 - 0.1 w)` summed over both parishes (the weekday level of
-  # PowerDemandProfile, `w` = 0.285277): (164,263.2 + 50,110.7) MWh/yr gives
-  # 2.1764616e12 J; water served is `Q_daily` per parish (head is ample);
+  # base energy is `(E_annual - households * 666.5 kWh - jobs * 20 m^2 *
+  # 12.64 kWh) / 8760 h * 24 h / (1 - 0.1 w)` summed over both parishes (the
+  # weekday level of PowerDemandProfile, `w` = 0.285277): (156,676.2 +
+  # 39,997.8) MWh/yr gives 1.9967607e12 J; water served is `Q_daily` per parish (head is ample);
   # people and waste are conserved. The buses start in steady state, so the
   # substation energy balance closes from t = 0 with no charging transient.
   var"model"::Union{Nothing, System} = DyadCity.ParishPairTest(; name=:ParishPairTest)

@@ -11,13 +11,17 @@ Lisbon over one mid-January week, Monday 00:00 to Monday 00:00.
 
 Expected values, worked out by hand from data/lisbon.json:
 - base electricity: (sum of E_annual 2,874,699 MWh - 242,143 households x
-  666.3 kWh of housing-stock HVAC) x 168 h / 8760 h = 187.33 TJ, exact over
+  666.5 kWh of housing-stock HVAC - 559,800 jobs x 20 m^2 x 12.64 kWh of
+  services HVAC = 141,517 MWh) x 168 h / 8760 h = 177.56 TJ, exact over
   a whole week because PowerDemandProfile is normalised to a weekly mean
   of 1;
-- net electricity: base + HVAC - PV. HVAC from the buildings demo
+- net electricity: base + HVAC - PV. Housing HVAC from the buildings demo
   (285.1 W per household in mid-January x 242,143 households = 69.0 MW,
-  41.8 TJ a week); PV from 17 MWp x 2.23 kWh/m^2/day (PVGIS January)
-  x 0.96 inverter x 1.03 cold-cell gain = 0.26 GWh. About 228.1 TJ;
+  41.8 TJ a week). Services HVAC is under 1 TJ: in January occupants,
+  lights and sun cover the daytime losses, so the plant only warms the
+  buildings up on weekday mornings. PV from 17 MWp x 2.23 kWh/m^2/day
+  (PVGIS January) x 0.96 inverter x 1.03 cold-cell gain = 0.26 GWh.
+  About 219 TJ;
 - water: every parish fully served, so 7 x 153,367 m^3;
 - waste: 7 x 545,796 residents x 1.42766 kg;
 - the commuting activity is a = s(t) w(t): w the working-hours profile,

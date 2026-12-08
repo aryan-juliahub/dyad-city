@@ -17,7 +17,7 @@ year each (84 kWh per household of the stock); the other 82.8 % need about
 1,730 kWh of heat a year, 40.5 % of it electric (580 kWh per household);
 cooling to 25.5 degC adds about 10 kWh. That gives 673 kWh from a
 fixed-step (60 s) integration of the same equations; the adaptive solver
-gives 666.3 kWh, the value `Parish.e_hvac_household` uses.
+gives 666.5 kWh, the value `Parish.e_hvac_household` uses.
 
 ## Variables
 

@@ -19,7 +19,7 @@ __dyad_run_test_case!(
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
   expected_final=Tuple[
-    (m -> m.E_base, "E_base", 2176461600000, 1e-5, 0.0001),
+    (m -> m.E_base, "E_base", 1996760700000, 1e-5, 0.0001),
     (m -> m.arroios.tap.V_served, "arroios.tap.V_served", 9358, 1e-5, 0.0001),
     (m -> m.smm.tap.V_served, "smm.tap.V_served", 2824, 1e-5, 0.0001),
     (m -> m.E_balance, "E_balance", 0, 1000000, 1e-5),

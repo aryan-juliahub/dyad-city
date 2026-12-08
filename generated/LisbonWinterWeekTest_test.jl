@@ -61,8 +61,8 @@ __dyad_run_test_case!(
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
   expected_final=Tuple[
-    (m -> m.city.E_base, "city.E_base", 187333290000000, 1e-5, 0.001),
-    (m -> m.city.E_net, "city.E_net", 228100000000000, 1e-5, 0.03),
+    (m -> m.city.E_base, "city.E_base", 177559420000000, 1e-5, 0.001),
+    (m -> m.city.E_net, "city.E_net", 218900000000000, 1e-5, 0.03),
     (m -> m.city.V_served, "city.V_served", 1073569, 1e-5, 0.0001),
     (m -> m.city.waste_generated, "city.waste_generated", 5454476.7, 1e-5, 0.00001),
     (m -> m.city.people_total, "city.people_total", 545796, 0.1, 1e-5),
