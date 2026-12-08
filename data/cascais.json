@@ -20,7 +20,7 @@
       ],
       "shared_border_m": 10646,
       "source": "shared OSM boundary (DGT CAOP), border > 25 m",
-      "to": "sintra",
+      "to": "sintra_vila",
       "to_municipality": "Sintra"
     },
     {
@@ -60,7 +60,7 @@
       "kind": "adjacent",
       "shared_border_m": 702,
       "source": "shared OSM boundary (DGT CAOP), border > 25 m",
-      "to": "sintra",
+      "to": "sintra_vila",
       "to_municipality": "Sintra"
     },
     {
