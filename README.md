@@ -107,6 +107,34 @@ every 15 minutes. Every number below comes from those CSVs.
 For scale, the source data estimates Lisbon's real peak demand at 500–650 MW. No published
 municipal figure exists.
 
+### Analyses in Dyad Studio
+
+Every city analysis extends `CityAnalysis` ([`dyad/city_analysis.dyad`](dyad/city_analysis.dyad),
+implemented in [`src/city_analysis.jl`](src/city_analysis.jl)). It finds the parishes,
+substations, reservoirs, gateways and waste plant in the model by component type, so it
+works on any model built from `Parish` components, including a region of several
+municipalities. **Run Analysis** shows a four-panel city overview, and the other artifacts
+are:
+
+| Artifact | What it holds |
+|---|---|
+| `KPITable` | Peaks with their time and place, energy totals, PV share, lowest voltage and pressure head, crowding, waste, and the people, water, waste and energy conservation residuals |
+| `MunicipalitySummary`, `ParishSummary` | One row per municipality (plus a total for a region) and per parish |
+| `CityTimeseries` | City totals every 15 minutes |
+| `PowerPlot`, `MobilityPlot`, `WaterPlot`, `WastePlot` | Demand stack and substation loads; crowding heatmap and commuters; reservoirs and the lowest-pressure parishes; waste held and processed |
+
+| Analysis | Scenario | Peak substation load | Other result |
+|---|---|---|---|
+| `LisbonWinterWeek` | Mid-January week | 493 MW, Mon 20:15 | 867,330 people at 13:00; lowest head 30.0 m (Benfica) |
+| `LisbonSummerDay` | Mid-July Tuesday and Wednesday | 503 MW, Tue 20:00 | Rooftop PV peaks at 12.3 MW, 1.5 % of demand |
+| `LisbonHeatwaveWeek` | July week, 8 K above normal | 567 MW, Thu 20:00 | Cooling saturates at 121 MW |
+| `LisbonColdSnapWeek` | January week, 6 K below normal | 571 MW, Tue 20:00 | Heating saturates at 121 MW |
+| `LisbonSubstationOutageWeek` | January week, Alto São João substation out (N-1) | 495 MW, Mon 20:15 | Avenida carries 113 MW; losses rise from 0.44 % to 0.73 %; lowest bus 9.58 kV (Beato) |
+
+The subsystem demos (`SmokeWaterTransient`, `PowerDemoThreeParishesTransient`, ...)
+extend `FocusedTransient`, whose solution plot shows only the variables named in its
+`plot_vars` parameter.
+
 **Electricity, January week.** Base load and heating stack up to an evening peak every weekday.
 Heating adds up to 99 MW. Rooftop PV is a sliver below zero.
 

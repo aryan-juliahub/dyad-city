@@ -96,7 +96,8 @@ One subsystem per file in `dyad/`:
 | `dyad/waste.dyad` | Waste |
 | `dyad/parish.dyad` | Parish-level assembly |
 | `dyad/lisbon.dyad` | City-level assembly, **generated** by `scripts/generate_lisbon.jl` from `data/lisbon.json` |
-| `dyad/lisbon_analyses.dyad` | Hand-written city tests and analyses (`LisbonWinterWeek`, `LisbonSummerDay`) |
+| `dyad/lisbon_analyses.dyad` | Hand-written city tests, scenario components and analyses (`LisbonWinterWeek`, `LisbonSummerDay`, `LisbonHeatwaveWeek`, `LisbonColdSnapWeek`, `LisbonSubstationOutageWeek`) |
+| `dyad/city_analysis.dyad` | Declarations of the custom analyses `CityAnalysis` and `FocusedTransient`; their Julia side is `src/city_analysis.jl` |
 | `data/lisbon.json` | Per-parish parameters and network topology, with provenance |
 
 Every definition shares one namespace, whichever file it's in. You refer
@@ -206,3 +207,36 @@ These are where the real setup differed from the cheatsheet or the template:
     process builds the model, runs `mtkcompile` and generates code (about
     40 s for `LisbonWinterWeek`). Later calls in the same process take a
     few seconds.
+14. **Dyad Studio's Run Analysis could not find any analysis.** The 3.5.1
+    compiler names a spec `<Name>__Spec`, but the DyadOrchestrator 0.11.1
+    that Studio pins looks up `<Name>Spec`, so every run failed with
+    `UnknownAnalysisError`. `src/studio_compat.jl` aliases each spec under
+    the second name.
+15. **A plain `TransientAnalysis` plots every unknown.** There is no Dyad
+    metadata that picks the variables of its `SimulationSolutionPlot`, so
+    the analyses here extend one of the two analyses implemented in
+    `src/city_analysis.jl` instead:
+    - `CityAnalysis` finds the parishes, substations, reservoirs, gateways
+      and waste plant in the model by component type, and reports a city
+      overview plot, KPI, municipality and parish tables and focused plots.
+      It works on any model built from `Parish` components, including a
+      region made of several municipalities.
+    - `FocusedTransient(plot_vars = "Title: a.x, b.y; Other: c.z")` plots
+      only the named variables, one panel per `;`-separated group.
+16. **Nested modifications are not allowed on an analysis's `model =`
+    line** (`Nested modification of city on analysis subcomponent model is
+    not supported in the spec`). Put them in a component instead, as
+    `LisbonHeatwave` does with `Lisbon(climate(T_mean = 298.61))`.
+
+To run an analysis the way Studio does, load the package through
+DyadOrchestrator and produce its artifacts:
+
+```julia
+using DyadOrchestrator   # from the @dyad-orchestrator-support environment
+DyadOrchestrator.prepare_environment(pwd())
+m = DyadOrchestrator.load_package(pwd(); strategy = :include)
+using Plots; plotly()
+sol = DyadOrchestrator.run_analysis(string(nameof(m)), "LisbonWinterWeek")
+DyadOrchestrator.list_predefined_artifacts(sol)
+DyadOrchestrator.produce_artifact(sol, "KPITable")
+```
