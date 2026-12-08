@@ -67,6 +67,61 @@ julia +1.13.2 --project=. scripts/generate_lisbon.jl assemble \
   --elevation parish_elevation.json --jobs lisbon-jobs.json
 ```
 
+`generate_lisbon.jl` is a thin wrapper: the generator itself lives in
+`scripts/generate_region.jl` and writes a byte-identical `dyad/lisbon.dyad`.
+
+## Regenerating the region
+
+`LisbonRegion` (`dyad/lisbon_region.dyad`) wires Lisbon, Sintra, Cascais,
+Oeiras and Amadora together. Each municipality is its own generated
+component (`dyad/<municipality>.dyad`). Sintra and Cascais use the real
+`data/sintra.json` and `data/cascais.json`. Oeiras and Amadora are still
+**synthetic fixtures** in `test/fixtures/`: made-up parishes with the real
+parish ids, and a commuter matrix whose Sintra and Cascais entries are
+copied from the real files.
+
+```sh
+julia +1.13.2 --project=. scripts/generate_region.jl data/lisbon.json \
+  data/sintra.json data/cascais.json \
+  test/fixtures/oeiras.json test/fixtures/amadora.json
+dyad compile .
+```
+
+When `data/oeiras.json` or `data/amadora.json` arrives, pass it instead of
+the fixture. Then update the expected values in
+`dyad/region_analyses.dyad` from the sums the generator prints
+(`region expectations`, `people_in_*`).
+
+The extra keys a municipality file may carry are listed at the top of
+`scripts/generate_region.jl`. How the region is put together:
+
+- **Commuters.** Every file follows Lisbon's convention: daytime targets add
+  up to residents plus gross in-commuters, and residents who work in another
+  municipality stay home. The commuter matrix between the five comes from
+  each file's census block (`employed_in_by_origin`, `commuting_od`, ...).
+  The destination's own figure wins, so each standalone file stays balanced.
+  In the region, a destination stops receiving those commuters through
+  gateways. Lisbon's are reduced along `replaces_gateway` or
+  `DEFAULT_REPLACES`, and the other files' synthetic `gwx_<origin>`
+  gateways are set to zero. The origin's parishes send its commuters out
+  instead, through the `out_modelled` parameter, which is added to every
+  parish's `f_out` pro rata. They then travel over the `boundary_links`,
+  each one a `MobilityCorridor`, so they are counted once. Gateways from
+  unmodelled municipalities stay. The generator checks each file's
+  `sum(jobs - f_out x residents)` against its gateway inflow. If they
+  differ, it rescales `f_out` and prints a warning (Sintra: 1 %).
+- **Power.** Substations are `PowerHVSubstation`s hanging off one REN grid
+  supply point per municipality (`gsp`, a `PowerSubstation` at 60 kV with
+  Thevenin resistance `R_gsp`). Standalone, `R_gsp = 0` and the model behaves
+  exactly like the old fixed-voltage substations. In the region,
+  `R_gsp` gives a 2 % sag at each municipality's estimated peak, and
+  `PowerTransmissionLine` interties join neighbouring supply points.
+- **Waste.** A municipality whose plant is `shared` exposes a `waste_plant`
+  port. The region connects it to the municipality that owns the plant
+  (Amadora to Lisbon's Valorsul) or to a region-level plant (Tratolixo).
+- **Water** stays per municipality. **Climate**: one `LisbonClimate` per
+  municipality, shifted by the file's `climate` offsets.
+
 ## Results and figures
 
 ```sh
@@ -98,6 +153,12 @@ One subsystem per file in `dyad/`:
 | `dyad/lisbon.dyad` | City-level assembly, **generated** by `scripts/generate_lisbon.jl` from `data/lisbon.json` |
 | `dyad/lisbon_analyses.dyad` | Hand-written city tests and analyses (`LisbonWinterWeek`, `LisbonSummerDay`) |
 | `data/lisbon.json` | Per-parish parameters and network topology, with provenance |
+| `dyad/region.dyad` | Region-level components: `PowerHVSubstation`, `PowerTransmissionLine`, `MobilityCorridor` |
+| `dyad/sintra.dyad`, `cascais.dyad`, `oeiras.dyad`, `amadora.dyad` | Municipality components, **generated** by `scripts/generate_region.jl` |
+| `data/sintra.json`, `data/cascais.json` | Per-parish data for Sintra and Cascais, same schema plus `boundary_links` and gateways |
+| `dyad/lisbon_region.dyad` | `LisbonRegion`, **generated** by `scripts/generate_region.jl` |
+| `dyad/region_analyses.dyad` | Hand-written region tests and analyses (`RegionWinterWeek`, `RegionSummerDay`) |
+| `test/fixtures/*.json` | Synthetic stand-ins for Oeiras and Amadora until their data lands |
 
 Every definition shares one namespace, whichever file it's in. You refer
 to your own library's definitions by bare name (`WaterPort()`, not

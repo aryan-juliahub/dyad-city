@@ -1,0 +1,481 @@
+# GENERATED FILE - do not edit by hand.
+# Written by scripts/generate_region.jl from data/sintra.json;
+# rerun the generator after editing the data (see CONTRIBUTING.md).
+
+"""
+Sintra: all 11 freguesias wired into four city networks.
+
+One `LisbonClimate` drives every parish. Power: 11 primary substations feed
+their host parishes, and a `PowerFeeder` along each of the 21 adjacency edges
+meshes the 10 kV distribution. The substations hang off one REN grid supply point
+(`gsp`, stiff unless `R_gsp > 0`), whose `p` pin is the municipality's HV bus.
+Water: bulk sources fill 4 zone
+reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
+on every adjacency edge distribute it. Mobility: a road on every edge, 6
+rail/metro links and 8 commuter gateways (inflows set by `inflow_<gateway>`).
+Waste: one overnight collection route per parish to the shared plant Tratolixo Ecoparque de Trajouce (Cascais), MBT,
+which lives outside this component: connect `waste_plant` to it.
+City-level balance variables (people, water, waste, energy) and integrated voltage
+and pressure violations are computed for the tests.
+"""
+component Sintra
+  "Collection routes' delivery point, to the shared waste plant"
+  waste_plant = WastePort()
+  "Day of year at time = 0 (1 = 1 January)"
+  parameter day_of_year::Real = 15.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Initial indoor temperature of every housing stock (K)"
+  parameter T_in0::Temperature = 291.65
+  "Share of parish electricity used for heating and cooling (1)"
+  parameter hvac_share::Real(units = "1") = 0.15
+  "Nominal bus voltage for the voltage-band check (V)"
+  parameter V_nom::Voltage = 10000.0
+  "Allowed relative deviation of bus voltages (1)"
+  parameter V_band::Real(units = "1") = 0.1
+  "Open-circuit voltage of the REN grid supply point (V)"
+  parameter V_hv::Voltage = 60000.0
+  "Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff"
+  parameter R_gsp::Resistance = 0.0
+  "Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)"
+  parameter out_modelled::Real = 0.0
+  "Commuters entering through Mafra (people/day, negative = net outflow)"
+  parameter inflow_gw_mafra::Real = 2047.0
+  "Commuters entering through Loures (people/day, negative = net outflow)"
+  parameter inflow_gw_loures::Real = 1743.0
+  "Commuters entering through Odivelas (people/day, negative = net outflow)"
+  parameter inflow_gw_odivelas::Real = 2534.0
+  "Commuters entering through Other municipalities (Almada, Vila Franca de Xira, Seixal, ...) (people/day, negative = net outflow)"
+  parameter inflow_gw_other_municipalities::Real = 4940.0
+  "Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_lisbon::Real = 2476.0
+  "Commuters entering through commuters from Cascais (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_cascais::Real = 5528.0
+  "Commuters entering through commuters from Oeiras (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_oeiras::Real = 3759.0
+  "Commuters entering through commuters from Amadora (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_amadora::Real = 4895.0
+  "Municipality-wide outdoor climate"
+  climate = LisbonClimate(day_of_year = day_of_year)
+  "Common electrical reference"
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  "REN grid supply point"
+  gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
+  "Agualva e Mira-Sintra (Linha de Sintra (centro))"
+  agualva_e_mira_sintra = Parish(population = 41323, households = 16861, E_annual = 7.2368e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1370820, E_batt = 2741640, P_batt = 685410, Q_daily = 6548, z = 173.1, h0_water = 227.92, jobs = 9370.0, f_out = 0.1947 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Algueirão-Mem Martins (Linha de Sintra (centro))"
+  algueirao_mem_martins = Parish(population = 68649, households = 26950, E_annual = 1.12851e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1953520, E_batt = 3907040, P_batt = 976760, Q_daily = 10878, z = 178.2, h0_water = 223.7, jobs = 16590.0, f_out = 0.2068 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Almargem do Bispo, Pêro Pinheiro e Montelavar (Rural norte)"
+  almargem_do_bispo_pero_pinheiro_e_montelavar = Parish(population = 17262, households = 6872, E_annual = 8.5116e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 2352920, E_batt = 4705840, P_batt = 1176460, Q_daily = 2735, z = 210.3, h0_water = 290.45, jobs = 5240.0, f_out = 0.1962 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Cacém e São Marcos (Linha de Sintra (centro))"
+  cacem_e_sao_marcos = Parish(population = 39683, households = 15894, E_annual = 7.1921e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 995720, E_batt = 1991440, P_batt = 497860, Q_daily = 6288, z = 155.6, h0_water = 227.43, jobs = 9160.0, f_out = 0.2185 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Casal de Cambra (Linha de Sintra (nascente))"
+  casal_de_cambra = Parish(population = 13347, households = 5049, E_annual = 1.7891e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 418340, E_batt = 836680, P_batt = 209170, Q_daily = 2115, z = 239.8, h0_water = 292.98, jobs = 2270.0, f_out = 0.2017 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Colares (Serra e Vila)"
+  colares = Parish(population = 7746, households = 3195, E_annual = 3.0131e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 738310, E_batt = 1476620, P_batt = 369155, Q_daily = 1227, z = 152.0, h0_water = 242.86, jobs = 4210.0, f_out = 0.1856 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Massamá e Monte Abraão (Linha de Sintra (nascente))"
+  massama_e_monte_abraao = Parish(population = 47804, households = 19627, E_annual = 7.7438e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 888040, E_batt = 1776080, P_batt = 444020, Q_daily = 7575, z = 154.5, h0_water = 225.51, jobs = 10070.0, f_out = 0.2015 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Queluz e Belas (Linha de Sintra (nascente))"
+  queluz_e_belas = Parish(population = 52414, households = 20866, E_annual = 9.4071e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1679970, E_batt = 3359940, P_batt = 839985, Q_daily = 8306, z = 199.3, h0_water = 290.71, jobs = 11890.0, f_out = 0.2018 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Rio de Mouro (Linha de Sintra (centro))"
+  rio_de_mouro = Parish(population = 49489, households = 19269, E_annual = 1.8494e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 4500970, E_batt = 9001940, P_batt = 2250485, Q_daily = 7842, z = 142.9, h0_water = 226.9, jobs = 14690.0, f_out = 0.2095 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "São João das Lampas e Terrugem (Rural norte)"
+  sao_joao_das_lampas_e_terrugem = Parish(population = 17993, households = 7141, E_annual = 9.5691e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 3316020, E_batt = 6632040, P_batt = 1658010, Q_daily = 2851, z = 127.4, h0_water = 183.97, jobs = 5760.0, f_out = 0.1922 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim) (Serra e Vila)"
+  sintra_vila = Parish(population = 29896, households = 11498, E_annual = 1.82878e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 6518350, E_batt = 13036700, P_batt = 3259175, Q_daily = 4737, z = 187.8, h0_water = 243.02, jobs = 17011.0, f_out = 0.1964 + out_modelled / 385606.0, kg_per_capita_day = 1.345205)
+  "Primary substation Cacém"
+  se_cacem = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Cacém to Agualva e Mira-Sintra"
+  pf_se_cacem = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Mem Martins"
+  se_mem_martins = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Mem Martins to Algueirão-Mem Martins"
+  pf_se_mem_martins = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Rio de Mouro"
+  se_rio_de_mouro = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Rio de Mouro to Rio de Mouro"
+  pf_se_rio_de_mouro = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Capa Rota"
+  se_capa_rota = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Capa Rota to Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  pf_se_capa_rota = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Queluz"
+  se_queluz = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Queluz to Queluz e Belas"
+  pf_se_queluz = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Janas"
+  se_janas = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Janas to Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  pf_se_janas = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Pero Pinheiro"
+  se_pero_pinheiro = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Pero Pinheiro to Almargem do Bispo, Pêro Pinheiro e Montelavar"
+  pf_se_pero_pinheiro = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Sabugo"
+  se_sabugo = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Sabugo to Almargem do Bispo, Pêro Pinheiro e Montelavar"
+  pf_se_sabugo = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation São Marcos"
+  se_sao_marcos = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation São Marcos to Cacém e São Marcos"
+  pf_se_sao_marcos = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Godigana"
+  se_godigana = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Godigana to São João das Lampas e Terrugem"
+  pf_se_godigana = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Ranholas"
+  se_ranholas = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Ranholas to Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  pf_se_ranholas = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "10 kV feeder Agualva e Mira-Sintra - Cacém e São Marcos"
+  pf_agualva_e_mira_sintra_cacem_e_sao_marcos = PowerFeeder(length = 2183.0, n_parallel = 6.0)
+  "10 kV feeder Agualva e Mira-Sintra - Massamá e Monte Abraão"
+  pf_agualva_e_mira_sintra_massama_e_monte_abraao = PowerFeeder(length = 3299.0, n_parallel = 6.0)
+  "10 kV feeder Agualva e Mira-Sintra - Queluz e Belas"
+  pf_agualva_e_mira_sintra_queluz_e_belas = PowerFeeder(length = 3019.0, n_parallel = 6.0)
+  "10 kV feeder Agualva e Mira-Sintra - Rio de Mouro"
+  pf_agualva_e_mira_sintra_rio_de_mouro = PowerFeeder(length = 4294.0, n_parallel = 6.0)
+  "10 kV feeder Algueirão-Mem Martins - Almargem do Bispo, Pêro Pinheiro e Montelavar"
+  pf_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar = PowerFeeder(length = 8116.0, n_parallel = 6.0)
+  "10 kV feeder Algueirão-Mem Martins - Queluz e Belas"
+  pf_algueirao_mem_martins_queluz_e_belas = PowerFeeder(length = 7508.0, n_parallel = 6.0)
+  "10 kV feeder Algueirão-Mem Martins - Rio de Mouro"
+  pf_algueirao_mem_martins_rio_de_mouro = PowerFeeder(length = 5632.0, n_parallel = 6.0)
+  "10 kV feeder Algueirão-Mem Martins - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  pf_algueirao_mem_martins_sintra_vila = PowerFeeder(length = 6875.0, n_parallel = 6.0)
+  "10 kV feeder Almargem do Bispo, Pêro Pinheiro e Montelavar - Casal de Cambra"
+  pf_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra = PowerFeeder(length = 8976.0, n_parallel = 6.0)
+  "10 kV feeder Almargem do Bispo, Pêro Pinheiro e Montelavar - Queluz e Belas"
+  pf_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas = PowerFeeder(length = 8938.0, n_parallel = 6.0)
+  "10 kV feeder Almargem do Bispo, Pêro Pinheiro e Montelavar - São João das Lampas e Terrugem"
+  pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem = PowerFeeder(length = 12673.0, n_parallel = 6.0)
+  "10 kV feeder Almargem do Bispo, Pêro Pinheiro e Montelavar - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila = PowerFeeder(length = 14285.0, n_parallel = 6.0)
+  "10 kV feeder Cacém e São Marcos - Massamá e Monte Abraão"
+  pf_cacem_e_sao_marcos_massama_e_monte_abraao = PowerFeeder(length = 3426.0, n_parallel = 6.0)
+  "10 kV feeder Cacém e São Marcos - Rio de Mouro"
+  pf_cacem_e_sao_marcos_rio_de_mouro = PowerFeeder(length = 2967.0, n_parallel = 6.0)
+  "10 kV feeder Casal de Cambra - Queluz e Belas"
+  pf_casal_de_cambra_queluz_e_belas = PowerFeeder(length = 4912.0, n_parallel = 6.0)
+  "10 kV feeder Colares - São João das Lampas e Terrugem"
+  pf_colares_sao_joao_das_lampas_e_terrugem = PowerFeeder(length = 13492.0, n_parallel = 6.0)
+  "10 kV feeder Colares - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  pf_colares_sintra_vila = PowerFeeder(length = 7773.0, n_parallel = 6.0)
+  "10 kV feeder Massamá e Monte Abraão - Queluz e Belas"
+  pf_massama_e_monte_abraao_queluz_e_belas = PowerFeeder(length = 4393.0, n_parallel = 6.0)
+  "10 kV feeder Queluz e Belas - Rio de Mouro"
+  pf_queluz_e_belas_rio_de_mouro = PowerFeeder(length = 7182.0, n_parallel = 6.0)
+  "10 kV feeder Rio de Mouro - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  pf_rio_de_mouro_sintra_vila = PowerFeeder(length = 8207.0, n_parallel = 6.0)
+  "10 kV feeder São João das Lampas e Terrugem - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  pf_sao_joao_das_lampas_e_terrugem_sintra_vila = PowerFeeder(length = 11300.0, n_parallel = 6.0)
+  "EPAL Castelo do Bode system via Alto de Carenque reservoir"
+  src_epal_carenque = WaterSource(h_source = 340.0)
+  "Reservoir Zona alta nascente (Belas / Casal de Cambra / Almargem; EPAL Alto de Carenque inlet)"
+  res_sintra_superior = WaterReservoir(area = 5217, h0 = 4.0, z_base = 290.0)
+  "Aqueduct main src_epal_carenque to res_sintra_superior, sized for the mean zone demand"
+  aq_res_sintra_superior = WaterMain(R = 203.8332)
+  "Reservoir Zona Linha de Sintra (Agualva, Cacém, Massamá, Rio de Mouro, Mem Martins)"
+  res_sintra_linha = WaterReservoir(area = 15516, h0 = 4.0, z_base = 225.0)
+  "Aqueduct main src_epal_carenque to res_sintra_linha, sized for the mean zone demand"
+  aq_res_sintra_linha = WaterMain(R = 287.2308)
+  "Reservoir Zona Serra e Vila de Sintra / Colares"
+  res_sintra_serra = WaterReservoir(area = 2365, h0 = 4.0, z_base = 240.0)
+  "Aqueduct main src_epal_carenque to res_sintra_serra, sized for the mean zone demand"
+  aq_res_sintra_serra = WaterMain(R = 1198.961)
+  "Reservoir Zona rural norte (São João das Lampas e Terrugem)"
+  res_sintra_norte = WaterReservoir(area = 1130, h0 = 4.0, z_base = 180.0)
+  "Aqueduct main src_epal_carenque to res_sintra_norte, sized for the mean zone demand"
+  aq_res_sintra_norte = WaterMain(R = 10395.73)
+  "Trunk main res_sintra_superior to Casal de Cambra"
+  wm_res_sintra_superior_casal_de_cambra = WaterMain(R = 40.38609)
+  "Trunk main res_sintra_superior to Queluz e Belas"
+  wm_res_sintra_superior_queluz_e_belas = WaterMain(R = 22.02504)
+  "Trunk main res_sintra_superior to Almargem do Bispo, Pêro Pinheiro e Montelavar"
+  wm_res_sintra_superior_almargem_do_bispo_pero_pinheiro_e_montelavar = WaterMain(R = 69.14966)
+  "Trunk main res_sintra_linha to Agualva e Mira-Sintra"
+  wm_res_sintra_linha_agualva_e_mira_sintra = WaterMain(R = 19.29501)
+  "Trunk main res_sintra_linha to Cacém e São Marcos"
+  wm_res_sintra_linha_cacem_e_sao_marcos = WaterMain(R = 21.3806)
+  "Trunk main res_sintra_linha to Massamá e Monte Abraão"
+  wm_res_sintra_linha_massama_e_monte_abraao = WaterMain(R = 48.83585)
+  "Trunk main res_sintra_linha to Rio de Mouro"
+  wm_res_sintra_linha_rio_de_mouro = WaterMain(R = 26.1764)
+  "Trunk main res_sintra_linha to Algueirão-Mem Martins"
+  wm_res_sintra_linha_algueirao_mem_martins = WaterMain(R = 50.30908)
+  "Trunk main res_sintra_serra to Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  wm_res_sintra_serra_sintra_vila = WaterMain(R = 16.00178)
+  "Trunk main res_sintra_serra to Colares"
+  wm_res_sintra_serra_colares = WaterMain(R = 61.73263)
+  "Trunk main res_sintra_norte to São João das Lampas e Terrugem"
+  wm_res_sintra_norte_sao_joao_das_lampas_e_terrugem = WaterMain(R = 2.0)
+  "Distribution main Agualva e Mira-Sintra - Cacém e São Marcos"
+  wm_agualva_e_mira_sintra_cacem_e_sao_marcos = WaterMain(R = 2182.796)
+  "Distribution main Agualva e Mira-Sintra - Massamá e Monte Abraão"
+  wm_agualva_e_mira_sintra_massama_e_monte_abraao = WaterMain(R = 3299.038)
+  "Distribution main Agualva e Mira-Sintra - Queluz e Belas"
+  wm_agualva_e_mira_sintra_queluz_e_belas = WaterMain(R = 3018.528)
+  "Distribution main Agualva e Mira-Sintra - Rio de Mouro"
+  wm_agualva_e_mira_sintra_rio_de_mouro = WaterMain(R = 4294.393)
+  "Distribution main Algueirão-Mem Martins - Almargem do Bispo, Pêro Pinheiro e Montelavar"
+  wm_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar = WaterMain(R = 8116.188)
+  "Distribution main Algueirão-Mem Martins - Queluz e Belas"
+  wm_algueirao_mem_martins_queluz_e_belas = WaterMain(R = 7508.301)
+  "Distribution main Algueirão-Mem Martins - Rio de Mouro"
+  wm_algueirao_mem_martins_rio_de_mouro = WaterMain(R = 5631.723)
+  "Distribution main Algueirão-Mem Martins - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  wm_algueirao_mem_martins_sintra_vila = WaterMain(R = 6874.673)
+  "Distribution main Almargem do Bispo, Pêro Pinheiro e Montelavar - Casal de Cambra"
+  wm_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra = WaterMain(R = 8975.606)
+  "Distribution main Almargem do Bispo, Pêro Pinheiro e Montelavar - Queluz e Belas"
+  wm_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas = WaterMain(R = 8937.566)
+  "Distribution main Almargem do Bispo, Pêro Pinheiro e Montelavar - São João das Lampas e Terrugem"
+  wm_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem = WaterMain(R = 12673.35)
+  "Distribution main Almargem do Bispo, Pêro Pinheiro e Montelavar - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  wm_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila = WaterMain(R = 14284.55)
+  "Distribution main Cacém e São Marcos - Massamá e Monte Abraão"
+  wm_cacem_e_sao_marcos_massama_e_monte_abraao = WaterMain(R = 3426.491)
+  "Distribution main Cacém e São Marcos - Rio de Mouro"
+  wm_cacem_e_sao_marcos_rio_de_mouro = WaterMain(R = 2967.468)
+  "Distribution main Casal de Cambra - Queluz e Belas"
+  wm_casal_de_cambra_queluz_e_belas = WaterMain(R = 4911.703)
+  "Distribution main Colares - São João das Lampas e Terrugem"
+  wm_colares_sao_joao_das_lampas_e_terrugem = WaterMain(R = 13492.41)
+  "Distribution main Colares - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  wm_colares_sintra_vila = WaterMain(R = 7773.432)
+  "Distribution main Massamá e Monte Abraão - Queluz e Belas"
+  wm_massama_e_monte_abraao_queluz_e_belas = WaterMain(R = 4393.087)
+  "Distribution main Queluz e Belas - Rio de Mouro"
+  wm_queluz_e_belas_rio_de_mouro = WaterMain(R = 7181.869)
+  "Distribution main Rio de Mouro - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  wm_rio_de_mouro_sintra_vila = WaterMain(R = 8206.519)
+  "Distribution main São João das Lampas e Terrugem - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  wm_sao_joao_das_lampas_e_terrugem_sintra_vila = WaterMain(R = 11300.42)
+  "Roads Agualva e Mira-Sintra - Cacém e São Marcos"
+  road_agualva_e_mira_sintra_cacem_e_sao_marcos = MobilityRoad(k = 150.0)
+  "Roads Agualva e Mira-Sintra - Massamá e Monte Abraão"
+  road_agualva_e_mira_sintra_massama_e_monte_abraao = MobilityRoad(k = 150.0)
+  "Roads Agualva e Mira-Sintra - Queluz e Belas"
+  road_agualva_e_mira_sintra_queluz_e_belas = MobilityRoad(k = 150.0)
+  "Roads Agualva e Mira-Sintra - Rio de Mouro"
+  road_agualva_e_mira_sintra_rio_de_mouro = MobilityRoad(k = 150.0)
+  "Roads Algueirão-Mem Martins - Almargem do Bispo, Pêro Pinheiro e Montelavar"
+  road_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar = MobilityRoad(k = 150.0)
+  "Roads Algueirão-Mem Martins - Queluz e Belas"
+  road_algueirao_mem_martins_queluz_e_belas = MobilityRoad(k = 150.0)
+  "Roads Algueirão-Mem Martins - Rio de Mouro"
+  road_algueirao_mem_martins_rio_de_mouro = MobilityRoad(k = 150.0)
+  "Roads Algueirão-Mem Martins - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  road_algueirao_mem_martins_sintra_vila = MobilityRoad(k = 150.0)
+  "Roads Almargem do Bispo, Pêro Pinheiro e Montelavar - Casal de Cambra"
+  road_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra = MobilityRoad(k = 150.0)
+  "Roads Almargem do Bispo, Pêro Pinheiro e Montelavar - Queluz e Belas"
+  road_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas = MobilityRoad(k = 150.0)
+  "Roads Almargem do Bispo, Pêro Pinheiro e Montelavar - São João das Lampas e Terrugem"
+  road_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem = MobilityRoad(k = 150.0)
+  "Roads Almargem do Bispo, Pêro Pinheiro e Montelavar - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  road_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila = MobilityRoad(k = 150.0)
+  "Roads Cacém e São Marcos - Massamá e Monte Abraão"
+  road_cacem_e_sao_marcos_massama_e_monte_abraao = MobilityRoad(k = 150.0)
+  "Roads Cacém e São Marcos - Rio de Mouro"
+  road_cacem_e_sao_marcos_rio_de_mouro = MobilityRoad(k = 150.0)
+  "Roads Casal de Cambra - Queluz e Belas"
+  road_casal_de_cambra_queluz_e_belas = MobilityRoad(k = 150.0)
+  "Roads Colares - São João das Lampas e Terrugem"
+  road_colares_sao_joao_das_lampas_e_terrugem = MobilityRoad(k = 150.0)
+  "Roads Colares - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  road_colares_sintra_vila = MobilityRoad(k = 150.0)
+  "Roads Massamá e Monte Abraão - Queluz e Belas"
+  road_massama_e_monte_abraao_queluz_e_belas = MobilityRoad(k = 150.0)
+  "Roads Queluz e Belas - Rio de Mouro"
+  road_queluz_e_belas_rio_de_mouro = MobilityRoad(k = 150.0)
+  "Roads Rio de Mouro - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  road_rio_de_mouro_sintra_vila = MobilityRoad(k = 150.0)
+  "Roads São João das Lampas e Terrugem - Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  road_sao_joao_das_lampas_e_terrugem_sintra_vila = MobilityRoad(k = 150.0)
+  "Metro line sintra, Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim) - Algueirão-Mem Martins"
+  metro_sintra_sintra_vila_algueirao_mem_martins = MobilityMetroLink(k = 300.0)
+  "Metro line sintra, Algueirão-Mem Martins - Rio de Mouro"
+  metro_sintra_algueirao_mem_martins_rio_de_mouro = MobilityMetroLink(k = 300.0)
+  "Metro line sintra, Rio de Mouro - Agualva e Mira-Sintra"
+  metro_sintra_rio_de_mouro_agualva_e_mira_sintra = MobilityMetroLink(k = 300.0)
+  "Metro line sintra, Agualva e Mira-Sintra - Massamá e Monte Abraão"
+  metro_sintra_agualva_e_mira_sintra_massama_e_monte_abraao = MobilityMetroLink(k = 300.0)
+  "Metro line sintra, Massamá e Monte Abraão - Queluz e Belas"
+  metro_sintra_massama_e_monte_abraao_queluz_e_belas = MobilityMetroLink(k = 300.0)
+  "Metro line melecas, Queluz e Belas - Agualva e Mira-Sintra"
+  metro_melecas_queluz_e_belas_agualva_e_mira_sintra = MobilityMetroLink(k = 300.0)
+  "Commuter corridor Mafra into São João das Lampas e Terrugem, 2047.0 people/day by default"
+  gw_mafra = MobilityGateway(inflow_daily = inflow_gw_mafra)
+  "Commuter corridor Loures into Almargem do Bispo, Pêro Pinheiro e Montelavar, 1743.0 people/day by default"
+  gw_loures = MobilityGateway(inflow_daily = inflow_gw_loures)
+  "Commuter corridor Odivelas into Casal de Cambra, 2534.0 people/day by default"
+  gw_odivelas = MobilityGateway(inflow_daily = inflow_gw_odivelas)
+  "Commuter corridor Other municipalities (Almada, Vila Franca de Xira, Seixal, ...) into Queluz e Belas, 4940.0 people/day by default"
+  gw_other_municipalities = MobilityGateway(inflow_daily = inflow_gw_other_municipalities)
+  "Commuter corridor commuters from Lisbon (modelled in the region) into Queluz e Belas, 2476.0 people/day by default"
+  gwx_lisbon = MobilityGateway(inflow_daily = inflow_gwx_lisbon)
+  "Commuter corridor commuters from Cascais (modelled in the region) into Colares, 5528.0 people/day by default"
+  gwx_cascais = MobilityGateway(inflow_daily = inflow_gwx_cascais)
+  "Commuter corridor commuters from Oeiras (modelled in the region) into Cacém e São Marcos, 3759.0 people/day by default"
+  gwx_oeiras = MobilityGateway(inflow_daily = inflow_gwx_oeiras)
+  "Commuter corridor commuters from Amadora (modelled in the region) into Casal de Cambra, 4895.0 people/day by default"
+  gwx_amadora = MobilityGateway(inflow_daily = inflow_gwx_amadora)
+  "Overnight collection route from Agualva e Mira-Sintra"
+  route_agualva_e_mira_sintra = WasteCollectionRoute(k = 18.2)
+  "Overnight collection route from Algueirão-Mem Martins"
+  route_algueirao_mem_martins = WasteCollectionRoute(k = 30.2)
+  "Overnight collection route from Almargem do Bispo, Pêro Pinheiro e Montelavar"
+  route_almargem_do_bispo_pero_pinheiro_e_montelavar = WasteCollectionRoute(k = 7.6)
+  "Overnight collection route from Cacém e São Marcos"
+  route_cacem_e_sao_marcos = WasteCollectionRoute(k = 17.5)
+  "Overnight collection route from Casal de Cambra"
+  route_casal_de_cambra = WasteCollectionRoute(k = 5.87)
+  "Overnight collection route from Colares"
+  route_colares = WasteCollectionRoute(k = 3.41)
+  "Overnight collection route from Massamá e Monte Abraão"
+  route_massama_e_monte_abraao = WasteCollectionRoute(k = 21.0)
+  "Overnight collection route from Queluz e Belas"
+  route_queluz_e_belas = WasteCollectionRoute(k = 23.1)
+  "Overnight collection route from Rio de Mouro"
+  route_rio_de_mouro = WasteCollectionRoute(k = 21.8)
+  "Overnight collection route from São João das Lampas e Terrugem"
+  route_sao_joao_das_lampas_e_terrugem = WasteCollectionRoute(k = 7.92)
+  "Overnight collection route from Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)"
+  route_sintra_vila = WasteCollectionRoute(k = 13.2)
+  "Base (non-HVAC) electricity of all parishes since the start (J)"
+  variable E_base::Energy
+  "HVAC electricity of all parishes since the start (J)"
+  variable E_hvac::Energy
+  "Net electricity drawn by all parishes since the start (J)"
+  variable E_net::Energy
+  "Rooftop PV energy of all parishes since the start (Wh)"
+  variable E_pv::Real(units = "W*h")
+  "Energy stored in all community batteries (Wh)"
+  variable E_batt::Real(units = "W*h")
+  "Substation energy minus parish load energy minus feeder losses (J)"
+  variable E_balance::Energy
+  "Total net parish load (W)"
+  variable P_net::Power
+  "Total power delivered by the substations (W)"
+  variable P_substations::Power
+  "Power delivered by the REN grid supply point (W)"
+  variable P_gsp::Power
+  "Total feeder losses (W)"
+  variable P_loss::Power
+  "Total rooftop PV output (W)"
+  variable P_pv::Power
+  "Integrated bus-voltage excursion outside V_nom (1 +- V_band) (V.s)"
+  variable V_violation::Real(units = "V.s")
+  "Integrated pressure-head shortfall below each parish's h_min (m.s)"
+  variable p_violation::Real(units = "m.s")
+  "Water delivered to all parishes since the start (m^3)"
+  variable V_served::Real(units = "m3")
+  "Source volume minus delivered volume minus reservoir storage change (m^3)"
+  variable water_balance::Real(units = "m3")
+  "People in all parishes minus people held in the city by the gateways (people)"
+  variable people_total::Real
+  "People present in all parishes (people)"
+  variable people_present::Real
+  "Occupancy the parishes aim for at this hour, summed (people)"
+  variable people_target::Real
+  "Waste generated by all parishes since the start (kg)"
+  variable waste_generated::Mass
+  "Waste delivered to the shared plant since the start (kg)"
+  variable M_exported::Mass
+  "Waste generated minus waste in bins and delivered to the shared plant (kg)"
+  variable waste_balance::Mass
+relations
+  initial E_base = 0
+  initial E_hvac = 0
+  initial E_net = 0
+  initial V_violation = 0
+  initial p_violation = 0
+  initial M_exported = 0
+  connect(climate.T_amb, agualva_e_mira_sintra.T_amb, algueirao_mem_martins.T_amb, almargem_do_bispo_pero_pinheiro_e_montelavar.T_amb, cacem_e_sao_marcos.T_amb, casal_de_cambra.T_amb, colares.T_amb, massama_e_monte_abraao.T_amb, queluz_e_belas.T_amb, rio_de_mouro.T_amb, sao_joao_das_lampas_e_terrugem.T_amb, sintra_vila.T_amb)
+  connect(climate.G, agualva_e_mira_sintra.G, algueirao_mem_martins.G, almargem_do_bispo_pero_pinheiro_e_montelavar.G, cacem_e_sao_marcos.G, casal_de_cambra.G, colares.G, massama_e_monte_abraao.G, queluz_e_belas.G, rio_de_mouro.G, sao_joao_das_lampas_e_terrugem.G, sintra_vila.G)
+  connect(se_cacem.p, pf_se_cacem.p)
+  connect(se_mem_martins.p, pf_se_mem_martins.p)
+  connect(se_rio_de_mouro.p, pf_se_rio_de_mouro.p)
+  connect(se_capa_rota.p, pf_se_capa_rota.p)
+  connect(se_queluz.p, pf_se_queluz.p)
+  connect(se_janas.p, pf_se_janas.p)
+  connect(se_pero_pinheiro.p, pf_se_pero_pinheiro.p)
+  connect(se_sabugo.p, pf_se_sabugo.p)
+  connect(se_sao_marcos.p, pf_se_sao_marcos.p)
+  connect(se_godigana.p, pf_se_godigana.p)
+  connect(se_ranholas.p, pf_se_ranholas.p)
+  connect(agualva_e_mira_sintra.p, pf_se_cacem.n, pf_agualva_e_mira_sintra_cacem_e_sao_marcos.p, pf_agualva_e_mira_sintra_massama_e_monte_abraao.p, pf_agualva_e_mira_sintra_queluz_e_belas.p, pf_agualva_e_mira_sintra_rio_de_mouro.p)
+  connect(algueirao_mem_martins.p, pf_se_mem_martins.n, pf_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar.p, pf_algueirao_mem_martins_queluz_e_belas.p, pf_algueirao_mem_martins_rio_de_mouro.p, pf_algueirao_mem_martins_sintra_vila.p)
+  connect(almargem_do_bispo_pero_pinheiro_e_montelavar.p, pf_se_pero_pinheiro.n, pf_se_sabugo.n, pf_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar.n, pf_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra.p, pf_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas.p, pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem.p, pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila.p)
+  connect(cacem_e_sao_marcos.p, pf_se_sao_marcos.n, pf_agualva_e_mira_sintra_cacem_e_sao_marcos.n, pf_cacem_e_sao_marcos_massama_e_monte_abraao.p, pf_cacem_e_sao_marcos_rio_de_mouro.p)
+  connect(casal_de_cambra.p, pf_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra.n, pf_casal_de_cambra_queluz_e_belas.p)
+  connect(colares.p, pf_colares_sao_joao_das_lampas_e_terrugem.p, pf_colares_sintra_vila.p)
+  connect(massama_e_monte_abraao.p, pf_agualva_e_mira_sintra_massama_e_monte_abraao.n, pf_cacem_e_sao_marcos_massama_e_monte_abraao.n, pf_massama_e_monte_abraao_queluz_e_belas.p)
+  connect(queluz_e_belas.p, pf_se_queluz.n, pf_agualva_e_mira_sintra_queluz_e_belas.n, pf_algueirao_mem_martins_queluz_e_belas.n, pf_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas.n, pf_casal_de_cambra_queluz_e_belas.n, pf_massama_e_monte_abraao_queluz_e_belas.n, pf_queluz_e_belas_rio_de_mouro.p)
+  connect(rio_de_mouro.p, pf_se_rio_de_mouro.n, pf_agualva_e_mira_sintra_rio_de_mouro.n, pf_algueirao_mem_martins_rio_de_mouro.n, pf_cacem_e_sao_marcos_rio_de_mouro.n, pf_queluz_e_belas_rio_de_mouro.n, pf_rio_de_mouro_sintra_vila.p)
+  connect(sao_joao_das_lampas_e_terrugem.p, pf_se_godigana.n, pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem.n, pf_colares_sao_joao_das_lampas_e_terrugem.n, pf_sao_joao_das_lampas_e_terrugem_sintra_vila.p)
+  connect(sintra_vila.p, pf_se_capa_rota.n, pf_se_janas.n, pf_se_ranholas.n, pf_algueirao_mem_martins_sintra_vila.n, pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila.n, pf_colares_sintra_vila.n, pf_rio_de_mouro_sintra_vila.n, pf_sao_joao_das_lampas_e_terrugem_sintra_vila.n)
+  connect(gsp.p, se_cacem.hv_p, se_mem_martins.hv_p, se_rio_de_mouro.hv_p, se_capa_rota.hv_p, se_queluz.hv_p, se_janas.hv_p, se_pero_pinheiro.hv_p, se_sabugo.hv_p, se_sao_marcos.hv_p, se_godigana.hv_p, se_ranholas.hv_p)
+  connect(ground.g, gsp.n, se_cacem.hv_n, se_mem_martins.hv_n, se_rio_de_mouro.hv_n, se_capa_rota.hv_n, se_queluz.hv_n, se_janas.hv_n, se_pero_pinheiro.hv_n, se_sabugo.hv_n, se_sao_marcos.hv_n, se_godigana.hv_n, se_ranholas.hv_n, se_cacem.n, se_mem_martins.n, se_rio_de_mouro.n, se_capa_rota.n, se_queluz.n, se_janas.n, se_pero_pinheiro.n, se_sabugo.n, se_sao_marcos.n, se_godigana.n, se_ranholas.n, agualva_e_mira_sintra.n, algueirao_mem_martins.n, almargem_do_bispo_pero_pinheiro_e_montelavar.n, cacem_e_sao_marcos.n, casal_de_cambra.n, colares.n, massama_e_monte_abraao.n, queluz_e_belas.n, rio_de_mouro.n, sao_joao_das_lampas_e_terrugem.n, sintra_vila.n)
+  connect(src_epal_carenque.port, aq_res_sintra_superior.a, aq_res_sintra_linha.a, aq_res_sintra_serra.a, aq_res_sintra_norte.a)
+  connect(res_sintra_superior.port, aq_res_sintra_superior.b, wm_res_sintra_superior_casal_de_cambra.a, wm_res_sintra_superior_queluz_e_belas.a, wm_res_sintra_superior_almargem_do_bispo_pero_pinheiro_e_montelavar.a)
+  connect(res_sintra_linha.port, aq_res_sintra_linha.b, wm_res_sintra_linha_agualva_e_mira_sintra.a, wm_res_sintra_linha_cacem_e_sao_marcos.a, wm_res_sintra_linha_massama_e_monte_abraao.a, wm_res_sintra_linha_rio_de_mouro.a, wm_res_sintra_linha_algueirao_mem_martins.a)
+  connect(res_sintra_serra.port, aq_res_sintra_serra.b, wm_res_sintra_serra_sintra_vila.a, wm_res_sintra_serra_colares.a)
+  connect(res_sintra_norte.port, aq_res_sintra_norte.b, wm_res_sintra_norte_sao_joao_das_lampas_e_terrugem.a)
+  connect(agualva_e_mira_sintra.water, wm_res_sintra_linha_agualva_e_mira_sintra.b, wm_agualva_e_mira_sintra_cacem_e_sao_marcos.a, wm_agualva_e_mira_sintra_massama_e_monte_abraao.a, wm_agualva_e_mira_sintra_queluz_e_belas.a, wm_agualva_e_mira_sintra_rio_de_mouro.a)
+  connect(algueirao_mem_martins.water, wm_res_sintra_linha_algueirao_mem_martins.b, wm_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar.a, wm_algueirao_mem_martins_queluz_e_belas.a, wm_algueirao_mem_martins_rio_de_mouro.a, wm_algueirao_mem_martins_sintra_vila.a)
+  connect(almargem_do_bispo_pero_pinheiro_e_montelavar.water, wm_res_sintra_superior_almargem_do_bispo_pero_pinheiro_e_montelavar.b, wm_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar.b, wm_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra.a, wm_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas.a, wm_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem.a, wm_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila.a)
+  connect(cacem_e_sao_marcos.water, wm_res_sintra_linha_cacem_e_sao_marcos.b, wm_agualva_e_mira_sintra_cacem_e_sao_marcos.b, wm_cacem_e_sao_marcos_massama_e_monte_abraao.a, wm_cacem_e_sao_marcos_rio_de_mouro.a)
+  connect(casal_de_cambra.water, wm_res_sintra_superior_casal_de_cambra.b, wm_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra.b, wm_casal_de_cambra_queluz_e_belas.a)
+  connect(colares.water, wm_res_sintra_serra_colares.b, wm_colares_sao_joao_das_lampas_e_terrugem.a, wm_colares_sintra_vila.a)
+  connect(massama_e_monte_abraao.water, wm_res_sintra_linha_massama_e_monte_abraao.b, wm_agualva_e_mira_sintra_massama_e_monte_abraao.b, wm_cacem_e_sao_marcos_massama_e_monte_abraao.b, wm_massama_e_monte_abraao_queluz_e_belas.a)
+  connect(queluz_e_belas.water, wm_res_sintra_superior_queluz_e_belas.b, wm_agualva_e_mira_sintra_queluz_e_belas.b, wm_algueirao_mem_martins_queluz_e_belas.b, wm_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas.b, wm_casal_de_cambra_queluz_e_belas.b, wm_massama_e_monte_abraao_queluz_e_belas.b, wm_queluz_e_belas_rio_de_mouro.a)
+  connect(rio_de_mouro.water, wm_res_sintra_linha_rio_de_mouro.b, wm_agualva_e_mira_sintra_rio_de_mouro.b, wm_algueirao_mem_martins_rio_de_mouro.b, wm_cacem_e_sao_marcos_rio_de_mouro.b, wm_queluz_e_belas_rio_de_mouro.b, wm_rio_de_mouro_sintra_vila.a)
+  connect(sao_joao_das_lampas_e_terrugem.water, wm_res_sintra_norte_sao_joao_das_lampas_e_terrugem.b, wm_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem.b, wm_colares_sao_joao_das_lampas_e_terrugem.b, wm_sao_joao_das_lampas_e_terrugem_sintra_vila.a)
+  connect(sintra_vila.water, wm_res_sintra_serra_sintra_vila.b, wm_algueirao_mem_martins_sintra_vila.b, wm_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila.b, wm_colares_sintra_vila.b, wm_rio_de_mouro_sintra_vila.b, wm_sao_joao_das_lampas_e_terrugem_sintra_vila.b)
+  connect(agualva_e_mira_sintra.people, road_agualva_e_mira_sintra_cacem_e_sao_marcos.a, road_agualva_e_mira_sintra_massama_e_monte_abraao.a, road_agualva_e_mira_sintra_queluz_e_belas.a, road_agualva_e_mira_sintra_rio_de_mouro.a, metro_sintra_rio_de_mouro_agualva_e_mira_sintra.b, metro_sintra_agualva_e_mira_sintra_massama_e_monte_abraao.a, metro_melecas_queluz_e_belas_agualva_e_mira_sintra.b)
+  connect(algueirao_mem_martins.people, road_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar.a, road_algueirao_mem_martins_queluz_e_belas.a, road_algueirao_mem_martins_rio_de_mouro.a, road_algueirao_mem_martins_sintra_vila.a, metro_sintra_sintra_vila_algueirao_mem_martins.b, metro_sintra_algueirao_mem_martins_rio_de_mouro.a)
+  connect(almargem_do_bispo_pero_pinheiro_e_montelavar.people, road_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar.b, road_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra.a, road_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas.a, road_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem.a, road_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila.a, gw_loures.port)
+  connect(cacem_e_sao_marcos.people, road_agualva_e_mira_sintra_cacem_e_sao_marcos.b, road_cacem_e_sao_marcos_massama_e_monte_abraao.a, road_cacem_e_sao_marcos_rio_de_mouro.a, gwx_oeiras.port)
+  connect(casal_de_cambra.people, road_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra.b, road_casal_de_cambra_queluz_e_belas.a, gw_odivelas.port, gwx_amadora.port)
+  connect(colares.people, road_colares_sao_joao_das_lampas_e_terrugem.a, road_colares_sintra_vila.a, gwx_cascais.port)
+  connect(massama_e_monte_abraao.people, road_agualva_e_mira_sintra_massama_e_monte_abraao.b, road_cacem_e_sao_marcos_massama_e_monte_abraao.b, road_massama_e_monte_abraao_queluz_e_belas.a, metro_sintra_agualva_e_mira_sintra_massama_e_monte_abraao.b, metro_sintra_massama_e_monte_abraao_queluz_e_belas.a)
+  connect(queluz_e_belas.people, road_agualva_e_mira_sintra_queluz_e_belas.b, road_algueirao_mem_martins_queluz_e_belas.b, road_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas.b, road_casal_de_cambra_queluz_e_belas.b, road_massama_e_monte_abraao_queluz_e_belas.b, road_queluz_e_belas_rio_de_mouro.a, metro_sintra_massama_e_monte_abraao_queluz_e_belas.b, metro_melecas_queluz_e_belas_agualva_e_mira_sintra.a, gw_other_municipalities.port, gwx_lisbon.port)
+  connect(rio_de_mouro.people, road_agualva_e_mira_sintra_rio_de_mouro.b, road_algueirao_mem_martins_rio_de_mouro.b, road_cacem_e_sao_marcos_rio_de_mouro.b, road_queluz_e_belas_rio_de_mouro.b, road_rio_de_mouro_sintra_vila.a, metro_sintra_algueirao_mem_martins_rio_de_mouro.b, metro_sintra_rio_de_mouro_agualva_e_mira_sintra.a)
+  connect(sao_joao_das_lampas_e_terrugem.people, road_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem.b, road_colares_sao_joao_das_lampas_e_terrugem.b, road_sao_joao_das_lampas_e_terrugem_sintra_vila.a, gw_mafra.port)
+  connect(sintra_vila.people, road_algueirao_mem_martins_sintra_vila.b, road_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila.b, road_colares_sintra_vila.b, road_rio_de_mouro_sintra_vila.b, road_sao_joao_das_lampas_e_terrugem_sintra_vila.b, metro_sintra_sintra_vila_algueirao_mem_martins.a)
+  connect(agualva_e_mira_sintra.waste, route_agualva_e_mira_sintra.a)
+  connect(algueirao_mem_martins.waste, route_algueirao_mem_martins.a)
+  connect(almargem_do_bispo_pero_pinheiro_e_montelavar.waste, route_almargem_do_bispo_pero_pinheiro_e_montelavar.a)
+  connect(cacem_e_sao_marcos.waste, route_cacem_e_sao_marcos.a)
+  connect(casal_de_cambra.waste, route_casal_de_cambra.a)
+  connect(colares.waste, route_colares.a)
+  connect(massama_e_monte_abraao.waste, route_massama_e_monte_abraao.a)
+  connect(queluz_e_belas.waste, route_queluz_e_belas.a)
+  connect(rio_de_mouro.waste, route_rio_de_mouro.a)
+  connect(sao_joao_das_lampas_e_terrugem.waste, route_sao_joao_das_lampas_e_terrugem.a)
+  connect(sintra_vila.waste, route_sintra_vila.a)
+  connect(route_agualva_e_mira_sintra.b, route_algueirao_mem_martins.b, route_almargem_do_bispo_pero_pinheiro_e_montelavar.b, route_cacem_e_sao_marcos.b, route_casal_de_cambra.b, route_colares.b, route_massama_e_monte_abraao.b, route_queluz_e_belas.b, route_rio_de_mouro.b, route_sao_joao_das_lampas_e_terrugem.b, route_sintra_vila.b, waste_plant)
+  der(E_base) = agualva_e_mira_sintra.P_base + algueirao_mem_martins.P_base + almargem_do_bispo_pero_pinheiro_e_montelavar.P_base + cacem_e_sao_marcos.P_base + casal_de_cambra.P_base + colares.P_base + massama_e_monte_abraao.P_base + queluz_e_belas.P_base + rio_de_mouro.P_base + sao_joao_das_lampas_e_terrugem.P_base + sintra_vila.P_base
+  der(E_hvac) = agualva_e_mira_sintra.P_hvac + algueirao_mem_martins.P_hvac + almargem_do_bispo_pero_pinheiro_e_montelavar.P_hvac + cacem_e_sao_marcos.P_hvac + casal_de_cambra.P_hvac + colares.P_hvac + massama_e_monte_abraao.P_hvac + queluz_e_belas.P_hvac + rio_de_mouro.P_hvac + sao_joao_das_lampas_e_terrugem.P_hvac + sintra_vila.P_hvac
+  der(E_net) = agualva_e_mira_sintra.P_net + algueirao_mem_martins.P_net + almargem_do_bispo_pero_pinheiro_e_montelavar.P_net + cacem_e_sao_marcos.P_net + casal_de_cambra.P_net + colares.P_net + massama_e_monte_abraao.P_net + queluz_e_belas.P_net + rio_de_mouro.P_net + sao_joao_das_lampas_e_terrugem.P_net + sintra_vila.P_net
+  E_pv = agualva_e_mira_sintra.pv.E + algueirao_mem_martins.pv.E + almargem_do_bispo_pero_pinheiro_e_montelavar.pv.E + cacem_e_sao_marcos.pv.E + casal_de_cambra.pv.E + colares.pv.E + massama_e_monte_abraao.pv.E + queluz_e_belas.pv.E + rio_de_mouro.pv.E + sao_joao_das_lampas_e_terrugem.pv.E + sintra_vila.pv.E
+  E_batt = agualva_e_mira_sintra.battery.E + algueirao_mem_martins.battery.E + almargem_do_bispo_pero_pinheiro_e_montelavar.battery.E + cacem_e_sao_marcos.battery.E + casal_de_cambra.battery.E + colares.battery.E + massama_e_monte_abraao.battery.E + queluz_e_belas.battery.E + rio_de_mouro.battery.E + sao_joao_das_lampas_e_terrugem.battery.E + sintra_vila.battery.E
+  P_net = agualva_e_mira_sintra.P_net + algueirao_mem_martins.P_net + almargem_do_bispo_pero_pinheiro_e_montelavar.P_net + cacem_e_sao_marcos.P_net + casal_de_cambra.P_net + colares.P_net + massama_e_monte_abraao.P_net + queluz_e_belas.P_net + rio_de_mouro.P_net + sao_joao_das_lampas_e_terrugem.P_net + sintra_vila.P_net
+  P_pv = agualva_e_mira_sintra.P_pv + algueirao_mem_martins.P_pv + almargem_do_bispo_pero_pinheiro_e_montelavar.P_pv + cacem_e_sao_marcos.P_pv + casal_de_cambra.P_pv + colares.P_pv + massama_e_monte_abraao.P_pv + queluz_e_belas.P_pv + rio_de_mouro.P_pv + sao_joao_das_lampas_e_terrugem.P_pv + sintra_vila.P_pv
+  P_substations = se_cacem.P + se_mem_martins.P + se_rio_de_mouro.P + se_capa_rota.P + se_queluz.P + se_janas.P + se_pero_pinheiro.P + se_sabugo.P + se_sao_marcos.P + se_godigana.P + se_ranholas.P
+  P_gsp = gsp.P
+  P_loss = pf_se_cacem.P_loss + pf_se_mem_martins.P_loss + pf_se_rio_de_mouro.P_loss + pf_se_capa_rota.P_loss + pf_se_queluz.P_loss + pf_se_janas.P_loss + pf_se_pero_pinheiro.P_loss + pf_se_sabugo.P_loss + pf_se_sao_marcos.P_loss + pf_se_godigana.P_loss + pf_se_ranholas.P_loss + pf_agualva_e_mira_sintra_cacem_e_sao_marcos.P_loss + pf_agualva_e_mira_sintra_massama_e_monte_abraao.P_loss + pf_agualva_e_mira_sintra_queluz_e_belas.P_loss + pf_agualva_e_mira_sintra_rio_de_mouro.P_loss + pf_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar.P_loss + pf_algueirao_mem_martins_queluz_e_belas.P_loss + pf_algueirao_mem_martins_rio_de_mouro.P_loss + pf_algueirao_mem_martins_sintra_vila.P_loss + pf_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra.P_loss + pf_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas.P_loss + pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem.P_loss + pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila.P_loss + pf_cacem_e_sao_marcos_massama_e_monte_abraao.P_loss + pf_cacem_e_sao_marcos_rio_de_mouro.P_loss + pf_casal_de_cambra_queluz_e_belas.P_loss + pf_colares_sao_joao_das_lampas_e_terrugem.P_loss + pf_colares_sintra_vila.P_loss + pf_massama_e_monte_abraao_queluz_e_belas.P_loss + pf_queluz_e_belas_rio_de_mouro.P_loss + pf_rio_de_mouro_sintra_vila.P_loss + pf_sao_joao_das_lampas_e_terrugem_sintra_vila.P_loss
+  E_balance = se_cacem.E + se_mem_martins.E + se_rio_de_mouro.E + se_capa_rota.E + se_queluz.E + se_janas.E + se_pero_pinheiro.E + se_sabugo.E + se_sao_marcos.E + se_godigana.E + se_ranholas.E - (agualva_e_mira_sintra.load.E + algueirao_mem_martins.load.E + almargem_do_bispo_pero_pinheiro_e_montelavar.load.E + cacem_e_sao_marcos.load.E + casal_de_cambra.load.E + colares.load.E + massama_e_monte_abraao.load.E + queluz_e_belas.load.E + rio_de_mouro.load.E + sao_joao_das_lampas_e_terrugem.load.E + sintra_vila.load.E) - (pf_se_cacem.E_loss + pf_se_mem_martins.E_loss + pf_se_rio_de_mouro.E_loss + pf_se_capa_rota.E_loss + pf_se_queluz.E_loss + pf_se_janas.E_loss + pf_se_pero_pinheiro.E_loss + pf_se_sabugo.E_loss + pf_se_sao_marcos.E_loss + pf_se_godigana.E_loss + pf_se_ranholas.E_loss + pf_agualva_e_mira_sintra_cacem_e_sao_marcos.E_loss + pf_agualva_e_mira_sintra_massama_e_monte_abraao.E_loss + pf_agualva_e_mira_sintra_queluz_e_belas.E_loss + pf_agualva_e_mira_sintra_rio_de_mouro.E_loss + pf_algueirao_mem_martins_almargem_do_bispo_pero_pinheiro_e_montelavar.E_loss + pf_algueirao_mem_martins_queluz_e_belas.E_loss + pf_algueirao_mem_martins_rio_de_mouro.E_loss + pf_algueirao_mem_martins_sintra_vila.E_loss + pf_almargem_do_bispo_pero_pinheiro_e_montelavar_casal_de_cambra.E_loss + pf_almargem_do_bispo_pero_pinheiro_e_montelavar_queluz_e_belas.E_loss + pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sao_joao_das_lampas_e_terrugem.E_loss + pf_almargem_do_bispo_pero_pinheiro_e_montelavar_sintra_vila.E_loss + pf_cacem_e_sao_marcos_massama_e_monte_abraao.E_loss + pf_cacem_e_sao_marcos_rio_de_mouro.E_loss + pf_casal_de_cambra_queluz_e_belas.E_loss + pf_colares_sao_joao_das_lampas_e_terrugem.E_loss + pf_colares_sintra_vila.E_loss + pf_massama_e_monte_abraao_queluz_e_belas.E_loss + pf_queluz_e_belas_rio_de_mouro.E_loss + pf_rio_de_mouro_sintra_vila.E_loss + pf_sao_joao_das_lampas_e_terrugem_sintra_vila.E_loss)
+  der(V_violation) = max(0, (1 - V_band) * V_nom - agualva_e_mira_sintra.load.v) + max(0, agualva_e_mira_sintra.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - algueirao_mem_martins.load.v) + max(0, algueirao_mem_martins.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - almargem_do_bispo_pero_pinheiro_e_montelavar.load.v) + max(0, almargem_do_bispo_pero_pinheiro_e_montelavar.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - cacem_e_sao_marcos.load.v) + max(0, cacem_e_sao_marcos.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - casal_de_cambra.load.v) + max(0, casal_de_cambra.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - colares.load.v) + max(0, colares.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - massama_e_monte_abraao.load.v) + max(0, massama_e_monte_abraao.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - queluz_e_belas.load.v) + max(0, queluz_e_belas.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - rio_de_mouro.load.v) + max(0, rio_de_mouro.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - sao_joao_das_lampas_e_terrugem.load.v) + max(0, sao_joao_das_lampas_e_terrugem.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - sintra_vila.load.v) + max(0, sintra_vila.load.v - (1 + V_band) * V_nom)
+  der(p_violation) = max(0, agualva_e_mira_sintra.h_min - agualva_e_mira_sintra.p_water) + max(0, algueirao_mem_martins.h_min - algueirao_mem_martins.p_water) + max(0, almargem_do_bispo_pero_pinheiro_e_montelavar.h_min - almargem_do_bispo_pero_pinheiro_e_montelavar.p_water) + max(0, cacem_e_sao_marcos.h_min - cacem_e_sao_marcos.p_water) + max(0, casal_de_cambra.h_min - casal_de_cambra.p_water) + max(0, colares.h_min - colares.p_water) + max(0, massama_e_monte_abraao.h_min - massama_e_monte_abraao.p_water) + max(0, queluz_e_belas.h_min - queluz_e_belas.p_water) + max(0, rio_de_mouro.h_min - rio_de_mouro.p_water) + max(0, sao_joao_das_lampas_e_terrugem.h_min - sao_joao_das_lampas_e_terrugem.p_water) + max(0, sintra_vila.h_min - sintra_vila.p_water)
+  V_served = agualva_e_mira_sintra.tap.V_served + algueirao_mem_martins.tap.V_served + almargem_do_bispo_pero_pinheiro_e_montelavar.tap.V_served + cacem_e_sao_marcos.tap.V_served + casal_de_cambra.tap.V_served + colares.tap.V_served + massama_e_monte_abraao.tap.V_served + queluz_e_belas.tap.V_served + rio_de_mouro.tap.V_served + sao_joao_das_lampas_e_terrugem.tap.V_served + sintra_vila.tap.V_served
+  water_balance = src_epal_carenque.V_supplied - V_served - (res_sintra_superior.V - res_sintra_superior.area * res_sintra_superior.h0 + res_sintra_linha.V - res_sintra_linha.area * res_sintra_linha.h0 + res_sintra_serra.V - res_sintra_serra.area * res_sintra_serra.h0 + res_sintra_norte.V - res_sintra_norte.area * res_sintra_norte.h0 + agualva_e_mira_sintra.storage.V - agualva_e_mira_sintra.storage.area * agualva_e_mira_sintra.storage.h0 + algueirao_mem_martins.storage.V - algueirao_mem_martins.storage.area * algueirao_mem_martins.storage.h0 + almargem_do_bispo_pero_pinheiro_e_montelavar.storage.V - almargem_do_bispo_pero_pinheiro_e_montelavar.storage.area * almargem_do_bispo_pero_pinheiro_e_montelavar.storage.h0 + cacem_e_sao_marcos.storage.V - cacem_e_sao_marcos.storage.area * cacem_e_sao_marcos.storage.h0 + casal_de_cambra.storage.V - casal_de_cambra.storage.area * casal_de_cambra.storage.h0 + colares.storage.V - colares.storage.area * colares.storage.h0 + massama_e_monte_abraao.storage.V - massama_e_monte_abraao.storage.area * massama_e_monte_abraao.storage.h0 + queluz_e_belas.storage.V - queluz_e_belas.storage.area * queluz_e_belas.storage.h0 + rio_de_mouro.storage.V - rio_de_mouro.storage.area * rio_de_mouro.storage.h0 + sao_joao_das_lampas_e_terrugem.storage.V - sao_joao_das_lampas_e_terrugem.storage.area * sao_joao_das_lampas_e_terrugem.storage.h0 + sintra_vila.storage.V - sintra_vila.storage.area * sintra_vila.storage.h0)
+  people_present = agualva_e_mira_sintra.district.N + algueirao_mem_martins.district.N + almargem_do_bispo_pero_pinheiro_e_montelavar.district.N + cacem_e_sao_marcos.district.N + casal_de_cambra.district.N + colares.district.N + massama_e_monte_abraao.district.N + queluz_e_belas.district.N + rio_de_mouro.district.N + sao_joao_das_lampas_e_terrugem.district.N + sintra_vila.district.N
+  people_total = people_present - (gw_mafra.C + gw_loures.C + gw_odivelas.C + gw_other_municipalities.C + gwx_lisbon.C + gwx_cascais.C + gwx_oeiras.C + gwx_amadora.C)
+  people_target = agualva_e_mira_sintra.district.N_target + algueirao_mem_martins.district.N_target + almargem_do_bispo_pero_pinheiro_e_montelavar.district.N_target + cacem_e_sao_marcos.district.N_target + casal_de_cambra.district.N_target + colares.district.N_target + massama_e_monte_abraao.district.N_target + queluz_e_belas.district.N_target + rio_de_mouro.district.N_target + sao_joao_das_lampas_e_terrugem.district.N_target + sintra_vila.district.N_target
+  waste_generated = agualva_e_mira_sintra.bins.M_generated + algueirao_mem_martins.bins.M_generated + almargem_do_bispo_pero_pinheiro_e_montelavar.bins.M_generated + cacem_e_sao_marcos.bins.M_generated + casal_de_cambra.bins.M_generated + colares.bins.M_generated + massama_e_monte_abraao.bins.M_generated + queluz_e_belas.bins.M_generated + rio_de_mouro.bins.M_generated + sao_joao_das_lampas_e_terrugem.bins.M_generated + sintra_vila.bins.M_generated
+  der(M_exported) = -(route_agualva_e_mira_sintra.b.m + route_algueirao_mem_martins.b.m + route_almargem_do_bispo_pero_pinheiro_e_montelavar.b.m + route_cacem_e_sao_marcos.b.m + route_casal_de_cambra.b.m + route_colares.b.m + route_massama_e_monte_abraao.b.m + route_queluz_e_belas.b.m + route_rio_de_mouro.b.m + route_sao_joao_das_lampas_e_terrugem.b.m + route_sintra_vila.b.m)
+  waste_balance = waste_generated - (agualva_e_mira_sintra.bins.M - agualva_e_mira_sintra.bins.M0 + algueirao_mem_martins.bins.M - algueirao_mem_martins.bins.M0 + almargem_do_bispo_pero_pinheiro_e_montelavar.bins.M - almargem_do_bispo_pero_pinheiro_e_montelavar.bins.M0 + cacem_e_sao_marcos.bins.M - cacem_e_sao_marcos.bins.M0 + casal_de_cambra.bins.M - casal_de_cambra.bins.M0 + colares.bins.M - colares.bins.M0 + massama_e_monte_abraao.bins.M - massama_e_monte_abraao.bins.M0 + queluz_e_belas.bins.M - queluz_e_belas.bins.M0 + rio_de_mouro.bins.M - rio_de_mouro.bins.M0 + sao_joao_das_lampas_e_terrugem.bins.M - sao_joao_das_lampas_e_terrugem.bins.M0 + sintra_vila.bins.M - sintra_vila.bins.M0) - M_exported
+end

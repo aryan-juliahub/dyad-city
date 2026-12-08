@@ -1,0 +1,127 @@
+"""
+Primary substation (HV/MV transformer) with both sides as terminals.
+An ideal transformer of ratio `V_nom / V_hv_nom` behind the internal
+resistance `R_int` on the 10 kV side, so the 10 kV open-circuit voltage
+follows the HV bus. Power is conserved through the ideal part:
+`P_hv = P + P_loss`. With a stiff HV bus at `V_hv_nom` it behaves exactly
+like `PowerSubstation`. DC-equivalent, like the rest of the grid.
+"""
+component PowerHVSubstation
+  "HV (60 kV) positive terminal"
+  hv_p = Pin()
+  "HV return terminal"
+  hv_n = Pin()
+  "Positive terminal (10 kV bus)"
+  p = Pin()
+  "Negative terminal (return / neutral)"
+  n = Pin()
+  "Nominal 10 kV busbar voltage (V)"
+  parameter V_nom::Voltage = 10e3
+  "Nominal HV voltage (V)"
+  parameter V_hv_nom::Voltage = 60e3
+  "Effective internal resistance of the transformers, about 0.8 % on a 40 MVA base (Ohm)"
+  parameter R_int::Resistance = 0.02
+  "Voltage ratio MV/HV (1)"
+  final parameter ratio::Real(units = "1") = V_nom / V_hv_nom
+  "Terminal voltage on the 10 kV side (V)"
+  variable v::Voltage
+  "HV bus voltage (V)"
+  variable v_hv::Voltage
+  "Current delivered out of p (A)"
+  variable i::Current
+  "Power delivered at the 10 kV terminals (W)"
+  variable P::Power
+  "Power drawn from the HV bus (W)"
+  variable P_hv::Power
+  "Power lost in the internal resistance (W)"
+  variable P_loss::Power
+  "Energy delivered at the 10 kV terminals since the start (J)"
+  variable E::Energy
+  "Energy drawn from the HV bus since the start (J)"
+  variable E_hv::Energy
+relations
+  initial E = 0
+  initial E_hv = 0
+  guess hv_p.v = V_hv_nom
+  guess hv_n.v = 0
+  v = p.v - n.v
+  v_hv = hv_p.v - hv_n.v
+  p.i = -i
+  n.i = i
+  v = ratio * v_hv - R_int * i
+  hv_p.i = ratio * i
+  hv_n.i = -ratio * i
+  P = v * i
+  P_hv = ratio * v_hv * i
+  P_loss = R_int * i ^ 2
+  der(E) = P
+  der(E_hv) = P_hv
+end
+
+"""
+High-voltage intertie between two grid supply points, as a DC-equivalent
+resistance: `n_parallel` circuits of `length` at `r_per_length` each.
+"""
+component PowerTransmissionLine
+  "Sending end"
+  p = Pin()
+  "Receiving end"
+  n = Pin()
+  "Route length (m)"
+  parameter length::Length = 20000.0
+  "Resistance per unit length of one circuit (Ohm/m), 60 kV overhead line"
+  parameter r_per_length::Real(units = "Ohm/m") = 1.0e-4
+  "Number of parallel circuits (1)"
+  parameter n_parallel::Real(units = "1") = 4.0
+  "Total line resistance (Ohm)"
+  parameter R::Resistance = r_per_length * length / n_parallel
+  "Current from p to n (A)"
+  variable i::Current
+  "Power sent from p towards n (W)"
+  variable P::Power
+  "Ohmic line loss (W)"
+  variable P_loss::Power
+  "Energy lost in the line since the start (J)"
+  variable E_loss::Energy
+  "Energy sent from p towards n since the start (J)"
+  variable E_sent::Energy
+relations
+  initial E_loss = 0
+  initial E_sent = 0
+  guess p.v = 60e3
+  guess n.v = 60e3
+  p.v - n.v = R * i
+  i = p.i
+  p.i + n.i = 0
+  P = p.v * i
+  P_loss = (p.v - n.v) * i
+  der(E_loss) = P_loss
+  der(E_sent) = P
+end
+
+"""
+Inter-municipal commuter corridor (suburban rail line or motorway).
+Same law as `MobilityRoad`, with the conductance set from a capacity:
+`capacity` people per hour flow at a potential difference of `rho_cap`.
+`transferred` is the net number of people moved from `a` to `b`.
+"""
+component MobilityCorridor
+  a = MobilityPort()
+  b = MobilityPort()
+  "Practical capacity of the corridor (people/h)"
+  parameter capacity::Real(units = "1/h") = 20000.0
+  "Potential difference at which the corridor carries its capacity (1)"
+  parameter rho_cap::Real(units = "1") = 0.01
+  "Throughput per unit potential difference (people/s)"
+  parameter k::PeopleFlowRate = capacity / 3600 / rho_cap
+  "Net flow from a to b (people/s)"
+  variable n::PeopleFlowRate
+  "Net people moved from a to b since the start (people)"
+  variable transferred::Real
+relations
+  initial transferred = 0
+  n = k * (a.rho - b.rho)
+  a.n = n
+  a.n + b.n = 0
+  der(transferred) = n
+end

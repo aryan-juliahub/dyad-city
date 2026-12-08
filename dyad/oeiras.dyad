@@ -1,0 +1,264 @@
+# GENERATED FILE - do not edit by hand.
+# Written by scripts/generate_region.jl from test/fixtures/oeiras.json;
+# rerun the generator after editing the data (see CONTRIBUTING.md).
+# SYNTHETIC FIXTURE DATA: placeholder until the real municipality file lands.
+
+"""
+Oeiras (synthetic fixture): all 5 freguesias wired into four city networks.
+
+One `LisbonClimate` drives every parish. Power: 3 primary substations feed
+their host parishes, and a `PowerFeeder` along each of the 7 adjacency edges
+meshes the 10 kV distribution. The substations hang off one REN grid supply point
+(`gsp`, stiff unless `R_gsp > 0`), whose `p` pin is the municipality's HV bus.
+Water: bulk sources fill 2 zone
+reservoirs through aqueduct mains; reservoir-to-parish trunk mains and a `WaterMain`
+on every adjacency edge distribute it. Mobility: a road on every edge, 0
+rail/metro links and 5 commuter gateways (inflows set by `inflow_<gateway>`).
+Waste: one overnight collection route per parish to the shared plant Tratolixo, Trajouce (fixture capacity),
+which lives outside this component: connect `waste_plant` to it.
+City-level balance variables (people, water, waste, energy) and integrated voltage
+and pressure violations are computed for the tests.
+"""
+component Oeiras
+  "Collection routes' delivery point, to the shared waste plant"
+  waste_plant = WastePort()
+  "Day of year at time = 0 (1 = 1 January)"
+  parameter day_of_year::Real = 15.0
+  "Time since Monday 00:00 at simulation time 0 (s)"
+  parameter t_week::Time = 0.0
+  "Initial indoor temperature of every housing stock (K)"
+  parameter T_in0::Temperature = 291.65
+  "Share of parish electricity used for heating and cooling (1)"
+  parameter hvac_share::Real(units = "1") = 0.15
+  "Nominal bus voltage for the voltage-band check (V)"
+  parameter V_nom::Voltage = 10000.0
+  "Allowed relative deviation of bus voltages (1)"
+  parameter V_band::Real(units = "1") = 0.1
+  "Open-circuit voltage of the REN grid supply point (V)"
+  parameter V_hv::Voltage = 60000.0
+  "Thevenin resistance of the REN grid at the supply point (Ohm); 0 = stiff"
+  parameter R_gsp::Resistance = 0.0
+  "Residents commuting to other modelled municipalities, added to every parish's f_out pro rata (people/day)"
+  parameter out_modelled::Real = 0.0
+  "Commuters entering through Loures (fixture) (people/day, negative = net outflow)"
+  parameter inflow_gw_loures::Real = 4000.0
+  "Commuters entering through commuters from Lisbon (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_lisbon::Real = 25000.0
+  "Commuters entering through commuters from Sintra (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_sintra::Real = 12361.0
+  "Commuters entering through commuters from Cascais (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_cascais::Real = 8583.0
+  "Commuters entering through commuters from Amadora (modelled in the region) (people/day, negative = net outflow)"
+  parameter inflow_gwx_amadora::Real = 8000.0
+  "Municipality-wide outdoor climate"
+  climate = LisbonClimate(day_of_year = day_of_year, T_mean = 290.41)
+  "Common electrical reference"
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  "Fixture REN grid supply point (Oeiras)"
+  gsp = PowerSubstation(V_nom = V_hv, R_int = R_gsp)
+  "Fixture Oeiras A (Alges-Linda-a-Velha-like) (Fixture)"
+  alges_linda_a_velha_e_cruz_quebrada_dafundo = Parish(population = 50000, households = 21000, E_annual = 2.0e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.8e6, E_batt = 3.6e6, P_batt = 900000.0, Q_daily = 10000, z = 60.0, h0_water = 100.71, jobs = 25000.0, f_out = 0.2 + out_modelled / 170000.0, kg_per_capita_day = 1.4)
+  "Fixture Oeiras B (Carnaxide-Queijas-like) (Fixture)"
+  carnaxide_e_queijas = Parish(population = 40000, households = 16000, E_annual = 1.5e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.4e6, E_batt = 2.8e6, P_batt = 700000.0, Q_daily = 8000, z = 120.0, h0_water = 184.65, jobs = 15000.0, f_out = 0.2 + out_modelled / 170000.0, kg_per_capita_day = 1.4)
+  "Fixture Oeiras C (Oeiras-Paco de Arcos-like) (Fixture)"
+  oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = Parish(population = 45000, households = 19000, E_annual = 1.8e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 1.6e6, E_batt = 3.2e6, P_batt = 800000.0, Q_daily = 9000, z = 30.0, h0_water = 100.25, jobs = 25944.0, f_out = 0.2 + out_modelled / 170000.0, kg_per_capita_day = 1.4)
+  "Fixture Oeiras D (Barcarena-like) (Fixture)"
+  barcarena = Parish(population = 15000, households = 6000, E_annual = 5.0e10, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 500000.0, E_batt = 1.0e6, P_batt = 250000.0, Q_daily = 3000, z = 140.0, h0_water = 188.45, jobs = 5000.0, f_out = 0.2 + out_modelled / 170000.0, kg_per_capita_day = 1.4)
+  "Fixture Oeiras E (Porto Salvo-like) (Fixture)"
+  porto_salvo = Parish(population = 20000, households = 8000, E_annual = 1.2e11, hvac_share = hvac_share, t_week = t_week, T_in0 = T_in0, P_peak = 700000.0, E_batt = 1.4e6, P_batt = 350000.0, Q_daily = 4000, z = 110.0, h0_water = 186.57, jobs = 21000.0, f_out = 0.2 + out_modelled / 170000.0, kg_per_capita_day = 1.4)
+  "Primary substation Fixture substation A"
+  se_oe_a = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Fixture substation A to Fixture Oeiras A (Alges-Linda-a-Velha-like)"
+  pf_se_oe_a = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Fixture substation C"
+  se_oe_c = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Fixture substation C to Fixture Oeiras C (Oeiras-Paco de Arcos-like)"
+  pf_se_oe_c = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "Primary substation Fixture substation E"
+  se_oe_e = PowerHVSubstation(V_nom = V_nom, V_hv_nom = V_hv)
+  "Substation Fixture substation E to Fixture Oeiras E (Porto Salvo-like)"
+  pf_se_oe_e = PowerFeeder(length = 500.0, n_parallel = 40.0)
+  "10 kV feeder Fixture Oeiras A (Alges-Linda-a-Velha-like) - Fixture Oeiras B (Carnaxide-Queijas-like)"
+  pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas = PowerFeeder(length = 3192.0, n_parallel = 12.0)
+  "10 kV feeder Fixture Oeiras A (Alges-Linda-a-Velha-like) - Fixture Oeiras C (Oeiras-Paco de Arcos-like)"
+  pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = PowerFeeder(length = 8858.0, n_parallel = 12.0)
+  "10 kV feeder Fixture Oeiras B (Carnaxide-Queijas-like) - Fixture Oeiras C (Oeiras-Paco de Arcos-like)"
+  pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = PowerFeeder(length = 8669.0, n_parallel = 12.0)
+  "10 kV feeder Fixture Oeiras B (Carnaxide-Queijas-like) - Fixture Oeiras D (Barcarena-like)"
+  pf_carnaxide_e_queijas_barcarena = PowerFeeder(length = 4737.0, n_parallel = 12.0)
+  "10 kV feeder Fixture Oeiras B (Carnaxide-Queijas-like) - Fixture Oeiras E (Porto Salvo-like)"
+  pf_carnaxide_e_queijas_porto_salvo = PowerFeeder(length = 6805.0, n_parallel = 12.0)
+  "10 kV feeder Fixture Oeiras C (Oeiras-Paco de Arcos-like) - Fixture Oeiras E (Porto Salvo-like)"
+  pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo = PowerFeeder(length = 3943.0, n_parallel = 12.0)
+  "10 kV feeder Fixture Oeiras D (Barcarena-like) - Fixture Oeiras E (Porto Salvo-like)"
+  pf_barcarena_porto_salvo = PowerFeeder(length = 3129.0, n_parallel = 12.0)
+  "Fixture SIMAS bulk supply (Oeiras side)"
+  src_simas = WaterSource(h_source = 240.0)
+  "Reservoir Fixture reservoir low"
+  res_oe_low = WaterReservoir(area = 6000.0, h0 = 4.0, z_base = 100.0)
+  "Aqueduct main src_simas to res_oe_low, sized for the mean zone demand"
+  aq_res_oe_low = WaterMain(R = 839.589)
+  "Reservoir Fixture reservoir high"
+  res_oe_high = WaterReservoir(area = 5000.0, h0 = 4.0, z_base = 185.0)
+  "Aqueduct main src_simas to res_oe_high, sized for the mean zone demand"
+  aq_res_oe_high = WaterMain(R = 220.2695)
+  "Trunk main res_oe_low to Fixture Oeiras A (Alges-Linda-a-Velha-like)"
+  wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo = WaterMain(R = 36.81562)
+  "Trunk main res_oe_low to Fixture Oeiras C (Oeiras-Paco de Arcos-like)"
+  wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = WaterMain(R = 51.76729)
+  "Trunk main res_oe_high to Fixture Oeiras B (Carnaxide-Queijas-like)"
+  wm_res_oe_high_carnaxide_e_queijas = WaterMain(R = 34.10842)
+  "Trunk main res_oe_high to Fixture Oeiras D (Barcarena-like)"
+  wm_res_oe_high_barcarena = WaterMain(R = 15.15079)
+  "Trunk main res_oe_high to Fixture Oeiras E (Porto Salvo-like)"
+  wm_res_oe_high_porto_salvo = WaterMain(R = 35.75459)
+  "Distribution main Fixture Oeiras A (Alges-Linda-a-Velha-like) - Fixture Oeiras B (Carnaxide-Queijas-like)"
+  wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas = WaterMain(R = 3192.208)
+  "Distribution main Fixture Oeiras A (Alges-Linda-a-Velha-like) - Fixture Oeiras C (Oeiras-Paco de Arcos-like)"
+  wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = WaterMain(R = 8858.289)
+  "Distribution main Fixture Oeiras B (Carnaxide-Queijas-like) - Fixture Oeiras C (Oeiras-Paco de Arcos-like)"
+  wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = WaterMain(R = 8669.204)
+  "Distribution main Fixture Oeiras B (Carnaxide-Queijas-like) - Fixture Oeiras D (Barcarena-like)"
+  wm_carnaxide_e_queijas_barcarena = WaterMain(R = 4736.627)
+  "Distribution main Fixture Oeiras B (Carnaxide-Queijas-like) - Fixture Oeiras E (Porto Salvo-like)"
+  wm_carnaxide_e_queijas_porto_salvo = WaterMain(R = 6805.193)
+  "Distribution main Fixture Oeiras C (Oeiras-Paco de Arcos-like) - Fixture Oeiras E (Porto Salvo-like)"
+  wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo = WaterMain(R = 3943.485)
+  "Distribution main Fixture Oeiras D (Barcarena-like) - Fixture Oeiras E (Porto Salvo-like)"
+  wm_barcarena_porto_salvo = WaterMain(R = 3128.642)
+  "Roads Fixture Oeiras A (Alges-Linda-a-Velha-like) - Fixture Oeiras B (Carnaxide-Queijas-like)"
+  road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas = MobilityRoad(k = 150.0)
+  "Roads Fixture Oeiras A (Alges-Linda-a-Velha-like) - Fixture Oeiras C (Oeiras-Paco de Arcos-like)"
+  road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = MobilityRoad(k = 150.0)
+  "Roads Fixture Oeiras B (Carnaxide-Queijas-like) - Fixture Oeiras C (Oeiras-Paco de Arcos-like)"
+  road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = MobilityRoad(k = 150.0)
+  "Roads Fixture Oeiras B (Carnaxide-Queijas-like) - Fixture Oeiras D (Barcarena-like)"
+  road_carnaxide_e_queijas_barcarena = MobilityRoad(k = 150.0)
+  "Roads Fixture Oeiras B (Carnaxide-Queijas-like) - Fixture Oeiras E (Porto Salvo-like)"
+  road_carnaxide_e_queijas_porto_salvo = MobilityRoad(k = 150.0)
+  "Roads Fixture Oeiras C (Oeiras-Paco de Arcos-like) - Fixture Oeiras E (Porto Salvo-like)"
+  road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo = MobilityRoad(k = 150.0)
+  "Roads Fixture Oeiras D (Barcarena-like) - Fixture Oeiras E (Porto Salvo-like)"
+  road_barcarena_porto_salvo = MobilityRoad(k = 150.0)
+  "Commuter corridor Loures (fixture) into Fixture Oeiras B (Carnaxide-Queijas-like), 4000.0 people/day by default"
+  gw_loures = MobilityGateway(inflow_daily = inflow_gw_loures)
+  "Commuter corridor commuters from Lisbon (modelled in the region) into Fixture Oeiras A (Alges-Linda-a-Velha-like), 25000.0 people/day by default"
+  gwx_lisbon = MobilityGateway(inflow_daily = inflow_gwx_lisbon)
+  "Commuter corridor commuters from Sintra (modelled in the region) into Fixture Oeiras D (Barcarena-like), 12361.0 people/day by default"
+  gwx_sintra = MobilityGateway(inflow_daily = inflow_gwx_sintra)
+  "Commuter corridor commuters from Cascais (modelled in the region) into Fixture Oeiras E (Porto Salvo-like), 8583.0 people/day by default"
+  gwx_cascais = MobilityGateway(inflow_daily = inflow_gwx_cascais)
+  "Commuter corridor commuters from Amadora (modelled in the region) into Fixture Oeiras B (Carnaxide-Queijas-like), 8000.0 people/day by default"
+  gwx_amadora = MobilityGateway(inflow_daily = inflow_gwx_amadora)
+  "Overnight collection route from Fixture Oeiras A (Alges-Linda-a-Velha-like)"
+  route_alges_linda_a_velha_e_cruz_quebrada_dafundo = WasteCollectionRoute(k = 22.0)
+  "Overnight collection route from Fixture Oeiras B (Carnaxide-Queijas-like)"
+  route_carnaxide_e_queijas = WasteCollectionRoute(k = 17.6)
+  "Overnight collection route from Fixture Oeiras C (Oeiras-Paco de Arcos-like)"
+  route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias = WasteCollectionRoute(k = 19.8)
+  "Overnight collection route from Fixture Oeiras D (Barcarena-like)"
+  route_barcarena = WasteCollectionRoute(k = 6.6)
+  "Overnight collection route from Fixture Oeiras E (Porto Salvo-like)"
+  route_porto_salvo = WasteCollectionRoute(k = 8.8)
+  "Base (non-HVAC) electricity of all parishes since the start (J)"
+  variable E_base::Energy
+  "HVAC electricity of all parishes since the start (J)"
+  variable E_hvac::Energy
+  "Net electricity drawn by all parishes since the start (J)"
+  variable E_net::Energy
+  "Rooftop PV energy of all parishes since the start (Wh)"
+  variable E_pv::Real(units = "W*h")
+  "Energy stored in all community batteries (Wh)"
+  variable E_batt::Real(units = "W*h")
+  "Substation energy minus parish load energy minus feeder losses (J)"
+  variable E_balance::Energy
+  "Total net parish load (W)"
+  variable P_net::Power
+  "Total power delivered by the substations (W)"
+  variable P_substations::Power
+  "Power delivered by the REN grid supply point (W)"
+  variable P_gsp::Power
+  "Total feeder losses (W)"
+  variable P_loss::Power
+  "Total rooftop PV output (W)"
+  variable P_pv::Power
+  "Integrated bus-voltage excursion outside V_nom (1 +- V_band) (V.s)"
+  variable V_violation::Real(units = "V.s")
+  "Integrated pressure-head shortfall below each parish's h_min (m.s)"
+  variable p_violation::Real(units = "m.s")
+  "Water delivered to all parishes since the start (m^3)"
+  variable V_served::Real(units = "m3")
+  "Source volume minus delivered volume minus reservoir storage change (m^3)"
+  variable water_balance::Real(units = "m3")
+  "People in all parishes minus people held in the city by the gateways (people)"
+  variable people_total::Real
+  "People present in all parishes (people)"
+  variable people_present::Real
+  "Occupancy the parishes aim for at this hour, summed (people)"
+  variable people_target::Real
+  "Waste generated by all parishes since the start (kg)"
+  variable waste_generated::Mass
+  "Waste delivered to the shared plant since the start (kg)"
+  variable M_exported::Mass
+  "Waste generated minus waste in bins and delivered to the shared plant (kg)"
+  variable waste_balance::Mass
+relations
+  initial E_base = 0
+  initial E_hvac = 0
+  initial E_net = 0
+  initial V_violation = 0
+  initial p_violation = 0
+  initial M_exported = 0
+  connect(climate.T_amb, alges_linda_a_velha_e_cruz_quebrada_dafundo.T_amb, carnaxide_e_queijas.T_amb, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.T_amb, barcarena.T_amb, porto_salvo.T_amb)
+  connect(climate.G, alges_linda_a_velha_e_cruz_quebrada_dafundo.G, carnaxide_e_queijas.G, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.G, barcarena.G, porto_salvo.G)
+  connect(se_oe_a.p, pf_se_oe_a.p)
+  connect(se_oe_c.p, pf_se_oe_c.p)
+  connect(se_oe_e.p, pf_se_oe_e.p)
+  connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.p, pf_se_oe_a.n, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.p, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p)
+  connect(carnaxide_e_queijas.p, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.n, pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p, pf_carnaxide_e_queijas_barcarena.p, pf_carnaxide_e_queijas_porto_salvo.p)
+  connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p, pf_se_oe_c.n, pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.p)
+  connect(barcarena.p, pf_carnaxide_e_queijas_barcarena.n, pf_barcarena_porto_salvo.p)
+  connect(porto_salvo.p, pf_se_oe_e.n, pf_carnaxide_e_queijas_porto_salvo.n, pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.n, pf_barcarena_porto_salvo.n)
+  connect(gsp.p, se_oe_a.hv_p, se_oe_c.hv_p, se_oe_e.hv_p)
+  connect(ground.g, gsp.n, se_oe_a.hv_n, se_oe_c.hv_n, se_oe_e.hv_n, se_oe_a.n, se_oe_c.n, se_oe_e.n, alges_linda_a_velha_e_cruz_quebrada_dafundo.n, carnaxide_e_queijas.n, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.n, barcarena.n, porto_salvo.n)
+  connect(src_simas.port, aq_res_oe_low.a, aq_res_oe_high.a)
+  connect(res_oe_low.port, aq_res_oe_low.b, wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo.a, wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a)
+  connect(res_oe_high.port, aq_res_oe_high.b, wm_res_oe_high_carnaxide_e_queijas.a, wm_res_oe_high_barcarena.a, wm_res_oe_high_porto_salvo.a)
+  connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.water, wm_res_oe_low_alges_linda_a_velha_e_cruz_quebrada_dafundo.b, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.a, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a)
+  connect(carnaxide_e_queijas.water, wm_res_oe_high_carnaxide_e_queijas.b, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.b, wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a, wm_carnaxide_e_queijas_barcarena.a, wm_carnaxide_e_queijas_porto_salvo.a)
+  connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.water, wm_res_oe_low_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.a)
+  connect(barcarena.water, wm_res_oe_high_barcarena.b, wm_carnaxide_e_queijas_barcarena.b, wm_barcarena_porto_salvo.a)
+  connect(porto_salvo.water, wm_res_oe_high_porto_salvo.b, wm_carnaxide_e_queijas_porto_salvo.b, wm_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.b, wm_barcarena_porto_salvo.b)
+  connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.people, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.a, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a, gwx_lisbon.port)
+  connect(carnaxide_e_queijas.people, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.b, road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a, road_carnaxide_e_queijas_barcarena.a, road_carnaxide_e_queijas_porto_salvo.a, gw_loures.port, gwx_amadora.port)
+  connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.people, road_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, road_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.a)
+  connect(barcarena.people, road_carnaxide_e_queijas_barcarena.b, road_barcarena_porto_salvo.a, gwx_sintra.port)
+  connect(porto_salvo.people, road_carnaxide_e_queijas_porto_salvo.b, road_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.b, road_barcarena_porto_salvo.b, gwx_cascais.port)
+  connect(alges_linda_a_velha_e_cruz_quebrada_dafundo.waste, route_alges_linda_a_velha_e_cruz_quebrada_dafundo.a)
+  connect(carnaxide_e_queijas.waste, route_carnaxide_e_queijas.a)
+  connect(oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.waste, route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.a)
+  connect(barcarena.waste, route_barcarena.a)
+  connect(porto_salvo.waste, route_porto_salvo.a)
+  connect(route_alges_linda_a_velha_e_cruz_quebrada_dafundo.b, route_carnaxide_e_queijas.b, route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b, route_barcarena.b, route_porto_salvo.b, waste_plant)
+  der(E_base) = alges_linda_a_velha_e_cruz_quebrada_dafundo.P_base + carnaxide_e_queijas.P_base + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_base + barcarena.P_base + porto_salvo.P_base
+  der(E_hvac) = alges_linda_a_velha_e_cruz_quebrada_dafundo.P_hvac + carnaxide_e_queijas.P_hvac + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_hvac + barcarena.P_hvac + porto_salvo.P_hvac
+  der(E_net) = alges_linda_a_velha_e_cruz_quebrada_dafundo.P_net + carnaxide_e_queijas.P_net + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_net + barcarena.P_net + porto_salvo.P_net
+  E_pv = alges_linda_a_velha_e_cruz_quebrada_dafundo.pv.E + carnaxide_e_queijas.pv.E + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.pv.E + barcarena.pv.E + porto_salvo.pv.E
+  E_batt = alges_linda_a_velha_e_cruz_quebrada_dafundo.battery.E + carnaxide_e_queijas.battery.E + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.battery.E + barcarena.battery.E + porto_salvo.battery.E
+  P_net = alges_linda_a_velha_e_cruz_quebrada_dafundo.P_net + carnaxide_e_queijas.P_net + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_net + barcarena.P_net + porto_salvo.P_net
+  P_pv = alges_linda_a_velha_e_cruz_quebrada_dafundo.P_pv + carnaxide_e_queijas.P_pv + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_pv + barcarena.P_pv + porto_salvo.P_pv
+  P_substations = se_oe_a.P + se_oe_c.P + se_oe_e.P
+  P_gsp = gsp.P
+  P_loss = pf_se_oe_a.P_loss + pf_se_oe_c.P_loss + pf_se_oe_e.P_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.P_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_loss + pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.P_loss + pf_carnaxide_e_queijas_barcarena.P_loss + pf_carnaxide_e_queijas_porto_salvo.P_loss + pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.P_loss + pf_barcarena_porto_salvo.P_loss
+  E_balance = se_oe_a.E + se_oe_c.E + se_oe_e.E - (alges_linda_a_velha_e_cruz_quebrada_dafundo.load.E + carnaxide_e_queijas.load.E + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.load.E + barcarena.load.E + porto_salvo.load.E) - (pf_se_oe_a.E_loss + pf_se_oe_c.E_loss + pf_se_oe_e.E_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_carnaxide_e_queijas.E_loss + pf_alges_linda_a_velha_e_cruz_quebrada_dafundo_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.E_loss + pf_carnaxide_e_queijas_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.E_loss + pf_carnaxide_e_queijas_barcarena.E_loss + pf_carnaxide_e_queijas_porto_salvo.E_loss + pf_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias_porto_salvo.E_loss + pf_barcarena_porto_salvo.E_loss)
+  der(V_violation) = max(0, (1 - V_band) * V_nom - alges_linda_a_velha_e_cruz_quebrada_dafundo.load.v) + max(0, alges_linda_a_velha_e_cruz_quebrada_dafundo.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - carnaxide_e_queijas.load.v) + max(0, carnaxide_e_queijas.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.load.v) + max(0, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - barcarena.load.v) + max(0, barcarena.load.v - (1 + V_band) * V_nom) + max(0, (1 - V_band) * V_nom - porto_salvo.load.v) + max(0, porto_salvo.load.v - (1 + V_band) * V_nom)
+  der(p_violation) = max(0, alges_linda_a_velha_e_cruz_quebrada_dafundo.h_min - alges_linda_a_velha_e_cruz_quebrada_dafundo.p_water) + max(0, carnaxide_e_queijas.h_min - carnaxide_e_queijas.p_water) + max(0, oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.h_min - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.p_water) + max(0, barcarena.h_min - barcarena.p_water) + max(0, porto_salvo.h_min - porto_salvo.p_water)
+  V_served = alges_linda_a_velha_e_cruz_quebrada_dafundo.tap.V_served + carnaxide_e_queijas.tap.V_served + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.tap.V_served + barcarena.tap.V_served + porto_salvo.tap.V_served
+  water_balance = src_simas.V_supplied - V_served - (res_oe_low.V - res_oe_low.area * res_oe_low.h0 + res_oe_high.V - res_oe_high.area * res_oe_high.h0 + alges_linda_a_velha_e_cruz_quebrada_dafundo.storage.V - alges_linda_a_velha_e_cruz_quebrada_dafundo.storage.area * alges_linda_a_velha_e_cruz_quebrada_dafundo.storage.h0 + carnaxide_e_queijas.storage.V - carnaxide_e_queijas.storage.area * carnaxide_e_queijas.storage.h0 + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.storage.V - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.storage.area * oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.storage.h0 + barcarena.storage.V - barcarena.storage.area * barcarena.storage.h0 + porto_salvo.storage.V - porto_salvo.storage.area * porto_salvo.storage.h0)
+  people_present = alges_linda_a_velha_e_cruz_quebrada_dafundo.district.N + carnaxide_e_queijas.district.N + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.district.N + barcarena.district.N + porto_salvo.district.N
+  people_total = people_present - (gw_loures.C + gwx_lisbon.C + gwx_sintra.C + gwx_cascais.C + gwx_amadora.C)
+  people_target = alges_linda_a_velha_e_cruz_quebrada_dafundo.district.N_target + carnaxide_e_queijas.district.N_target + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.district.N_target + barcarena.district.N_target + porto_salvo.district.N_target
+  waste_generated = alges_linda_a_velha_e_cruz_quebrada_dafundo.bins.M_generated + carnaxide_e_queijas.bins.M_generated + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.bins.M_generated + barcarena.bins.M_generated + porto_salvo.bins.M_generated
+  der(M_exported) = -(route_alges_linda_a_velha_e_cruz_quebrada_dafundo.b.m + route_carnaxide_e_queijas.b.m + route_oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.b.m + route_barcarena.b.m + route_porto_salvo.b.m)
+  waste_balance = waste_generated - (alges_linda_a_velha_e_cruz_quebrada_dafundo.bins.M - alges_linda_a_velha_e_cruz_quebrada_dafundo.bins.M0 + carnaxide_e_queijas.bins.M - carnaxide_e_queijas.bins.M0 + oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.bins.M - oeiras_e_sao_juliao_da_barra_paco_de_arcos_e_caxias.bins.M0 + barcarena.bins.M - barcarena.bins.M0 + porto_salvo.bins.M - porto_salvo.bins.M0) - M_exported
+end
