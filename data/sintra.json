@@ -29,7 +29,8 @@
       "battery": "community battery 2 Wh per Wp of PV, rated at 0.5 W per Wp",
       "commuting_direction": "INE gives only two-way interactions per municipality pair. Direction is split with a gravity ratio (Sintra exit rate x partner entry rate) / (partner exit rate x Sintra entry rate), with one factor fitted so the totals match Sintra's official entry/exit rates",
       "commuting_workers": "in-commuters assumed 90% workers; out-commuter worker share 0.909 follows from jobs and employed residents",
-      "water_zones": "4 aggregated pressure zones; reservoir heights and EPAL head are estimates"
+      "water_zones": "4 aggregated pressure zones; reservoir heights and EPAL head are estimates",
+      "f_out_reconciled": "f_out scaled x1.0095 so sum(f_out x residents) = jobs - 27,922 worker in-commuters, the sum of the per-municipality in_employed figures the gateways and the region use (the assembler's 0.9 x all in-commuters gave 77,601 + 738)"
     },
     "provenance": {
       "population": "official",
@@ -102,7 +103,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 72.0 units; Oct 2026: 123.0 units, 1.74 MW",
       "E_batt_Wh": 2741640,
       "P_batt_W": 685410,
-      "f_out": 0.1929
+      "f_out": 0.1947
     },
     {
       "id": "algueirao_mem_martins",
@@ -130,7 +131,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 652.0 units; Oct 2026: 851.0 units, 4.20 MW",
       "E_batt_Wh": 3907040,
       "P_batt_W": 976760,
-      "f_out": 0.2049
+      "f_out": 0.2068
     },
     {
       "id": "almargem_do_bispo_pero_pinheiro_e_montelavar",
@@ -158,7 +159,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 365.0 units; Oct 2026: 575.0 units, 7.31 MW",
       "E_batt_Wh": 4705840,
       "P_batt_W": 1176460,
-      "f_out": 0.1944
+      "f_out": 0.1962
     },
     {
       "id": "cacem_e_sao_marcos",
@@ -186,7 +187,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 80.0 units; Oct 2026: 109.0 units, 2.60 MW",
       "E_batt_Wh": 1991440,
       "P_batt_W": 497860,
-      "f_out": 0.2164
+      "f_out": 0.2185
     },
     {
       "id": "casal_de_cambra",
@@ -214,7 +215,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 95.0 units; Oct 2026: 162.0 units, 0.76 MW",
       "E_batt_Wh": 836680,
       "P_batt_W": 209170,
-      "f_out": 0.1998
+      "f_out": 0.2017
     },
     {
       "id": "colares",
@@ -242,7 +243,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 248.0 units; Oct 2026: 367.0 units, 1.28 MW",
       "E_batt_Wh": 1476620,
       "P_batt_W": 369155,
-      "f_out": 0.1839
+      "f_out": 0.1856
     },
     {
       "id": "massama_e_monte_abraao",
@@ -270,7 +271,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 55.0 units; Oct 2026: 71.0 units, 1.17 MW",
       "E_batt_Wh": 1776080,
       "P_batt_W": 444020,
-      "f_out": 0.1996
+      "f_out": 0.2015
     },
     {
       "id": "queluz_e_belas",
@@ -298,7 +299,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 338.0 units; Oct 2026: 458.0 units, 3.15 MW",
       "E_batt_Wh": 3359940,
       "P_batt_W": 839985,
-      "f_out": 0.1999
+      "f_out": 0.2018
     },
     {
       "id": "rio_de_mouro",
@@ -326,7 +327,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 491.0 units; Oct 2026: 670.0 units, 9.83 MW",
       "E_batt_Wh": 9001940,
       "P_batt_W": 2250485,
-      "f_out": 0.2075
+      "f_out": 0.2095
     },
     {
       "id": "sao_joao_das_lampas_e_terrugem",
@@ -354,7 +355,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 603.0 units; Oct 2026: 945.0 units, 8.16 MW",
       "E_batt_Wh": 6632040,
       "P_batt_W": 1658010,
-      "f_out": 0.1904
+      "f_out": 0.1922
     },
     {
       "id": "sintra_vila",
@@ -382,7 +383,7 @@
       "P_peak_source": "OFFICIAL: E-REDES UPAC (self-consumption units) installed in the parish, cumulative to Dec 2023: 833.0 units; Oct 2026: 1248.0 units, 15.43 MW",
       "E_batt_Wh": 13036700,
       "P_batt_W": 3259175,
-      "f_out": 0.1945
+      "f_out": 0.1964
     }
   ],
   "edges": [
@@ -732,8 +733,8 @@
     "non_revenue_water_2024": 0.18
   },
   "mobility": {
-    "in_commuters": 28666,
-    "out_commuting_total": 77595,
+    "in_commuters": 27922,
+    "out_commuting_total": 78339,
     "out_commuters_external": 99507,
     "road_k": 150.0,
     "metro_k": 300.0,
