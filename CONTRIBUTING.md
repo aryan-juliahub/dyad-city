@@ -289,6 +289,27 @@ These are where the real setup differed from the cheatsheet or the template:
     not supported in the spec`). Put them in a component instead, as
     `LisbonHeatwave` does with `Lisbon(climate(T_mean = 298.61))`.
 
+17. **Studio's first Run Analysis can die with `Unknown package:
+    Kaleido_jll`.** Studio adds `PlotlyBase` and `PlotlyKaleido` to the
+    shared `@dyad-orchestrator-support` environment. That environment is
+    not per Julia version, so its manifest may have been written by
+    another Julia (here 1.13.0). Resolving it under a newer Julia (1.13.2)
+    upgrades the bundled stdlib JLLs (`LibCURL_jll`, `p7zip_jll`, ...).
+    Julia 1.13's `Pkg.add` then precompiles every package that depends on
+    them *by name*, and `Kaleido_jll`, which depends on `Pkg`, is only an
+    indirect dependency, so the name lookup fails. The packages are
+    already installed by then, so a rerun works. To avoid it, run this
+    once, with the same Julia that Studio uses, before the first run:
+
+    ```sh
+    julia -e 'using Pkg; Pkg.activate("dyad-orchestrator-support"; shared = true);
+              Pkg.resolve(); Pkg.add(["PlotlyBase", "PlotlyKaleido"])'
+    ```
+
+    `Pkg.resolve()` moves the stdlib entries to this Julia first, so the
+    `add` changes nothing else. It installs only what Studio would.
+    Run it again after switching Julia versions.
+
 To run an analysis the way Studio does, load the package through
 DyadOrchestrator and produce its artifacts:
 
@@ -300,4 +321,17 @@ using Plots; plotly()
 sol = DyadOrchestrator.run_analysis(string(nameof(m)), "LisbonWinterWeek")
 DyadOrchestrator.list_predefined_artifacts(sol)
 DyadOrchestrator.produce_artifact(sol, "KPITable")
+```
+
+Studio shows the plots with Plots' `plotly()` backend, so check figures
+there, not only under GR. `Plots.savefig(p, "x.png")` exports through
+PlotlyKaleido at a fixed 700 x 500 px, which squeezes the panels. The PNGs
+in `results/studio/` are exported at the figure's own size instead:
+
+```julia
+import PlotlyKaleido; PlotlyKaleido.start()
+p = DyadOrchestrator.produce_artifact(sol, "SimulationSolutionPlot")
+Plots.prepare_output(p)  # lays out the panels, as display would
+w, h = p[:size]
+PlotlyKaleido.savefig(Plots.plotlybase_syncplot(p), "overview.png"; width = w, height = h)
 ```

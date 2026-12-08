@@ -596,18 +596,31 @@ end
 # ---------------------------------------------------------------------------
 # Figures
 
-const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 const INK = "#191919"
 const NEUTRAL = "#666666"
+
+"""One colour per municipality, used for it in every panel and artifact."""
+const MUNI_COLORS = Dict("Lisbon" => "#257de0", "Sintra" => "#00b894", "Cascais" => "#e5579b",
+    "Oeiras" => "#6a4ce2", "Amadora" => "#008a17")
+
+"""One colour per quantity; none of them is a municipality colour."""
+const ROLE = (hvac = "#f47230", pv = "#f2a600", base = "#9db4cf", outside = "#ec4647",
+    between = "#8c564b", bins = "#0f9fb4", plant = "#a8326e", noac = "#a0522d", ac = "#1f3a93")
+
+"""Colours for members of a group (reservoirs, substations, parishes) in a single city."""
+const ENTITY = ["#257de0", "#00b894", "#e5579b", "#6a4ce2", "#008a17", "#8c564b", "#8f8f00", "#1f3a93"]
+const SERIES = [ENTITY; ROLE.hvac; ROLE.outside; ROLE.pv; ROLE.bins]
+const STYLES = [:solid, :dash, :dot, :dashdot]
 
 struct Line
     label::String
     y::Vector{Float64}
     color::String
-    dash::Bool
+    style::Symbol
     fill_to::Union{Nothing, Vector{Float64}}
 end
-Line(label, y, color; dash = false, fill_to = nothing) = Line(label, y, color, dash, fill_to)
+Line(label, y, color; dash = false, style = dash ? :dash : :solid, fill_to = nothing) =
+    Line(label, y, color, style, fill_to)
 
 struct Panel
     title::String
@@ -626,41 +639,82 @@ struct CityFigure
 end
 CityFigure(title, x, ticks, panels) = CityFigure(title, x, ticks, panels, "")
 
+const PLOTS = Base.PkgId(Base.UUID("91a5bcdd-55d7-5caf-9e0b-520d859cae80"), "Plots")
+
+"""Whether Plots is drawing with Plotly, as Dyad Studio does."""
+function plotly_backend()
+    m = get(Base.loaded_modules, PLOTS, nothing)
+    m !== nothing && Base.invokelatest(m.backend_name) in (:plotly, :plotlyjs)
+end
+
+"""
+Whether each line gets a legend entry: a line with the same label, colour and
+style as one in an earlier panel is the same series, so it is listed once.
+"""
+function legend_listed(fig::CityFigure)
+    seen = Set{Tuple{String, String, Symbol}}()
+    map(fig.panels) do p
+        map(p.lines) do l
+            key = (l.label, l.color, l.style)
+            !isempty(l.label) && !(key in seen) && (push!(seen, key); true)
+        end
+    end
+end
+
 @recipe function f(fig::CityFigure)
     n = length(fig.panels)
+    plotly = plotly_backend()
     layout := n == 4 ? (2, 2) : (n, 1)
-    size --> (1300, n == 4 ? 820 : 330 * n + 80)
+    size --> (1300, n == 4 ? 820 : 300 * n + 100)
     if n == 1
         title := isempty(fig.panels[1].title) ? fig.title : "$(fig.title): $(fig.panels[1].title)"
     else
-        plot_title --> fig.title
         title := permutedims([p.title for p in fig.panels])
+    end
+    if plotly
+        # Plotly draws one legend for the figure, from the last subplot, which a
+        # `plot_title` would be: so title and legend go straight into the layout.
+        extra_kwargs := Dict(
+            :plot => Dict(
+                :title => Dict(:text => n == 1 ? "" : fig.title, :x => 0.5, :font => Dict(:size => 16, :color => INK)),
+                :margin => Dict(:t => n == 1 ? 30 : 70),
+                :legend => Dict(:x => 1.01, :xanchor => "left", :y => 1.0, :yanchor => "top",
+                    :borderwidth => 0, :font => Dict(:size => 11))),
+            # Plots already lays heatmap z out for Plotly; PlotlyBase (PNG export) would transpose it again.
+            :series => Dict(:transpose => false))
+    else
+        n == 1 || (plot_title --> fig.title)
+        plot_titlefontsize --> 14
+        legend --> :outertopright
+        legendfontsize --> 8
     end
     fig.ticks === nothing || (xticks := fig.ticks)
     isempty(fig.xlabel) || (xguide := permutedims([k == n ? fig.xlabel : "" for k in 1:n]))
-    legend --> :outertopright
     gridalpha --> 0.25
     titlefontsize --> 11
+    listed = legend_listed(fig)
     for (k, p) in enumerate(fig.panels)
         if p.heat !== nothing
-            labels, z, cbar = p.heat
+            hl, z, cbar = p.heat
             @series begin
                 subplot := k
                 seriestype := :heatmap
                 color := :blues
                 colorbar_title := cbar
-                fig.x, labels, z
+                label := ""
+                fig.x, hl, z
             end
         end
         lims = flat_limits(p)
-        for l in p.lines
+        for (l, show) in zip(p.lines, listed[k])
             @series begin
                 subplot := k
                 lims === nothing || (ylims := lims)
                 label := l.label
+                primary := show
                 color := l.color
                 linewidth := 2
-                l.dash && (linestyle := :dash)
+                linestyle := l.style
                 if l.fill_to !== nothing
                     fillrange := l.fill_to
                     fillalpha := 0.55
@@ -699,29 +753,62 @@ series(d, k, scale = 1.0) = has(d, k) ? d.city[k] .* scale : nothing
 lines(ls...) = Line[l for l in ls if l !== nothing]
 maybe(label, y, color; kw...) = y === nothing ? nothing : Line(label, y, color; kw...)
 
-function per_muni(d, key, scale, prefix)
-    multi(d) && haskey(d.parish, key) || return Line[]
-    ms = municipalities(d)[1:min(end, length(SERIES) - 2)]
-    [Line("$(prefix)$(m)", muni_sum(d, key, m) .* scale, SERIES[mod1(i + 2, length(SERIES))]; dash = true)
-     for (i, m) in enumerate(ms)]
+"""Label of the line that sums or spans every parish."""
+whole(d) = multi(d) ? "Whole region" : "Whole city"
+
+function muni_color(d, m)
+    haskey(MUNI_COLORS, m) && return MUNI_COLORS[m]
+    others = filter(x -> !haskey(MUNI_COLORS, x), municipalities(d))
+    ENTITY[mod1(findfirst(==(m), others), length(ENTITY))]
 end
 
+function per_muni(d, key, scale)
+    multi(d) && haskey(d.parish, key) || return Line[]
+    [Line(m, muni_sum(d, key, m) .* scale, muni_color(d, m)) for m in municipalities(d)]
+end
+
+"""
+Lines for members of a group, labelled `names`. In a region each member takes
+its municipality's colour (`munis[j]`) and members of one municipality differ
+by line style (`seen` counts the styles used, to share them across panels);
+in a single city members take the group colours in turn.
+"""
+function member_lines(d, names, ys, munis; seen = Dict{String, Int}())
+    map(enumerate(names)) do (n, name)
+        if multi(d) && munis[n] !== nothing && munis[n] in municipalities(d)
+            k = seen[munis[n]] = get(seen, munis[n], 0) + 1
+            Line(name, ys[n], muni_color(d, munis[n]); style = STYLES[mod1(k, length(STYLES))])
+        else
+            k = seen[""] = get(seen, "", 0) + 1
+            Line(name, ys[n], ENTITY[mod1(k, length(ENTITY))]; style = STYLES[mod1(cld(k, length(ENTITY)), length(STYLES))])
+        end
+    end
+end
+
+"""A parish label cut to `n` characters, keeping a trailing `(Municipality)`."""
+function short_label(s, n = 32)
+    length(s) <= n && return s
+    m = match(r"^(.*?)( \([^()]+\))$", s)
+    head, tail = m === nothing ? (s, "") : (m[1], m[2])
+    string(first(head, max(8, n - length(tail) - 1)), "…", tail)
+end
+
+"""Municipality of a group member named `"Municipality: member"`, or nothing."""
+member_muni(name) = occursin(": ", name) ? String(first(split(name, ": "))) : nothing
+
 function power_panel(d)
-    multi(d) && return Panel("Electricity, net demand (MW)", [lines(
-        maybe("All municipalities", series(d, "P_net", 1e-6), SERIES[1]),
-        maybe("Heating/cooling, all", series(d, "P_hvac", 1e-6), SERIES[2])); per_muni(d, "P_net", 1e-6, "")])
-    Panel("Electricity (MW)", lines(
-        maybe("Net parish demand", series(d, "P_net", 1e-6), SERIES[1]),
-        maybe("Substation supply", series(d, "substation_P", 1e-6), NEUTRAL; dash = true),
-        maybe("Heating/cooling", series(d, "P_hvac", 1e-6), SERIES[2]),
-        maybe("Rooftop PV", series(d, "P_pv", 1e-6), SERIES[4])))
+    Panel("Net electricity demand (MW)", [lines(
+        maybe(whole(d), series(d, "P_net", 1e-6), INK),
+        maybe("Substation supply", multi(d) ? nothing : series(d, "substation_P", 1e-6), NEUTRAL; style = :dot),
+        maybe("Heating/cooling", series(d, "P_hvac", 1e-6), ROLE.hvac),
+        maybe("Rooftop PV", multi(d) ? nothing : series(d, "P_pv", 1e-6), ROLE.pv)); per_muni(d, "P_net", 1e-6)])
 end
 
 function people_panel(d)
     Panel("People present (thousands)", [lines(
-        maybe(multi(d) ? "In the region" : "Present in the city", series(d, "N", 1e-3), SERIES[1]),
-        maybe("Commuters from outside", series(d, "gateway_C", 1e-3), SERIES[2]),
-        maybe("Commuters between municipalities", series(d, "od_transferred", 1e-3), NEUTRAL)); per_muni(d, "N", 1e-3, "")])
+        maybe(whole(d), series(d, "N", 1e-3), INK),
+        maybe("Commuters from outside", series(d, "gateway_C", 1e-3), ROLE.outside),
+        maybe("Commuters between municipalities", series(d, "od_transferred", 1e-3), ROLE.between)); per_muni(d, "N", 1e-3)])
 end
 
 """
@@ -729,18 +816,18 @@ One line per group member. With more than `top` members, the `top - 1` with
 the highest peak and one line summing the rest; with `lowest = true`, the
 `top` with the lowest minimum and no sum (for levels, which do not add).
 """
-function group_panel(d, key, title, scale = 1.0; top = length(SERIES), lowest = false)
+function group_panel(d, key, title, scale = 1.0; top = length(ENTITY), lowest = false, seen = Dict{String, Int}())
     haskey(d.groups, key) || return Panel(title, Line[])
     names, m = d.groups[key]
-    line(n, j) = Line(names[j], m[:, j] .* scale, SERIES[mod1(n, length(SERIES))])
-    length(names) <= top && return Panel(title, [line(j, j) for j in eachindex(names)])
+    shown(js) = member_lines(d, names[js], [m[:, j] .* scale for j in js], member_muni.(names[js]); seen)
+    length(names) <= top && return Panel(title, shown(collect(eachindex(names))))
     if lowest
         order = sortperm(vec(minimum(m; dims = 1)))[1:top]
-        return Panel("$(title), $(top) lowest of $(length(names))", [line(n, j) for (n, j) in enumerate(order)])
+        return Panel("$(title), $(top) lowest of $(length(names))", shown(order))
     end
     order = sortperm(vec(maximum(m; dims = 1)); rev = true)
-    shown, rest = order[1:(top - 1)], order[top:end]
-    ls = [line(n, j) for (n, j) in enumerate(shown)]
+    ls = shown(order[1:(top - 1)])
+    rest = order[top:end]
     push!(ls, Line("Other $(length(rest)), summed", vec(sum(m[:, rest]; dims = 2)) .* scale, NEUTRAL; dash = true))
     Panel(title, ls)
 end
@@ -748,24 +835,24 @@ end
 """Substation load summed per municipality, for a region."""
 function substation_muni_panel(d, title, scale)
     names, m = d.groups["substation_P"]
-    munis = unique(first.(split.(names, ": ")))
-    ls = map(enumerate(munis)) do (i, mu)
-        sel = [startswith(n, mu * ": ") for n in names]
-        Line("$(mu) ($(count(sel)))", vec(sum(m[:, sel]; dims = 2)) .* scale, SERIES[mod1(i, length(SERIES))])
+    munis = unique(member_muni.(names))
+    ls = map(munis) do mu
+        sel = member_muni.(names) .== mu
+        Line("$(mu) ($(count(sel)))", vec(sum(m[:, sel]; dims = 2)) .* scale, muni_color(d, mu))
     end
     Panel(title, ls)
 end
 
 function head_panel(d)
     h = d.parish["head"]
-    ls = [Line(multi(d) ? "Lowest, all parishes" : "Lowest parish", vec(minimum(h; dims = 2)), SERIES[1])]
+    ls = [Line(whole(d), vec(minimum(h; dims = 2)), INK)]
     if multi(d)
-        for (i, m) in enumerate(municipalities(d)[1:min(end, length(SERIES) - 2)])
-            push!(ls, Line("Lowest: $(m)", vec(minimum(h[:, d.muni .== m]; dims = 2)), SERIES[i + 2]; dash = true))
+        for m in municipalities(d)
+            push!(ls, Line(m, vec(minimum(h[:, d.muni .== m]; dims = 2)), muni_color(d, m)))
         end
     end
-    push!(ls, Line("Service minimum", fill(d.h_service, size(h, 1)), NEUTRAL; dash = true))
-    Panel("Water pressure head (m)", ls)
+    push!(ls, Line("Service minimum", fill(d.h_service, size(h, 1)), INK; dash = true))
+    Panel("Lowest pressure head (m)", ls)
 end
 
 function indoor_panel(d)
@@ -775,17 +862,17 @@ function indoor_panel(d)
     n = length(d.t)
     Panel("Indoor temperature (C), comfort band dashed", lines(
         maybe("Outdoor air", series(d, "T_amb", 1.0) === nothing ? nothing : d.city["T_amb"] .- 273.15, NEUTRAL),
-        maybe("Homes with air conditioning, mean", haskey(d.parish, "T_ac") ? d.parish["T_ac"] * w .- 273.15 : nothing, SERIES[1]),
-        Line("Homes without, mean", d.parish["T_noac"] * w .- 273.15, SERIES[2]),
-        Line("Homes without, warmest parish", vec(maximum(d.parish["T_noac"]; dims = 2)) .- 273.15, SERIES[8]),
+        maybe("Homes with air conditioning, mean", haskey(d.parish, "T_ac") ? d.parish["T_ac"] * w .- 273.15 : nothing, ROLE.ac),
+        Line("Homes without, mean", d.parish["T_noac"] * w .- 273.15, ROLE.noac),
+        Line("Homes without, warmest parish", vec(maximum(d.parish["T_noac"]; dims = 2)) .- 273.15, ROLE.outside),
         Line("Comfort band", fill(lo, n), INK; dash = true),
-        Line("", fill(hi, n), INK; dash = true)))
+        Line("Comfort band", fill(hi, n), INK; dash = true)))
 end
 
 function waste_panel(d)
     Panel("Waste held (t)", lines(
-        maybe("In parish bins", series(d, "M_bins", 1e-3), SERIES[6]),
-        maybe("At the treatment plant", series(d, "plant_S", 1e-3), SERIES[8])))
+        maybe("In parish bins", series(d, "M_bins", 1e-3), ROLE.bins),
+        maybe("At the treatment plant", series(d, "plant_S", 1e-3), ROLE.plant)))
 end
 
 function figure(d::CityData, kind::Symbol)
@@ -795,17 +882,17 @@ function figure(d::CityData, kind::Symbol)
     if kind === :overview
         water = haskey(d.groups, "reservoir_level") ?
                 group_panel(d, "reservoir_level", "Reservoir level (m)"; lowest = true) : head_panel(d)
-        fig("city overview", power_panel(d), people_panel(d), water, waste_panel(d))
+        fig(multi(d) ? "region overview" : "city overview", power_panel(d), people_panel(d), water, waste_panel(d))
     elseif kind === :power
         z = zeros(length(x))
         base = something(series(d, "P_base", 1e-6), z)
         hvac = something(series(d, "P_hvac", 1e-6), z)
         pv = something(series(d, "P_pv", 1e-6), z)
-        stack = Panel("Demand stack (MW): base + heating/cooling, rooftop PV below zero", lines(
-            Line("Base load", base, SERIES[1]; fill_to = z),
-            Line("Heating/cooling", base .+ hvac, SERIES[2]; fill_to = base),
-            Line("Rooftop PV", -pv, SERIES[4]; fill_to = z),
-            maybe("Net demand", series(d, "P_net", 1e-6), INK)))
+        stack = Panel("Demand stack (MW): base and heating/cooling above zero, rooftop PV below, net demand in black", lines(
+            Line("Base load", base, ROLE.base; fill_to = z),
+            Line("Heating/cooling", base .+ hvac, ROLE.hvac; fill_to = base),
+            Line("Rooftop PV", -pv, ROLE.pv; fill_to = z),
+            maybe(whole(d), series(d, "P_net", 1e-6), INK)))
         subs = multi(d) && haskey(d.groups, "substation_P") ?
                substation_muni_panel(d, "Primary substation load per municipality (MW), substations in brackets", 1e-6) :
                group_panel(d, "substation_P", "Load per primary substation (MW)", 1e-6)
@@ -816,26 +903,28 @@ function figure(d::CityData, kind::Symbol)
         ratio = d.parish["N"] ./ d.params["population"]'
         order = sortperm(vec(maximum(ratio; dims = 1)))
         heat = Panel("People present per resident, by parish", Line[],
-            (d.labels[order], permutedims(ratio[:, order]), "present / residents"))
+            (short_label.(d.labels[order]), permutedims(ratio[:, order]), "present / residents"))
         fig("people", heat, people_panel(d))
     elseif kind === :water
         h = d.parish["head"]
         low = sortperm(vec(minimum(h; dims = 1)))[1:min(5, size(h, 2))]
+        seen = Dict{String, Int}()
+        levels = group_panel(d, "reservoir_level", "Zone reservoir level (m)"; lowest = true, seen)
         heads = Panel("Pressure head in the five lowest-pressure parishes (m)",
-            [[Line(d.labels[j], h[:, j], SERIES[n]) for (n, j) in enumerate(low)];
-             Line("Service minimum", fill(d.h_service, length(x)), NEUTRAL; dash = true)])
+            [member_lines(d, short_label.(d.labels[low]), [h[:, j] for j in low], d.muni[low]; seen);
+             Line("Service minimum", fill(d.h_service, length(x)), INK; dash = true)])
         haskey(d.groups, "reservoir_level") || return fig("water", heads)
-        fig("water", group_panel(d, "reservoir_level", "Zone reservoir level (m)"; lowest = true), heads)
+        fig("water", levels, heads)
     elseif kind === :waste
         gen = series(d, "M_generated", 1e-3)
         proc = series(d, "plant_processed", 1e-3)
         cum = Panel("Cumulative waste since the start (t)", lines(
-            maybe("Generated", gen === nothing ? nothing : gen .- gen[1], SERIES[1]),
-            maybe("Processed at the plant", proc === nothing ? nothing : proc .- proc[1], SERIES[3])))
+            maybe("Generated", gen === nothing ? nothing : gen .- gen[1], INK),
+            maybe("Processed at the plant", proc === nothing ? nothing : proc .- proc[1], ROLE.plant; dash = true)))
         fill_ = 100 .* d.parish["fill"]
         bins = Panel("Bin fill (% of capacity)", [
-            Line("Fullest parish", vec(maximum(fill_; dims = 2)), SERIES[8]),
-            Line("Emptiest parish", vec(minimum(fill_; dims = 2)), SERIES[1]; dash = true)])
+            Line("Fullest parish", vec(maximum(fill_; dims = 2)), ROLE.outside),
+            Line("Emptiest parish", vec(minimum(fill_; dims = 2)), ROLE.bins; dash = true)])
         fig("waste", waste_panel(d), cum, bins)
     else
         error("unknown city figure $kind")
@@ -963,11 +1052,14 @@ function focused_plot(sol::FocusedTransientSolution)
     sys = symbolic_container(sol.transient)
     ts = collect(range(full.t[begin], full.t[end]; length = 1000))
     x, xlabel = time_axis(ts)
-    panels = map(parse_panels(sol.spec.plot_vars)) do (title, vars)
+    groups = parse_panels(sol.spec.plot_vars)
+    allvars = unique(reduce(vcat, last.(groups)))
+    color(v) = SERIES[mod1(findfirst(==(v), allvars), length(SERIES))]
+    panels = map(groups) do (title, vars)
         syms = [ModelingToolkit.parse_variable(sys, v) for v in vars]
         m = sample(full, ts, syms)
         any(isnan, m) && error("FocusedTransient could not evaluate one of $(vars).")
-        Panel(title, [Line(v, m[:, j], SERIES[mod1(j, length(SERIES))]) for (j, v) in enumerate(vars)])
+        Panel(title, [Line(v, m[:, j], color(v)) for (j, v) in enumerate(vars)])
     end
     plot(CityFigure(string(sol.spec.name), x, nothing, panels, xlabel))
 end

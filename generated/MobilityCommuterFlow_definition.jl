@@ -5,14 +5,16 @@
 
 
 @doc Markdown.doc"""
-   MobilityCommuterFlow(; name, daily, t_start, t_end, beta, T_day, t_week, f_weekend, __overrides)
+   MobilityCommuterFlow(; name, daily, t_start, t_end, beta, T_day, t_week, f_weekend, a0, tau, __overrides)
 
 Commuters from one parish to another in a different municipality, on the
 census origin-destination figure rather than a potential difference. It
 moves `daily * (a(t) - a(0))` people from `a` to `b`, with `a` the
 commuting activity of `MobilityDistrict` (`f_weekend` of it at weekends),
 so people are conserved exactly and the weekday 13:00 flow is the census
-figure. `transferred` is the net number of people moved from `a` to `b`.
+figure. `transferred` is the net number of people moved from `a` to `b`;
+as in `MobilityGateway`, `(transferred_sched - transferred) / tau` keeps it
+on schedule instead of letting solver error accumulate.
 
 ## Parameters:
 
@@ -25,6 +27,8 @@ figure. `transferred` is the net number of people moved from `a` to `b`.
 | `T_day`         | Length of a day (s)                         | s  |   86400.0 |
 | `t_week`         | Time since Monday 00:00 at simulation time 0 (s)                         | s  |   0.0 |
 | `f_weekend`         | Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017                         | 1  |   0.36 |
+| `a0`         | Commuting activity at time 0 (1)                         | --  |   (1 - (1 - f.../ T_day)))) |
+| `tau`         | Time constant that pulls `transferred` back onto its schedule (s)                         | s  |   3600.0 |
 
 ## Connectors
 
@@ -46,8 +50,9 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
 | `w`         | Working-hours profile (1)                         | --  |
 | `weekend`         | Smooth weekend indicator (1)                         | --  |
 | `s`         | Day-type factor: 1 on weekdays, f_weekend at weekends (1)                         | --  |
+| `transferred_sched`         | Scheduled value of `transferred`: daily * (a(t) - a(0)) (people)                         | --  |
 """
-@component function MobilityCommuterFlow(; name = nothing, var"daily"=Float64(1000.0), var"t_start"=Float64(28800.0), var"t_end"=Float64(64800.0), var"beta"=Float64(4.0), var"T_day"=Float64(86400.0), var"t_week"=Float64(0.0), var"f_weekend"=0.36, __overrides = Dict{String, Any}())
+@component function MobilityCommuterFlow(; name = nothing, var"daily"=Float64(1000.0), var"t_start"=Float64(28800.0), var"t_end"=Float64(64800.0), var"beta"=Float64(4.0), var"T_day"=Float64(86400.0), var"t_week"=Float64(0.0), var"f_weekend"=0.36, var"tau"=Float64(3600.0), var"a0"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -73,6 +78,11 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   haskey(__overrides, "T_day") && (T_day = pop!(__overrides, "T_day"))
   haskey(__overrides, "t_week") && (t_week = pop!(__overrides, "t_week"))
   haskey(__overrides, "f_weekend") && (f_weekend = pop!(__overrides, "f_weekend"))
+  haskey(__overrides, "tau") && (tau = pop!(__overrides, "tau"))
+  haskey(__overrides, "a0") && (a0 = pop!(__overrides, "a0"))
+
+  ### Deferred keyword defaults (defaults referencing other keyword arguments)
+  isnothing(a0) && (a0 = (1 - (1 - f_weekend) * 0.5 * (1 + tanh((cos(2 * pi * (t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05))) * 0.5 * (1 + tanh(beta * (cos(2 * pi * (t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day)))))
 
   ### Structural Parameters (functions)
 
@@ -108,6 +118,12 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __local__f_weekend = f_weekend
   append!(__params, @parameters (f_weekend::Real), [description = "Weekend commuting as a fraction of weekday commuting (1), INE IMob 2017"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, f_weekend, __local__f_weekend)
+  __local__a0 = a0
+  append!(__params, @parameters (a0::Real), [description = "Commuting activity at time 0 (1)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, a0, __local__a0)
+  __local__tau = tau
+  append!(__params, @parameters (tau::Real), [description = "Time constant that pulls `transferred` back onto its schedule (s)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, tau, __local__tau)
 
   ### Final Parameters (assignments)
 
@@ -119,6 +135,7 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   append!(__vars, @variables (w(t)::Real), [description = "Working-hours profile (1)"])
   append!(__vars, @variables (weekend(t)::Real), [description = "Smooth weekend indicator (1)"])
   append!(__vars, @variables (s(t)::Real), [description = "Day-type factor: 1 on weekdays, f_weekend at weekends (1)"])
+  append!(__vars, @variables (transferred_sched(t)::Real), [description = "Scheduled value of `transferred`: daily * (a(t) - a(0)) (people)"])
 
   ### Variables (assignments)
   __ovr_n = pop!(__overrides, "n", nothing); isnothing(__ovr_n) || push!(__eqs, n ~ __ovr_n)
@@ -136,6 +153,9 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __ovr_s = pop!(__overrides, "s", nothing); isnothing(__ovr_s) || push!(__eqs, s ~ __ovr_s)
   __ovr_s__initial = pop!(__overrides, "s.initial", nothing); isnothing(__ovr_s__initial) || (__initial_conditions[s] = __ovr_s__initial)
   __ovr_s__guess = pop!(__overrides, "s.guess", nothing)
+  __ovr_transferred_sched = pop!(__overrides, "transferred_sched", nothing); isnothing(__ovr_transferred_sched) || push!(__eqs, transferred_sched ~ __ovr_transferred_sched)
+  __ovr_transferred_sched__initial = pop!(__overrides, "transferred_sched.initial", nothing); isnothing(__ovr_transferred_sched__initial) || (__initial_conditions[transferred_sched] = __ovr_transferred_sched__initial)
+  __ovr_transferred_sched__guess = pop!(__overrides, "transferred_sched.guess", nothing)
 
   ### Constants
   __constants = Any[]
@@ -153,6 +173,7 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   isnothing(__ovr_w__guess) || (__guesses[w] = __ovr_w__guess)
   isnothing(__ovr_weekend__guess) || (__guesses[weekend] = __ovr_weekend__guess)
   isnothing(__ovr_s__guess) || (__guesses[s] = __ovr_s__guess)
+  isnothing(__ovr_transferred_sched__guess) || (__guesses[transferred_sched] = __ovr_transferred_sched__guess)
 
   ### Initialization Equations
   push!(__initialization_eqs, transferred ~ 0)
@@ -161,10 +182,11 @@ people (1/s), positive into the component. ([`MobilityPort`](@ref))
   __assertions = []
 
   ### Equations
+  push!(__eqs, transferred_sched ~ daily * (s * w - a0))
   push!(__eqs, w ~ 0.5 * (1 + tanh(beta * (cos(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day)))))
   push!(__eqs, weekend ~ 0.5 * (1 + tanh((cos(2 * pi * (t + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05)))
   push!(__eqs, s ~ 1 - (1 - f_weekend) * weekend)
-  push!(__eqs, n ~ daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (t + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (t + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05))
+  push!(__eqs, n ~ daily * (s * 0.5 * beta * (1 - tanh(beta * (cos(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day) - cos(pi * (t_end - t_start) / T_day))) ^ 2) * (-sin(2 * pi * (t + t_week - 0.5 * (t_start + t_end)) / T_day)) * 2 * pi / T_day + w * (1 - f_weekend) * 0.5 * (1 - tanh((cos(2 * pi * (t + t_week - 518400.0) / 604800.0) - cos(2 * pi / 7)) / 0.05) ^ 2) * sin(2 * pi * (t + t_week - 518400.0) / 604800.0) * 2 * pi / 604800.0 / 0.05) + (transferred_sched - transferred) / tau)
   push!(__eqs, a.n ~ n)
   push!(__eqs, b.n ~ -n)
   push!(__eqs, ModelingToolkit.D_nounits(transferred) ~ n)
