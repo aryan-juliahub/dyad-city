@@ -1,0 +1,8 @@
+{
+  "aguas_livres": {"centroid": [38.745533, -9.219514], "area_km2": 2.211, "name": "Águas Livres"},
+  "alfragide": {"centroid": [38.734736, -9.21674], "area_km2": 2.51, "name": "Alfragide"},
+  "encosta_do_sol": {"centroid": [38.769373, -9.214082], "area_km2": 2.799, "name": "Encosta do Sol"},
+  "falagueira_venda_nova": {"centroid": [38.75811, -9.219409], "area_km2": 2.856, "name": "Falagueira-Venda Nova"},
+  "mina_de_agua": {"centroid": [38.777432, -9.236909], "area_km2": 8.092, "name": "Mina de Água"},
+  "venteira": {"centroid": [38.746608, -9.24199], "area_km2": 5.305, "name": "Venteira"}
+}

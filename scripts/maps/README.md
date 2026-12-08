@@ -7,6 +7,7 @@ built images are committed.
 | Script | Writes |
 |---|---|
 | `build_data.py` | `assets/lisbon_parishes.geojson`, `assets/parish_adjacency.json`, `assets/parish_centroids.json`, `assets/data/*.geojson` from the raw Overpass responses |
+| `build_cascais.py` | `assets/cascais_parishes.geojson`, `assets/cascais_parish_{adjacency,centroids,elevation}.json`, `assets/cascais_boundary_adjacency.json`, `assets/cascais_rail_stations.json` from `assets/raw/cascais/` (see `data/README_cascais.md`) |
 | `map_parishes.py` | `assets/lisbon_parishes.{png,svg}` |
 | `map_metro.py` | `assets/lisbon_metro.{png,svg}` |
 | `map_graph.py` | `assets/lisbon_parish_graph.{png,svg}` |

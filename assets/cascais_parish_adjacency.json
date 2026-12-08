@@ -1,0 +1,20 @@
+{
+  "alcabideche": [
+    "cascais_e_estoril",
+    "sao_domingos_de_rana"
+  ],
+  "carcavelos_e_parede": [
+    "cascais_e_estoril",
+    "sao_domingos_de_rana"
+  ],
+  "cascais_e_estoril": [
+    "alcabideche",
+    "carcavelos_e_parede",
+    "sao_domingos_de_rana"
+  ],
+  "sao_domingos_de_rana": [
+    "alcabideche",
+    "carcavelos_e_parede",
+    "cascais_e_estoril"
+  ]
+}

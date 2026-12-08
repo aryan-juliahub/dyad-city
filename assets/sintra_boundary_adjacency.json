@@ -1,0 +1,154 @@
+[
+ {
+  "sintra": "almargem_do_bispo_pero_pinheiro_e_montelavar",
+  "municipality": "Loures",
+  "parish": "loures",
+  "parish_name": "Loures",
+  "osm_relation": 6521224,
+  "shared_border_m": 7946
+ },
+ {
+  "sintra": "almargem_do_bispo_pero_pinheiro_e_montelavar",
+  "municipality": "Mafra",
+  "parish": "igreja_nova_e_cheleiros",
+  "parish_name": "Igreja Nova e Cheleiros",
+  "osm_relation": 6522381,
+  "shared_border_m": 7138
+ },
+ {
+  "sintra": "almargem_do_bispo_pero_pinheiro_e_montelavar",
+  "municipality": "Mafra",
+  "parish": "venda_do_pinheiro_e_santo_estevao_das_gales",
+  "parish_name": "Venda do Pinheiro e Santo Estêvão das Galés",
+  "osm_relation": 6522379,
+  "shared_border_m": 6179
+ },
+ {
+  "sintra": "almargem_do_bispo_pero_pinheiro_e_montelavar",
+  "municipality": "Odivelas",
+  "parish": "ramada_e_canecas",
+  "parish_name": "Ramada e Caneças",
+  "osm_relation": 6522470,
+  "shared_border_m": 3169
+ },
+ {
+  "sintra": "cacem_e_sao_marcos",
+  "municipality": "Oeiras",
+  "parish": "barcarena",
+  "parish_name": "Barcarena",
+  "osm_relation": 6523766,
+  "shared_border_m": 2091
+ },
+ {
+  "sintra": "casal_de_cambra",
+  "municipality": "Amadora",
+  "parish": "mina_de_agua",
+  "parish_name": "Mina de Água",
+  "osm_relation": 6519344,
+  "shared_border_m": 2129
+ },
+ {
+  "sintra": "casal_de_cambra",
+  "municipality": "Odivelas",
+  "parish": "pontinha_e_famoes",
+  "parish_name": "Pontinha e Famões",
+  "osm_relation": 6522469,
+  "shared_border_m": 1236
+ },
+ {
+  "sintra": "casal_de_cambra",
+  "municipality": "Odivelas",
+  "parish": "ramada_e_canecas",
+  "parish_name": "Ramada e Caneças",
+  "osm_relation": 6522470,
+  "shared_border_m": 2172
+ },
+ {
+  "sintra": "colares",
+  "municipality": "Cascais",
+  "parish": "alcabideche",
+  "parish_name": "Alcabideche",
+  "osm_relation": 6519605,
+  "shared_border_m": 4951
+ },
+ {
+  "sintra": "massama_e_monte_abraao",
+  "municipality": "Oeiras",
+  "parish": "barcarena",
+  "parish_name": "Barcarena",
+  "osm_relation": 6523766,
+  "shared_border_m": 2383
+ },
+ {
+  "sintra": "queluz_e_belas",
+  "municipality": "Amadora",
+  "parish": "mina_de_agua",
+  "parish_name": "Mina de Água",
+  "osm_relation": 6519344,
+  "shared_border_m": 4721
+ },
+ {
+  "sintra": "queluz_e_belas",
+  "municipality": "Amadora",
+  "parish": "venteira",
+  "parish_name": "Venteira",
+  "osm_relation": 6519345,
+  "shared_border_m": 4622
+ },
+ {
+  "sintra": "queluz_e_belas",
+  "municipality": "Oeiras",
+  "parish": "barcarena",
+  "parish_name": "Barcarena",
+  "osm_relation": 6523766,
+  "shared_border_m": 2094
+ },
+ {
+  "sintra": "rio_de_mouro",
+  "municipality": "Cascais",
+  "parish": "sao_domingos_de_rana",
+  "parish_name": "São Domingos de Rana",
+  "osm_relation": 6519606,
+  "shared_border_m": 5932
+ },
+ {
+  "sintra": "rio_de_mouro",
+  "municipality": "Oeiras",
+  "parish": "porto_salvo",
+  "parish_name": "Porto Salvo",
+  "osm_relation": 6523767,
+  "shared_border_m": 1011
+ },
+ {
+  "sintra": "sao_joao_das_lampas_e_terrugem",
+  "municipality": "Mafra",
+  "parish": "carvoeira",
+  "parish_name": "Carvoeira",
+  "osm_relation": 6522361,
+  "shared_border_m": 3870
+ },
+ {
+  "sintra": "sao_joao_das_lampas_e_terrugem",
+  "municipality": "Mafra",
+  "parish": "igreja_nova_e_cheleiros",
+  "parish_name": "Igreja Nova e Cheleiros",
+  "osm_relation": 6522381,
+  "shared_border_m": 12236
+ },
+ {
+  "sintra": "sintra_vila",
+  "municipality": "Cascais",
+  "parish": "alcabideche",
+  "parish_name": "Alcabideche",
+  "osm_relation": 6519605,
+  "shared_border_m": 10641
+ },
+ {
+  "sintra": "sintra_vila",
+  "municipality": "Cascais",
+  "parish": "sao_domingos_de_rana",
+  "parish_name": "São Domingos de Rana",
+  "osm_relation": 6519606,
+  "shared_border_m": 702
+ }
+]
