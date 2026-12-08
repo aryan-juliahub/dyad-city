@@ -3,7 +3,7 @@ using DyadCity, DyadInterface, DataFrames, Plots, Test
 @testset "Run Analysis lookup names" begin
     for a in (:LisbonWinterWeek, :LisbonSummerDay, :LisbonHeatwaveWeek, :LisbonColdSnapWeek,
               :LisbonSubstationOutageWeek, :ParishPairTransient, :SmokeWaterTransient,
-              :RegionWinterWeek, :RegionSummerDay, :RegionHeatwaveWeek)
+              :RegionWinterWeek, :RegionSummerDay, :RegionHeatwaveWeek, :RegionColdSnapWeek)
         @test isdefined(DyadCity, Symbol(a, :Spec))
         @test getfield(DyadCity, Symbol(a, :Spec)) === getfield(DyadCity, Symbol(a, :__Spec))
     end
@@ -42,4 +42,17 @@ end
     comps = Dict(:PowerSubstation => [[:lisbon, :gsp], [:demo, :se_a]],
                  :PowerHVSubstation => [[:lisbon, :se_b]])
     @test DyadCity.CityAnalyses.group_paths(comps, :PowerSubstation) == [[:demo, :se_a], [:lisbon, :se_b]]
+end
+
+@testset "Large component groups keep a short legend" begin
+    t = collect(0.0:900.0:3600.0)
+    m = repeat(collect(1.0:34.0)', length(t))
+    d = DyadCity.CityData(:Test, t, 0.0, ["p"], ["p"], ["City"], Dict{String, Vector{Float64}}(),
+        Dict{String, Vector{Float64}}(), Dict{String, Matrix{Float64}}(),
+        Dict("substation_P" => (["s$(j)" for j in 1:34], m)), 20.0)
+    p = DyadCity.CityAnalyses.group_panel(d, "substation_P", "Load")
+    @test length(p.lines) == 8
+    @test p.lines[1].label == "s34"
+    @test p.lines[end].y ≈ fill(sum(1.0:27.0), length(t))
+    @test length(DyadCity.CityAnalyses.group_panel(d, "substation_P", "Level"; lowest = true).lines) == 8
 end

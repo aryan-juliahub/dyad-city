@@ -206,6 +206,7 @@ const GROUPS = [
     ("source_V", :WaterSource, :V_supplied),
     ("plant_S", :WasteTreatmentPlant, :S),
     ("plant_processed", :WasteTreatmentPlant, :M_processed),
+    ("od_transferred", :MobilityCommuterFlow, :transferred),
 ]
 
 """
@@ -280,7 +281,8 @@ function city_data(spec::CityAnalysisSpec, tr)
                 continue
             end
             push!(syms, s)
-            short = pretty(replace(string(last(p)), r"^(res|se|gw|src)_" => ""))
+            short = key == "od_transferred" ? string(last(p)) :
+                    pretty(replace(string(last(p)), r"^(res|se|gw|src)_" => ""))
             holder = p[1:(end - 1)]
             push!(gnames, multi && holder in holders ? "$(municipality(types, p, holders)): $(short)" : short)
         end
@@ -391,6 +393,7 @@ function kpis(d::CityData)
             isempty(k) || add("People present at 13:00, $(label) (mean)", sum(N[k]) / length(k), "people",
                 join(unique(day_name.(Ref(d), t[k])), ", "))
         end
+        od_kpis!(add, d)
         if haskey(d.groups, "gateway_C")
             C = d.city["gateway_C"]
             add("Peak commuters in from outside", maximum(C), "people", clock(d, t[argmax(C)]))
@@ -460,6 +463,32 @@ function at_hour(d::CityData, hour, weekend::Bool)
     filter(eachindex(d.t)) do i
         tw = d.t_week + d.t[i]
         abs(mod(tw, 86400) - 3600 * hour) < 1 && (day_index(d, d.t[i]) >= 5) == weekend
+    end
+end
+
+"""
+Inter-municipal commuters present at 13:00 on weekdays, per origin and
+destination, from the `od_<origin>_to_<destination>_<n>` commuter flows.
+"""
+function od_commuters(d::CityData)
+    out = Dict{Tuple{String, String}, Float64}()
+    haskey(d.groups, "od_transferred") || return out
+    k = at_hour(d, 13, false)
+    isempty(k) && return out
+    names, m = d.groups["od_transferred"]
+    for (j, n) in enumerate(names)
+        r = match(r"^od_(.+)_to_(.+)_\d+$", n)
+        r === nothing && continue
+        key = (pretty(r[1]), pretty(r[2]))
+        out[key] = get(out, key, 0.0) + sum(m[k, j]) / length(k)
+    end
+    out
+end
+
+function od_kpis!(add, d::CityData)
+    od = od_commuters(d)
+    for ((o, dest), v) in sort(collect(od); by = x -> (x[1][2], -x[2]))
+        add("Commuters from $(o) in $(dest), weekdays 13:00 (mean)", v, "people")
     end
 end
 
@@ -691,13 +720,40 @@ end
 function people_panel(d)
     Panel("People present (thousands)", [lines(
         maybe(multi(d) ? "In the region" : "Present in the city", series(d, "N", 1e-3), SERIES[1]),
-        maybe("Commuters from outside", series(d, "gateway_C", 1e-3), SERIES[2])); per_muni(d, "N", 1e-3, "")])
+        maybe("Commuters from outside", series(d, "gateway_C", 1e-3), SERIES[2]),
+        maybe("Commuters between municipalities", series(d, "od_transferred", 1e-3), NEUTRAL)); per_muni(d, "N", 1e-3, "")])
 end
 
-function group_panel(d, key, title, scale = 1.0)
+"""
+One line per group member. With more than `top` members, the `top - 1` with
+the highest peak and one line summing the rest; with `lowest = true`, the
+`top` with the lowest minimum and no sum (for levels, which do not add).
+"""
+function group_panel(d, key, title, scale = 1.0; top = length(SERIES), lowest = false)
     haskey(d.groups, key) || return Panel(title, Line[])
     names, m = d.groups[key]
-    Panel(title, [Line(names[j], m[:, j] .* scale, SERIES[mod1(j, length(SERIES))]) for j in eachindex(names)])
+    line(n, j) = Line(names[j], m[:, j] .* scale, SERIES[mod1(n, length(SERIES))])
+    length(names) <= top && return Panel(title, [line(j, j) for j in eachindex(names)])
+    if lowest
+        order = sortperm(vec(minimum(m; dims = 1)))[1:top]
+        return Panel("$(title), $(top) lowest of $(length(names))", [line(n, j) for (n, j) in enumerate(order)])
+    end
+    order = sortperm(vec(maximum(m; dims = 1)); rev = true)
+    shown, rest = order[1:(top - 1)], order[top:end]
+    ls = [line(n, j) for (n, j) in enumerate(shown)]
+    push!(ls, Line("Other $(length(rest)), summed", vec(sum(m[:, rest]; dims = 2)) .* scale, NEUTRAL; dash = true))
+    Panel(title, ls)
+end
+
+"""Substation load summed per municipality, for a region."""
+function substation_muni_panel(d, title, scale)
+    names, m = d.groups["substation_P"]
+    munis = unique(first.(split.(names, ": ")))
+    ls = map(enumerate(munis)) do (i, mu)
+        sel = [startswith(n, mu * ": ") for n in names]
+        Line("$(mu) ($(count(sel)))", vec(sum(m[:, sel]; dims = 2)) .* scale, SERIES[mod1(i, length(SERIES))])
+    end
+    Panel(title, ls)
 end
 
 function head_panel(d)
@@ -738,7 +794,7 @@ function figure(d::CityData, kind::Symbol)
     fig(title, panels...) = CityFigure("$(d.name): $(title)", x, ticks, collect(Panel, panels))
     if kind === :overview
         water = haskey(d.groups, "reservoir_level") ?
-                group_panel(d, "reservoir_level", "Reservoir level (m)") : head_panel(d)
+                group_panel(d, "reservoir_level", "Reservoir level (m)"; lowest = true) : head_panel(d)
         fig("city overview", power_panel(d), people_panel(d), water, waste_panel(d))
     elseif kind === :power
         z = zeros(length(x))
@@ -750,7 +806,10 @@ function figure(d::CityData, kind::Symbol)
             Line("Heating/cooling", base .+ hvac, SERIES[2]; fill_to = base),
             Line("Rooftop PV", -pv, SERIES[4]; fill_to = z),
             maybe("Net demand", series(d, "P_net", 1e-6), INK)))
-        panels = [stack, group_panel(d, "substation_P", "Load per primary substation (MW)", 1e-6)]
+        subs = multi(d) && haskey(d.groups, "substation_P") ?
+               substation_muni_panel(d, "Primary substation load per municipality (MW), substations in brackets", 1e-6) :
+               group_panel(d, "substation_P", "Load per primary substation (MW)", 1e-6)
+        panels = [stack, subs]
         haskey(d.parish, "T_noac") && push!(panels, indoor_panel(d))
         fig("electricity", panels...)
     elseif kind === :mobility
@@ -766,7 +825,7 @@ function figure(d::CityData, kind::Symbol)
             [[Line(d.labels[j], h[:, j], SERIES[n]) for (n, j) in enumerate(low)];
              Line("Service minimum", fill(d.h_service, length(x)), NEUTRAL; dash = true)])
         haskey(d.groups, "reservoir_level") || return fig("water", heads)
-        fig("water", group_panel(d, "reservoir_level", "Zone reservoir level (m)"), heads)
+        fig("water", group_panel(d, "reservoir_level", "Zone reservoir level (m)"; lowest = true), heads)
     elseif kind === :waste
         gen = series(d, "M_generated", 1e-3)
         proc = series(d, "plant_processed", 1e-3)
